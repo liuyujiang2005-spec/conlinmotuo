@@ -1,0 +1,1 @@
+{"compilerOptions":{"experimentalDecorators":true,"forceConsistentCasingInFileNames":true,"lib":["ES2020","DOM"],"module":"ES2020","moduleResolution":"node","outDir":"temp/tsc-out","rootDir":"assets","skipLibCheck":true,"strict":true,"target":"ES2020","types":[]},"exclude":["node_modules","temp","library","local"],"include":["assets/scripts/**/*.ts"]}

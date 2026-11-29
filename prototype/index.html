@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>มอเตอร์ไซค์ป่า · 丛林摩托 · Jungle Moto — 原型</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d2b16; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #fff; }
+  #wrap { max-width: 960px; margin: 0 auto; padding: 8px; }
+  h1 { font-size: 22px; text-align: center; margin: 6px 0 2px; }
+  h1 small { display: block; font-size: 13px; color: #bfe6c8; font-weight: normal; }
+  #note { text-align: center; font-size: 12px; color: #ffd97a; margin-bottom: 6px; }
+  #stage { position: relative; width: 100%; aspect-ratio: 16/9; background: #7ec850; border-radius: 12px; overflow: hidden; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 16px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,.6); pointer-events: none; }
+  #chaserBar { position: absolute; left: 10px; right: 10px; bottom: 8px; height: 10px; background: rgba(0,0,0,.35); border-radius: 5px; overflow: hidden; pointer-events: none; }
+  #chaserFill { height: 100%; width: 80%; background: #ffb020; transition: width .2s; }
+  #chaserLabel { position: absolute; bottom: 20px; left: 10px; font-size: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.7); pointer-events: none; }
+  .overlay { position: absolute; inset: 0; background: rgba(6, 32, 14, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; overflow-y: auto; }
+  .overlay[hidden] { display: none; }
+  .overlay h2 { font-size: 24px; }
+  .overlay p { font-size: 14px; color: #d8f3dc; text-align: center; line-height: 1.6; }
+  .btn { background: #ffb020; color: #3a2500; border: none; border-radius: 999px; padding: 12px 28px; font-size: 17px; font-weight: bold; cursor: pointer; }
+  .btn.secondary { background: #e8f5e9; color: #14532d; font-size: 14px; padding: 8px 18px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .shop { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; }
+  .item { background: rgba(255,255,255,.12); border: 2px solid transparent; border-radius: 10px; padding: 8px 10px; font-size: 13px; text-align: center; cursor: pointer; min-width: 110px; }
+  .item.equipped { border-color: #ffb020; background: rgba(255,176,32,.25); }
+  .item .price { color: #ffd97a; }
+  .item small { display: block; color: #bfe6c8; font-size: 11px; margin-top: 2px; }
+  #toast { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.7); padding: 6px 14px; border-radius: 999px; font-size: 13px; }
+  #toast[hidden] { display: none; }
+  #hint { text-align: center; font-size: 12px; color: #bfe6c8; margin-top: 6px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>มอเตอร์ไซค์ป่า <small>丛林摩托 · Jungle Moto — 可玩原型（试手感用，不是 TikTok 上线包）</small></h1>
+  <div id="note">⚠️ 原型美术是占位符（色块 + emoji）。正式版用 Cocos Creator 导出 TikTok 原生包。</div>
+  <div id="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+    <div id="hud"><span id="hudDist">0 m · 新手期</span><span id="hudCoins">🪙 0</span><span id="hudBest">最佳 0 m</span></div>
+    <div id="chaserLabel">🪨 追兵距离</div>
+    <div id="chaserBar"><div id="chaserFill"></div></div>
+    <div id="toast" hidden></div>
+
+    <div class="overlay" id="menu">
+      <h2>มอเตอร์ไซค์ป่า</h2>
+      <p>清迈丛林无尽跑酷 · 点一下跳 · 按住 150ms 以上松手 = 空中翻跟头（干净落地 +1 金币）<br>
+      身后巨石在追：撞一下它就贴近，跑顺一会儿又拉远；追上才结束。<br>
+      断崖宽度全程不变，难度只靠加速。动物和摩托都不加速度。</p>
+      <p>🪙 我的金币：<b id="walletCoins">0</b> <span id="dailyNote"></span></p>
+      <div class="shop" id="bikeShop"></div>
+      <div class="shop" id="cosmeticShop"></div>
+      <button class="btn" id="startBtn">▶ 开始跑</button>
+    </div>
+
+    <div class="overlay" id="over" hidden>
+      <h2>🏁 跑完了</h2>
+      <p id="resultText"></p>
+      <button class="btn" id="reviveBtn">📺 看广告复活一次（原型模拟）</button>
+      <button class="btn" id="restartBtn">↻ 再跑一次</button>
+      <button class="btn secondary" id="menuBtn">回主菜单（车库）</button>
+    </div>
+  </div>
+  <div id="hint">操作：点屏幕 / 空格 = 跳 · 按住不放 = 翻跟头 · 猫🐱二段跳 · 狗🐶挡一次 · 老鹰🦅飞 5 秒 · 大象🐘慢坦克（只撞小障碍，断崖照样掉）</div>
+</div>
+
+<script>
+'use strict';
+/* ==========================================================================
+   丛林摩托原型 — 与 assets/scripts/config.ts + core.ts 同一套锁定规则。
+   断崖宽度 GAP_WIDTH_PX 全程固定；难度只靠速度；动物/摩托不加速度。
+   ========================================================================== */
+
+// --- 锁定常量（与 config.ts 一致） -------------------------------------------
+const BASE_SPEED = 420;                 // px/s
+const GAP_WIDTH_PX = 150;               // 断崖宽度，全程固定，不加宽
+const PX_PER_METER = 50;
+const GRAVITY = 2600, JUMP_VELOCITY = 980;
+const HITBOX_SCALE = 0.7;
+const CHASER_START = 320, CHASER_MAX = 420;
+const CHASER_CLOSE_STUMBLE = 90, CHASER_CLOSE_SLOW = 45;
+const CHASER_RECOVER_PER_M = 1.6, CHASER_RECOVER_AFTER_M = 30;
+const ELEPHANT_SPEED = 0.85, ELEPHANT_JUMP = 0.7;
+const DAILY_BONUS = 50, REVIVES_PER_RUN = 1;
+
+const SPEED_TIERS = [
+  { min: 0, label: '新手期', mult: 1.0 },
+  { min: 500, label: '加速期', mult: 1.2 },
+  { min: 1500, label: '难期', mult: 1.44 },
+  { min: 3000, label: '地狱期', mult: 1.7 },
+];
+function tierFor(d) { let t = SPEED_TIERS[0]; for (const x of SPEED_TIERS) if (d >= x.min) t = x; return t; }
+function speedFor(d) { return BASE_SPEED * tierFor(d).mult; }
+
+const BIKES = [
+  { id: 'starter', name: '破旧摩托', price: 0, color: '#8a8a8a', jump: 0, shield: false, magnet: 0, desc: '无属性' },
+  { id: 'jungle', name: '丛林绿摩托', price: 500, color: '#2e9e4f', jump: 0.12, shield: false, magnet: 0, desc: '跳得高一点' },
+  { id: 'thai', name: '泰式花纹摩托', price: 1500, color: '#e8a020', jump: 0, shield: true, magnet: 0, desc: '开局一次护盾' },
+  { id: 'gold', name: '金色摩托', price: 3000, color: '#ffd700', jump: 0, shield: false, magnet: 130, desc: '金币磁铁范围大' },
+  { id: 'blackgold', name: '终极黑金摩托', price: 8000, color: '#222222', jump: 0.08, shield: true, magnet: 90, desc: '三样都有，各弱一点' },
+];
+const COSMETICS = [
+  { id: 'rider-floral', target: 'rider', name: '泰式花衬衫', price: 300 },
+  { id: 'rider-explorer', target: 'rider', name: '丛林探险服', price: 500 },
+  { id: 'rider-apron', target: 'rider', name: '夜市摊主围裙', price: 400 },
+  { id: 'rider-songkran', target: 'rider', name: '宋干节花衬衫', price: 600 },
+  { id: 'cat-bandana', target: 'cat', name: '猫·小头巾', price: 200 },
+  { id: 'dog-bandana', target: 'dog', name: '狗·泰式头巾', price: 200 },
+  { id: 'eagle-gold', target: 'eagle', name: '老鹰·金色羽毛', price: 400 },
+  { id: 'elephant-blanket', target: 'elephant', name: '大象·彩色披毯', price: 500 },
+];
+const ANIMALS = {
+  cat: { emoji: '🐱', name: '猫', tip: '二段跳' },
+  dog: { emoji: '🐶', name: '狗', tip: '挡一次' },
+  eagle: { emoji: '🦅', name: '老鹰', tip: '飞 5 秒' },
+  elephant: { emoji: '🐘', name: '大象', tip: '慢坦克' },
+};
+
+// --- 预制段（与 core.ts SEGMENTS 一致；每段都可跳过，段尾必有安全地） -------
+const SAFE_LANDING = 220;
+const SEGMENTS = [
+  { id: 'flat-coins', tier: 0, len: 700, gap: false, gapX: -1, obs: [], coins: [150, 250, 350, 450], animal: null },
+  { id: 'rock-1', tier: 0, len: 800, gap: false, gapX: -1, obs: [{ k: 'rock-small', x: 420 }], coins: [150, 620], animal: null },
+  { id: 'gap-1', tier: 0, len: 900, gap: true, gapX: 420, obs: [], coins: [150, 300, 700], animal: null },
+  { id: 'tree-1', tier: 0, len: 800, gap: false, gapX: -1, obs: [{ k: 'tree', x: 420 }], coins: [150, 620], animal: 'cat' },
+  { id: 'rock-2', tier: 1, len: 900, gap: false, gapX: -1, obs: [{ k: 'rock-small', x: 350 }, { k: 'rock-small', x: 620 }], coins: [150, 760], animal: null },
+  { id: 'gap-rock', tier: 1, len: 1000, gap: true, gapX: 300, obs: [{ k: 'rock-small', x: 700 }], coins: [150, 850], animal: 'dog' },
+  { id: 'rock-gap', tier: 1, len: 1000, gap: true, gapX: 620, obs: [{ k: 'rock-small', x: 300 }], coins: [150, 480, 880], animal: null },
+  { id: 'big-rock', tier: 1, len: 850, gap: false, gapX: -1, obs: [{ k: 'rock-big', x: 420 }], coins: [150, 680], animal: null },
+  { id: 'triple-1', tier: 2, len: 1100, gap: false, gapX: -1, obs: [{ k: 'rock-small', x: 300 }, { k: 'tree', x: 560 }, { k: 'rock-small', x: 820 }], coins: [150, 980], animal: 'eagle' },
+  { id: 'gap-triple', tier: 2, len: 1200, gap: true, gapX: 500, obs: [{ k: 'rock-small', x: 220 }, { k: 'rock-small', x: 880 }], coins: [150, 400, 1050], animal: null },
+  { id: 'triple-2', tier: 2, len: 1100, gap: false, gapX: -1, obs: [{ k: 'tree', x: 300 }, { k: 'rock-big', x: 560 }, { k: 'tree', x: 820 }], coins: [150, 980], animal: 'elephant' },
+  { id: 'hell-mix', tier: 3, len: 1300, gap: true, gapX: 600, obs: [{ k: 'rock-small', x: 250 }, { k: 'tree', x: 950 }, { k: 'rock-big', x: 1150 }], coins: [150, 450, 1250], animal: 'cat' },
+  { id: 'hell-gap', tier: 3, len: 1200, gap: true, gapX: 420, obs: [{ k: 'rock-small', x: 800 }, { k: 'rock-small', x: 1020 }], coins: [150, 300, 1100], animal: 'dog' },
+];
+function tierIndex(d) { return d >= 3000 ? 3 : d >= 1500 ? 2 : d >= 500 ? 1 : 0; }
+function pickSegment(d, rng) {
+  rng = rng || Math.random;
+  const pool = SEGMENTS.filter(s => s.tier <= tierIndex(d));
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+// --- 追兵（与 core.ts Chaser 一致） -------------------------------------------
+class Chaser {
+  constructor() { this.distance = CHASER_START; this.cleanM = 999; }
+  stumble(big) { this.distance -= big ? CHASER_CLOSE_STUMBLE : CHASER_CLOSE_SLOW; this.cleanM = 0; if (this.distance < 0) this.distance = 0; }
+  update(dm) {
+    this.cleanM += dm;
+    if (this.cleanM >= CHASER_RECOVER_AFTER_M) {
+      this.distance += dm * CHASER_RECOVER_PER_M;
+      if (this.distance > CHASER_MAX) this.distance = CHASER_MAX;
+    }
+  }
+  get caught() { return this.distance <= 0; }
+}
+
+// --- 存档（与 Cocos SaveData 同一个 key） --------------------------------------
+const SAVE_KEY = 'jungle-moto-save-v1';
+function loadWallet() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) return Object.assign({ coins: 0, ownedBikes: ['starter'], equippedBike: 'starter', ownedCosmetics: [], equippedCosmetics: {}, lastLoginDay: '' }, JSON.parse(raw));
+  } catch (e) {}
+  return { coins: 0, ownedBikes: ['starter'], equippedBike: 'starter', ownedCosmetics: [], equippedCosmetics: {}, lastLoginDay: '' };
+}
+function saveWallet(w) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(w)); } catch (e) {} }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+// --- 游戏 ----------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const GROUND_Y = 460, PLAYER_X = 180;
+
+const game = {
+  state: 'menu', // menu | running | dying | over
+  wallet: loadWallet(),
+  best: 0,
+  distanceM: 0, runCoins: 0, scrollX: 0, revivesUsed: 0,
+  px: PLAYER_X, py: GROUND_Y, vy: 0, grounded: true,
+  flipping: false, flipAngle: 0, flipDone: false,
+  mount: null, dogShield: false, mountTimeLeft: 0, doubleJumpUsed: false,
+  shield: false, bike: BIKES[0],
+  chaser: new Chaser(),
+  segments: [], nextSegX: 0,
+  particles: [], shake: 0, dieTimer: 0, dieCause: '',
+  touchStart: 0, time: 0,
+};
+try { game.best = parseInt(localStorage.getItem('jungle-moto-best') || '0', 10) || 0; } catch (e) {}
+
+function bikeStats() { return game.bike; }
+function mountFactors() {
+  return game.mount === 'elephant' ? { speed: ELEPHANT_SPEED, jump: ELEPHANT_JUMP } : { speed: 1, jump: 1 };
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.hidden = false;
+  setTimeout(() => { el.hidden = true; }, 2200);
+}
+// 每天登录奖励
+(function dailyLogin() {
+  const today = todayStr();
+  if (game.wallet.lastLoginDay !== today) {
+    game.wallet.lastLoginDay = today;
+    game.wallet.coins += DAILY_BONUS;
+    saveWallet(game.wallet);
+    const n = document.getElementById('dailyNote');
+    if (n) n.textContent = '（今天登录 +' + DAILY_BONUS + ' 金币）';
+  }
+})();
+
+function ensureAhead() {
+  while (game.nextSegX < game.scrollX + 1600) {
+    // 深拷贝: 段表是共享的, 碰撞处理会改障碍位置, 不能污染原表。
+    const def = JSON.parse(JSON.stringify(pickSegment(game.distanceM)));
+    game.segments.push({ def, startX: game.nextSegX, coinsTaken: {}, animalTaken: false });
+    game.nextSegX += def.len + SAFE_LANDING;
+  }
+  game.segments = game.segments.filter(s => s.startX + s.def.len > game.scrollX - 600);
+}
+function isGapAt(worldX) {
+  for (const s of game.segments) {
+    if (!s.def.gap) continue;
+    const gx0 = s.startX + s.def.gapX;
+    if (worldX >= gx0 && worldX < gx0 + GAP_WIDTH_PX) return true;
+  }
+  return false;
+}
+function startRun() {
+  game.bike = BIKES.find(b => b.id === game.wallet.equippedBike) || BIKES[0];
+  game.distanceM = 0; game.runCoins = 0; game.scrollX = 0; game.revivesUsed = 0;
+  game.px = PLAYER_X; game.py = GROUND_Y; game.vy = 0; game.grounded = true;
+  game.flipping = false; game.flipAngle = 0; game.flipDone = false;
+  game.mount = null; game.dogShield = false; game.mountTimeLeft = 0; game.doubleJumpUsed = false;
+  game.shield = game.bike.shield;
+  game.chaser = new Chaser();
+  game.segments = []; game.nextSegX = 0;
+  game.particles = []; game.shake = 0;
+  game.state = 'running';
+  document.getElementById('menu').hidden = true;
+  document.getElementById('over').hidden = true;
+  ensureAhead();
+}
+function jump() {
+  if (game.state !== 'running') return;
+  const f = mountFactors();
+  if (game.grounded) {
+    game.vy = JUMP_VELOCITY * f.jump * (1 + game.bike.jump);
+    game.grounded = false; game.flipDone = false;
+  } else if (game.mount === 'cat' && !game.doubleJumpUsed) {
+    game.doubleJumpUsed = true;
+    game.vy = JUMP_VELOCITY * f.jump * (1 + game.bike.jump);
+  }
+}
+function startFlip() {
+  if (game.state === 'running' && !game.grounded && !game.flipping) { game.flipping = true; game.flipAngle = 0; }
+}
+function mountAnimal(id) {
+  game.mount = id;
+  game.dogShield = id === 'dog';
+  game.mountTimeLeft = id === 'eagle' ? 5 : 12; // 老鹰飞 5 秒, 其他动物骑 12 秒, 到时间就下来
+  game.doubleJumpUsed = false;
+  toast('骑上' + ANIMALS[id].name + '：' + ANIMALS[id].tip);
+}
+function hitObstacle(kind) {
+  // 狗挡一次
+  if (game.mount === 'dog' && game.dogShield) {
+    game.mount = null; game.dogShield = false;
+    game.chaser.stumble(false); toast('🐶 狗帮你挡了一下！');
+    return;
+  }
+  // 摩托开局护盾
+  if (game.shield) { game.shield = false; game.chaser.stumble(false); toast('🛡️ 护盾挡了一下！'); return; }
+  // 大象：小障碍撞碎，大障碍下马
+  if (game.mount === 'elephant') {
+    if (kind === 'rock-small' || kind === 'tree') { toast('🐘 大象撞碎了障碍！'); return; }
+    game.mount = null; game.chaser.stumble(true); toast('🐘 大象被大石头挡下了！');
+    return;
+  }
+  die('obstacle');
+}
+function die(cause) {
+  if (game.state !== 'running') return;
+  game.state = 'dying'; game.dieCause = cause; game.dieTimer = 0;
+  // 结束动画：巨石碾过去 + 尘土 + 屏幕震动（在 step() 里播）
+  game.shake = 14;
+  for (let i = 0; i < 40; i++) {
+    game.particles.push({ x: game.px + (Math.random() - 0.5) * 120, y: GROUND_Y - Math.random() * 40, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 160, life: 0.9, r: 4 + Math.random() * 10 });
+  }
+}
+function showResults() {
+  game.state = 'over';
+  game.wallet.coins += game.runCoins;
+  const d = Math.floor(game.distanceM);
+  if (d > game.best) { game.best = d; try { localStorage.setItem('jungle-moto-best', String(d)); } catch (e) {} }
+  saveWallet(game.wallet);
+  document.getElementById('resultText').innerHTML =
+    '跑了 <b>' + d + ' m</b>（' + tierFor(game.distanceM).label + '）· 本局金币 <b>🪙 ' + game.runCoins + '</b><br>钱包现在 <b>🪙 ' + game.wallet.coins + '</b> · 最佳 ' + game.best + ' m';
+  document.getElementById('reviveBtn').disabled = game.revivesUsed >= REVIVES_PER_RUN;
+  document.getElementById('reviveBtn').textContent = game.revivesUsed >= REVIVES_PER_RUN
+    ? '📺 本局已复活过一次' : '📺 看广告复活一次（原型模拟）';
+  document.getElementById('over').hidden = false;
+  renderShop();
+}
+function revive() {
+  if (game.revivesUsed >= REVIVES_PER_RUN || game.state !== 'over') return;
+  const btn = document.getElementById('reviveBtn');
+  btn.disabled = true; btn.textContent = '📺 广告播放中（原型模拟）…';
+  setTimeout(() => {
+    game.revivesUsed += 1;
+    game.chaser = new Chaser();
+    game.state = 'running';
+    game.py = GROUND_Y; game.vy = 0; game.grounded = true; game.mount = null;
+    document.getElementById('over').hidden = true;
+    toast('复活了！巨石被甩开了，继续跑！');
+  }, 1500);
+}
+
+// --- 主循环 --------------------------------------------------------------------
+function step(dt) {
+  game.time += dt;
+  if (game.state === 'dying') {
+    game.dieTimer += dt; game.shake = Math.max(0, game.shake - dt * 20);
+    for (const p of game.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; }
+    game.particles = game.particles.filter(p => p.life > 0);
+    if (game.dieTimer > 1.1) showResults();
+    return;
+  }
+  if (game.state !== 'running') return;
+  const f = mountFactors();
+  const speed = speedFor(game.distanceM) * f.speed;
+  const dm = (speed * dt) / PX_PER_METER;
+  game.distanceM += dm;
+  game.scrollX += speed * dt;
+  game.chaser.update(dm);
+  ensureAhead();
+
+  const wx = game.scrollX + game.px;
+  // 大象不敢跳断崖: 快到断崖时自动下马, 换回摩托继续跑。
+  if (game.mount === 'elephant') {
+    for (const s of game.segments) {
+      if (!s.def.gap) continue;
+      const gx = s.startX + s.def.gapX;
+      if (gx - wx > 0 && gx - wx < 220) { game.mount = null; toast('🐘 大象不敢跳断崖，先下来！'); break; }
+    }
+  }
+
+  // 骑乘计时: 到时间就下来
+  if (game.mount) {
+    game.mountTimeLeft -= dt;
+    if (game.mountTimeLeft <= 0) {
+      toast(game.mount === 'eagle' ? '🦅 老鹰飞走了' : '动物跑走了，继续跑！');
+      game.mount = null;
+    }
+  }
+  // 老鹰飞 5 秒
+  if (game.mount === 'eagle' && game.mountTimeLeft > 0) {
+    game.py = GROUND_Y - 150;
+    game.vy = 0; game.grounded = false;
+  } else if (!game.grounded) {
+    game.vy -= GRAVITY * dt;
+    game.py -= game.vy * dt; // 画布 y 向下: 向上跳 = py 减小
+    if (game.py >= GROUND_Y) {
+      game.py = GROUND_Y; game.vy = 0;
+      if (!game.grounded) {
+        // 落地：翻跟头干净落地 +1 金币
+        if (game.flipping) { game.runCoins += 1; game.chaser.distance = Math.min(CHASER_MAX, game.chaser.distance + 20); toast('翻跟头落地 +1 金币'); }
+        game.flipping = false; game.flipAngle = 0;
+      }
+      game.grounded = true;
+    }
+  }
+  // 在断崖上：没有地面，往下掉
+  if (game.grounded && isGapAt(game.scrollX + game.px) && game.mount !== 'eagle') {
+    game.grounded = false; game.vy = 0;
+  }
+  if (!game.grounded && game.py > GROUND_Y + 260) { die('gap'); return; }
+  if (game.flipping) { game.flipAngle += 540 * dt; if (game.flipAngle >= 360) { game.flipping = false; game.flipAngle = 0; } }
+  // 追兵追上
+  if (game.chaser.caught) { die('chaser'); return; }
+
+  // 碰撞 / 捡东西（玩家世界 x = scrollX + px）
+  const halfW = 26 * HITBOX_SCALE, halfH = 34 * HITBOX_SCALE;
+  const pTop = game.py - 68 + (68 - halfH * 2) / 2, pBottom = game.py;
+  for (const s of game.segments) {
+    for (const o of s.def.obs) {
+      const ox = s.startX + o.x;
+      if (Math.abs(ox - wx) < 34 + halfW) {
+        const h = o.k === 'rock-big' ? 58 : o.k === 'tree' ? 84 : 38;
+        if (pBottom > GROUND_Y - h + 12 && game.py >= GROUND_Y - 4 && game.mount !== 'eagle') {
+          // 把障碍推出去，避免一帧撞两次
+          o.x += 10000;
+          hitObstacle(o.k);
+          if (game.state !== 'running') return;
+        }
+      }
+    }
+    s.def.coins.forEach((cx, i) => {
+      if (s.coinsTaken[i]) return;
+      const cwx = s.startX + cx, cy = GROUND_Y - 60;
+      const magnet = game.bike.magnet;
+      const dx = cwx - wx, dy = cy - game.py;
+      if (Math.abs(dx) < 30 && Math.abs(dy) < 60) { s.coinsTaken[i] = true; game.runCoins += 1; }
+      else if (magnet > 0 && Math.abs(dx) < magnet && Math.abs(dy) < magnet) { s.coinsTaken[i] = true; game.runCoins += 1; }
+    });
+    if (s.def.animal && !s.animalTaken) {
+      const awx = s.startX + s.def.len - 120;
+      if (Math.abs(awx - wx) < 40 && game.py >= GROUND_Y - 4) { s.animalTaken = true; mountAnimal(s.def.animal); }
+    }
+  }
+  updateHud();
+}
+function updateHud() {
+  document.getElementById('hudDist').textContent = Math.floor(game.distanceM) + ' m · ' + tierFor(game.distanceM).label;
+  document.getElementById('hudCoins').textContent = '🪙 ' + game.runCoins;
+  document.getElementById('hudBest').textContent = '最佳 ' + game.best + ' m';
+  document.getElementById('chaserFill').style.width = Math.max(0, Math.min(100, game.chaser.distance / CHASER_MAX * 100)) + '%';
+}
+
+// --- 渲染（占位美术：色块 + emoji） --------------------------------------------
+function draw() {
+  const sx = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
+  const sy = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
+  ctx.save();
+  ctx.translate(sx, sy);
+  // 天空 + 丛林背景
+  const grad = ctx.createLinearGradient(0, 0, 0, 540);
+  grad.addColorStop(0, '#8fd8ff'); grad.addColorStop(0.7, '#bfeec2'); grad.addColorStop(1, '#7ec850');
+  ctx.fillStyle = grad; ctx.fillRect(-20, -20, 1000, 580);
+  ctx.font = '40px sans-serif';
+  for (let i = 0; i < 8; i++) {
+    const tx = ((i * 260 - game.scrollX * 0.3) % 1100 + 1100) % 1100 - 60;
+    ctx.fillText('🌴', tx, 200 + (i % 3) * 30);
+  }
+  ctx.fillText('🌿', 60, 120); ctx.fillText('🦜', 820, 90);
+  // 地面（断崖处断开）
+  ctx.fillStyle = '#7a5230';
+  let gx = -20;
+  while (gx < 980) {
+    const wx0 = game.scrollX + gx - PLAYER_X;
+    let segEnd = 100;
+    for (const s of game.segments) {
+      if (!s.def.gap) continue;
+      const g0 = s.startX + s.def.gapX - game.scrollX + PLAYER_X;
+      const g1 = g0 + GAP_WIDTH_PX;
+      if (g1 > gx && g0 < gx + 100) segEnd = Math.min(segEnd, Math.max(0, g0 - gx));
+    }
+    if (segEnd > 0) ctx.fillRect(gx, GROUND_Y, segEnd, 80);
+    gx += 100;
+  }
+  ctx.fillStyle = '#4e9b3a';
+  ctx.fillRect(-20, GROUND_Y, 1000, 12);
+  // 段内物件
+  for (const s of game.segments) {
+    const base = s.startX - game.scrollX + PLAYER_X;
+    if (base > 1000 || base + s.def.len < -100) continue;
+    if (s.def.gap) {
+      ctx.fillStyle = '#3a2a18';
+      ctx.fillRect(base + s.def.gapX, GROUND_Y, GAP_WIDTH_PX, 80);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('断崖 ' + (GAP_WIDTH_PX / PX_PER_METER).toFixed(1) + 'm', base + s.def.gapX + 8, GROUND_Y + 50);
+    }
+    for (const o of s.def.obs) {
+      const ox = base + o.x;
+      ctx.font = o.k === 'rock-big' ? '56px sans-serif' : o.k === 'tree' ? '64px sans-serif' : '40px sans-serif';
+      ctx.fillText(o.k === 'tree' ? '🌳' : '🪨', ox - 24, GROUND_Y + 6);
+    }
+    s.def.coins.forEach((cx, i) => {
+      if (s.coinsTaken[i]) return;
+      ctx.font = '26px sans-serif';
+      ctx.fillText('🪙', base + cx - 13, GROUND_Y - 48);
+    });
+    if (s.def.animal && !s.animalTaken) {
+      ctx.font = '44px sans-serif';
+      ctx.fillText(ANIMALS[s.def.animal].emoji, base + s.def.len - 140, GROUND_Y - 10);
+    }
+  }
+  // 追兵巨石（在玩家身后，距离越近越靠右）
+  const boulderX = game.px - game.chaser.distance;
+  ctx.font = '72px sans-serif';
+  ctx.fillText('🪨', boulderX - 36, GROUND_Y - 4);
+  // 玩家（摩托 + 骑手，按摩托颜色 + 换装变色）
+  ctx.save();
+  ctx.translate(game.px, game.py);
+  if (game.flipping) ctx.rotate(-game.flipAngle * Math.PI / 180);
+  ctx.font = '52px sans-serif';
+  const outfit = game.wallet.equippedCosmetics['rider'];
+  ctx.fillText(game.mount ? ANIMALS[game.mount].emoji : '🏍️', -30, -6);
+  ctx.fillStyle = game.bike.color;
+  ctx.fillRect(-34, -16, 68, 10);
+  ctx.fillStyle = outfit ? '#ff6b9d' : '#ff8c42';
+  ctx.beginPath(); ctx.arc(0, -34, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // 尘土粒子
+  for (const p of game.particles) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = '#c9b18a';
+    ctx.beginPath(); ctx.arc(p.x - game.scrollX + PLAYER_X, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+// --- 车库（摩托 / 换装） --------------------------------------------------------
+function renderShop() {
+  const w = game.wallet;
+  document.getElementById('walletCoins').textContent = w.coins;
+  const bs = document.getElementById('bikeShop');
+  bs.innerHTML = '';
+  for (const b of BIKES) {
+    const owned = w.ownedBikes.includes(b.id);
+    const div = document.createElement('div');
+    div.className = 'item' + (w.equippedBike === b.id ? ' equipped' : '');
+    div.innerHTML = '<b>' + b.name + '</b><br><span class="price">' + (owned ? (w.equippedBike === b.id ? '✅ 已装备' : '已拥有') : '🪙 ' + b.price) + '</span><small>' + b.desc + '</small>';
+    div.onclick = () => {
+      if (!owned) {
+        if (w.coins < b.price) { toast('金币不够，还差 ' + (b.price - w.coins)); return; }
+        w.coins -= b.price; w.ownedBikes.push(b.id); w.equippedBike = b.id;
+        toast('买到了 ' + b.name + '！');
+      } else { w.equippedBike = b.id; }
+      saveWallet(w); renderShop();
+    };
+    bs.appendChild(div);
+  }
+  const cs = document.getElementById('cosmeticShop');
+  cs.innerHTML = '';
+  for (const c of COSMETICS) {
+    const owned = w.ownedCosmetics.includes(c.id);
+    const div = document.createElement('div');
+    div.className = 'item' + (w.equippedCosmetics[c.target] === c.id ? ' equipped' : '');
+    div.innerHTML = '<b>' + c.name + '</b><br><span class="price">' + (owned ? '已拥有' : '🪙 ' + c.price) + '</span><small>纯外观，不加属性</small>';
+    div.onclick = () => {
+      if (!owned) {
+        if (w.coins < c.price) { toast('金币不够，还差 ' + (c.price - w.coins)); return; }
+        w.coins -= c.price; w.ownedCosmetics.push(c.id);
+        toast('买到了 ' + c.name + '！');
+      }
+      w.equippedCosmetics[c.target] = c.id;
+      saveWallet(w); renderShop();
+    };
+    cs.appendChild(div);
+  }
+}
+
+// --- 输入 ----------------------------------------------------------------------
+const stage = document.getElementById('stage');
+stage.addEventListener('pointerdown', (e) => { e.preventDefault(); game.touchStart = Date.now(); jump(); });
+stage.addEventListener('pointerup', () => { if (Date.now() - game.touchStart > 150) startFlip(); });
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) { game.touchStart = Date.now(); jump(); } }
+});
+document.addEventListener('keyup', (e) => {
+  if ((e.code === 'Space' || e.code === 'ArrowUp') && Date.now() - game.touchStart > 150) startFlip();
+});
+document.getElementById('startBtn').onclick = startRun;
+document.getElementById('restartBtn').onclick = startRun;
+document.getElementById('reviveBtn').onclick = revive;
+document.getElementById('menuBtn').onclick = () => {
+  document.getElementById('over').hidden = true;
+  document.getElementById('menu').hidden = false;
+  game.state = 'menu'; renderShop();
+};
+
+// --- 循环 ----------------------------------------------------------------------
+let last = 0;
+function loop(t) {
+  const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+  last = t;
+  if (game.state === 'running' || game.state === 'dying') step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+renderShop();
+updateHud();
+requestAnimationFrame(loop);
+
+// 测试钩子（node 冒烟测试用，不影响浏览器）
+window.JM = { game, step, jump, startRun, die, speedFor, tierFor, pickSegment, Chaser, GAP_WIDTH_PX, SEGMENTS, BIKES };
+</script>
+</body>
+</html>

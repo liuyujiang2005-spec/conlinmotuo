@@ -1,0 +1,12 @@
+# Cocos Creator generated / local files
+library/
+local/
+temp/
+settings/v2/packages/
+profiles/
+*.meta
+node_modules/
+build/
+# macOS / Windows
+.DS_Store
+Thumbs.db
