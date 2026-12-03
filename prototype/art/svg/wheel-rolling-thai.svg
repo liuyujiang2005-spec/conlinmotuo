@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+  <defs>
+    <!-- Spun chrome lacing: denser near the polished hub. -->
+    <radialGradient id="wheel-rolling-thai-lace">
+      <stop offset=".24" stop-color="#e6ebea" stop-opacity=".84"/>
+      <stop offset=".4" stop-color="#d0d7d8" stop-opacity=".58"/>
+      <stop offset=".66" stop-color="#bfc7c8" stop-opacity=".4"/>
+      <stop offset=".95" stop-color="#b6bfc0" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#b6bfc0" stop-opacity=".12"/>
+    </radialGradient>
+    <linearGradient id="wheel-rolling-thai-flash" gradientUnits="userSpaceOnUse" x1="-6" y1="-5" x2="-1" y2="-5">
+      <stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".32"/>
+      <stop offset=".87" stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#e6ecec" stop-opacity=".22"/>
+    </linearGradient>
+  </defs>
+  <circle r="9.1" fill="url(#wheel-rolling-thai-lace)"/>
+  <g opacity=".16"><g fill="none" stroke-linecap="round">
+  <path d="M2.16 0.43L6.14 6.65M1.83 1.22L9.04 -0.36M1.22 1.83L-0.36 9.04M0.43 2.16L6.65 6.14M-0.43 2.16L-6.65 6.14M-1.22 1.83L0.36 9.04M-1.83 1.22L-9.04 -0.36M-2.16 0.43L-6.14 6.65M-2.16 -0.43L-6.14 -6.65M-1.83 -1.22L-9.04 0.36M-1.22 -1.83L0.36 -9.04M-0.43 -2.16L-6.65 -6.14M0.43 -2.16L6.65 -6.14M1.22 -1.83L-0.36 -9.04M1.83 -1.22L9.04 0.36M2.16 -0.43L6.14 -6.65" stroke="#6f797d" stroke-width=".42"/>
+  <path d="M2.55 0L7.32 -5.32M2.36 0.98L4.73 7.72M1.8 1.8L8.94 1.42M0.98 2.36L-2.11 8.8M0 2.55L5.32 7.32M-0.98 2.36L-7.72 4.73M-1.8 1.8L-1.42 8.94M-2.36 0.98L-8.8 -2.11M-2.55 0L-7.32 5.32M-2.36 -0.98L-4.73 -7.72M-1.8 -1.8L-8.94 -1.42M-0.98 -2.36L2.11 -8.8M0 -2.55L-5.32 -7.32M0.98 -2.36L7.72 -4.73M1.8 -1.8L1.42 -8.94M2.36 -0.98L8.8 2.11" stroke="#4a5155" stroke-width=".78"/>
+  <path d="M2.55 0L7.32 -5.32M2.36 0.98L4.73 7.72M1.8 1.8L8.94 1.42M0.98 2.36L-2.11 8.8M0 2.55L5.32 7.32M-0.98 2.36L-7.72 4.73M-1.8 1.8L-1.42 8.94M-2.36 0.98L-8.8 -2.11M-2.55 0L-7.32 5.32M-2.36 -0.98L-4.73 -7.72M-1.8 -1.8L-8.94 -1.42M-0.98 -2.36L2.11 -8.8M0 -2.55L-5.32 -7.32M0.98 -2.36L7.72 -4.73M1.8 -1.8L1.42 -8.94M2.36 -0.98L8.8 2.11" stroke="#eef2f1" stroke-width=".4"/>
+</g></g>
+  <path d="M-2.75-1.7Q-5.7-3.9-7.2-5.75A9.1 9.1 0 0 1-1.2-9.05Q-1.45-5.65-1.25-3Z" fill="url(#wheel-rolling-thai-flash)"/>
+  <!-- The red valve cap leaves one short trail; the whitewall marks smear into a faint ring. -->
+  <path d="M-5.1-7.7Q-3.5-8.8-1.1-9.1L-1.15-7.9Q-3-7.9-5.1-7.7Z" fill="#c2402f" opacity=".55"/>
+  <path d="M-1.75-9.2L-1.1-9.35L-1.15-8.05L-1.5-8.05Z" fill="#d63a2c"/>
+  <circle r="11.45" fill="none" stroke="#d9d0b8" stroke-width=".9" opacity=".35"/>
+  <circle r="3.25" fill="#dfe5e4" stroke="#4a5155" stroke-width=".75"/>
+<circle r="2.45" fill="none" stroke="#9aa4a7" stroke-width=".45"/>
+<path d="M-2.3 -1.25A2.5 2.5 0 0 1 .4 -2.6" fill="none" stroke="#ffffff" stroke-width=".6"/>
+<circle r="1.15" fill="#f3c44a" stroke="#8f5414" stroke-width=".35"/>
+<circle cx=".45" cy="-.4" r=".32" fill="#fff3c4"/>
+</svg>

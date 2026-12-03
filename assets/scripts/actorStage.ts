@@ -8,7 +8,7 @@ import {
     riderShoulder, rigCat, rigDog, rigEagle, rigEaglePerched, rigElephant, rigRider, wheelExposure, type PartPainter, type RiderRigPose, type SeatBrace
 } from './rig';
 import {
-    FRONT_AXLE_X, HOP_SECONDS, PLAYER_ART_SCALE, REAR_AXLE_X, TYRE_RADIUS, trackSurface, bikeSpace, boardingPose, chassisPosition, passengerSeat, pickupOrigin, startBoarding, ridePoint, ridePresentationTime, rideRenderY,
+    bikeGeometry, FRONT_AXLE_X, HOP_SECONDS, PLAYER_ART_SCALE, REAR_AXLE_X, TYRE_RADIUS, trackSurface, bikeSpace, boardingPose, chassisPosition, passengerSeat, pickupOrigin, startBoarding, ridePoint, ridePresentationTime, rideRenderY,
     type Boarding, type PickupOrigin, type RideFrame
 } from './ridePose';
 
@@ -145,7 +145,8 @@ function drawMotor(p: PartPainter, s: GameSim, motion: ActorMotion, chassisY: nu
     const wheelA = motion.wheelA, exposure = wheelExposure(motion.wheelSweep);
     if (night > .01 && p.has('fx-headlamp')) {
         // The beam shares the lens, suspension, and opacity of the visible motorcycle.
-        p.save(); p.translate(28, chassisY - 43); p.scale(3, 3); p.fade?.(night);
+        const lamp = bikeGeometry(s.bike.id).lamp;
+        p.save(); p.translate(lamp[0], chassisY + lamp[1]); p.scale(3, 3); p.fade?.(night);
         p.part('fx-headlamp'); p.restore();
     }
     if (!rigBike(p, { id: s.bike.id, wheelA, exposure, bob: chassisY - load * 4.5, compress: load })) {
@@ -201,10 +202,10 @@ function petPose(p: PartPainter, animal: 'cat' | 'dog', time: number, wear: stri
 }
 
 function passenger(p: PartPainter, s: GameSim, frame: RideFrame, motion: ActorMotion,
-    animal: 'cat' | 'dog', wear: string | null, chassisY: number, target = passengerSeat(animal,chassisY)): void {
+    animal: 'cat' | 'dog', wear: string | null, chassisY: number, target = passengerSeat(animal,chassisY,s.bike?.id)): void {
     const hop = crewMotion(s,motion).boardings[animal] ?? (motion.hopIn?.animal === animal ? motion.hopIn : null);
     const k = hop ? limit((ridePresentationTime(s) - hop.startedAt) / HOP_SECONDS) : 1;
-    const regular = passengerSeat(animal,chassisY);
+    const regular = passengerSeat(animal,chassisY,s.bike?.id);
     let landing = target;
     if (hop && k < 1) {
         const leap = boardingPose(s,frame,hop,chassisY), e = smooth(k);
@@ -251,8 +252,9 @@ function drawEagleStump(p: PartPainter, x: number, groundY: number, grade: numbe
     p.restore();
 }
 
-function basket(p: PartPainter, chassisY: number): void {
-    p.save(); p.translate(0, chassisY);
+function basket(p: PartPainter, chassisY: number, bikeId?: string): void {
+    const at = bikeGeometry(bikeId).basket;
+    p.save(); p.translate(at[0], chassisY + at[1]);
     if (p.has('bike-basket')) p.part('bike-basket');
     else {
         const a = p.vec;
@@ -307,7 +309,8 @@ function seatedEagle(p: PartPainter, s: GameSim, frame: RideFrame, motion: Actor
     const shoulder = s.eagleOnShoulder;
     const destination = shoulder
         ? attach(pilot,{ ...riderShoulder(0,0,pose), angle:0, scale:.92 })
-        : { x:-32, y:chassisY-38, angle:0, scale:1 };
+        : (() => { const back = bikeGeometry(s.bike.id).pillion; // 停在后座 / 尾架上, 跟着车型的后座高低走
+            return { x:-32+back[0], y:chassisY-38+back[1], angle:0, scale:1 }; })();
     const target = changeSeat(s,frame,motion,'eagle',shoulder ? 'shoulder' : 'rack',
         { ...destination, facing:shoulder ? -1 : 1 });
     const phase = eagleWingPhase(motion.time);
@@ -333,7 +336,9 @@ function seatedEagle(p: PartPainter, s: GameSim, frame: RideFrame, motion: Actor
 
 function motorAndRider(p: PartPainter, s: GameSim, frame: RideFrame, motion: ActorMotion,
     pose: RiderRigPose, wear: Record<string, string>, chassisY: number, night: number): void {
-    let pilot = { x:-10, y:chassisY-40, angle:0, scale:1 };
+    const g = bikeGeometry(s.bike.id), [seatX, seatY] = g.hip;
+    pose = { ...pose, reach: g };
+    let pilot = { x:seatX, y:chassisY+seatY, angle:0, scale:1 };
     let leadX=0, leadY=0, motorAlpha=1;
     const transfer = motion.elephantPilot, age = transfer ? ridePresentationTime(s)-transfer.time : 1;
     if (transfer && age >= 0 && age < .36) {
@@ -342,19 +347,20 @@ function motorAndRider(p: PartPainter, s: GameSim, frame: RideFrame, motion: Act
         const c = Math.cos(frame.angle)/frame.size, sn = Math.sin(frame.angle)/frame.size;
         const lead = 45*(1-e), jump = 25*arc, lift = -18*arc;
         leadX = lead*c; leadY = -lead*sn; motorAlpha = smooth(age/.18);
-        pilot = { x:from.x + (-10+leadX-from.x)*e + c*jump + sn*lift,
-            y:from.y + (-40+chassisY+leadY-from.y)*e - sn*jump + c*lift,
+        pilot = { x:from.x + (seatX+leadX-from.x)*e + c*jump + sn*lift,
+            y:from.y + (seatY+chassisY+leadY-from.y)*e - sn*jump + c*lift,
             angle:turn(transfer.angle-frame.angle)*(1-e), scale:transfer.size/frame.size + (1-transfer.size/frame.size)*e };
         pose = { ...pose, saddle:transfer.saddle*(1-e), saddleRise:transfer.rise*(1-e) };
     }
     const movingSeat = (animal:'cat' | 'dog') => {
-        const seat = passengerSeat(animal,chassisY);
+        const seat = passengerSeat(animal,chassisY,s.bike?.id);
         seat.x += leadX; seat.y += leadY;
         return seat;
     };
     if (s.hasAnimal('dog')) {
         if (p.has('bike-pillion')) {
-            p.save(); p.translate(leadX,chassisY+leadY); p.fade?.(motorAlpha); p.part('bike-pillion'); p.restore();
+            const back = bikeGeometry(s.bike.id).pillion;
+            p.save(); p.translate(leadX+back[0],chassisY+leadY+back[1]); p.fade?.(motorAlpha); p.part('bike-pillion'); p.restore();
         }
         passenger(p,s,frame,motion,'dog',wear.dog,chassisY,movingSeat('dog'));
     }
@@ -365,7 +371,7 @@ function motorAndRider(p: PartPainter, s: GameSim, frame: RideFrame, motion: Act
     drawPilot(p,0,0,pose); p.restore();
     if (s.hasAnimal('cat')) {
         passenger(p,s,frame,motion,'cat',wear.cat,chassisY,movingSeat('cat'));
-        p.save(); p.translate(leadX,leadY); p.fade?.(motorAlpha); basket(p,chassisY); p.restore();
+        p.save(); p.translate(leadX,leadY); p.fade?.(motorAlpha); basket(p,chassisY,s.bike.id); p.restore();
     }
 }
 
@@ -403,8 +409,9 @@ function elephantAndRider(p: PartPainter, s: GameSim, frame: RideFrame, motion: 
     const pilotSize = 1 + (scale-1)*e, pilotAngle = angle*e;
     const saddle = elephantSaddle(gait,air), c = Math.cos(angle)*scale, sn = Math.sin(angle)*scale;
     const saddleX = x - 6*c - saddle*sn, saddleY = y - 6*sn + saddle*c;
-    const hipX = -10 + (saddleX+10)*e - Math.sin(frame.angle)*10*arc;
-    const hipY = (-40+chassisY)*(1-e) + saddleY*e - Math.cos(frame.angle)*10*arc;
+    const [seatX, seatY] = bikeGeometry(s.bike.id).hip;
+    const hipX = seatX + (saddleX-seatX)*e - Math.sin(frame.angle)*10*arc;
+    const hipY = (seatY+chassisY)*(1-e) + saddleY*e - Math.cos(frame.angle)*10*arc;
     const hip = ridePoint(frame,hipX,hipY);
     const time = s.time + (s.renderAheadSec ?? 0), wx = s.x+s.speedNow*(s.renderAheadSec ?? 0)+hip.x, wy = s.y+hip.y;
     const pilot = motion.elephantPilot;
@@ -416,7 +423,7 @@ function elephantAndRider(p: PartPainter, s: GameSim, frame: RideFrame, motion: 
     const next = motion.elephantPilot ?? { time, x: wx, y: wy, vx: s.speedNow, vy: s.vy, angle: frame.angle, size: 1, saddle: e, rise };
     next.x = wx; next.y = wy; next.time = time; next.angle = frame.angle+pilotAngle; next.size = frame.size*pilotSize; next.saddle = e;
     next.rise = rise; motion.elephantPilot = next;
-    const rider = { ...pose, mode:'elephant' as const, saddle:e, saddleRise:rise, lean:pose.lean+arc*.35 };
+    const rider = { ...pose, mode:'elephant' as const, saddle:e, saddleRise:rise, lean:pose.lean+arc*.35, reach: bikeGeometry(s.bike.id) };
     const pilotSeat = { x:hipX, y:hipY, angle:pilotAngle, scale:pilotSize };
     const back = { x, y, angle, scale };
     if (s.hasAnimal('dog')) {
@@ -465,17 +472,19 @@ export function drawRideGroundShadow(p: PartPainter, s: GameSim, frame: RideFram
         const lead = age >= 0 && age < .36 ? 45*(1-smooth(age/.36)) : 0;
         const show = lead ? smooth(age/.18) : 1;
         footprint(0,0,0,44,4.2,.27*show,230,lead);
-        for (const axle of [REAR_AXLE_X, FRONT_AXLE_X]) {
-            footprint(axle,-TYRE_RADIUS,TYRE_RADIUS*frame.size,11.5,2.7,.52*show,48,lead);
+        const g = bikeGeometry(s.bike.id);
+        for (const axle of [g.rear, g.front]) {
+            footprint(axle,-g.tyre,g.tyre*frame.size,11.5,2.7,.52*show,48,lead);
         }
     }
 }
 
 /** The two leather stays join the rear luggage rack to the eagle's talons.
  * Their apex tracks the actual wingbeat so the bird carries the bike's weight. */
-function drawSling(p: PartPainter, x: number, y: number, chassisY: number, tension: number): void {
-    const a = p.vec, slack = (1 - tension) * 8;
-    for (const [rackX, rackY] of [[-32, -36], [8, -33]]) {
+function drawSling(p: PartPainter, x: number, y: number, chassisY: number, tension: number, bikeId?: string): void {
+    const a = p.vec, slack = (1 - tension) * 8, g = bikeGeometry(bikeId);
+    // 两根皮带: 一根拴在尾架(跟后座走), 一根拴在座垫前端(跟座位走)
+    for (const [rackX, rackY] of [[-32 + g.pillion[0], -36 + g.pillion[1]], [8 + g.hip[0] + 10, -33 + g.hip[1] + 40]]) {
         a.beginPath(); a.moveTo(x, y); a.quadraticCurveTo((x + rackX) / 2 - 1, (y + rackY + chassisY) / 2 + slack, rackX, rackY + chassisY);
         a.setStroke('#513b2b', 1.65); a.stroke();
     }
@@ -501,7 +510,7 @@ export function drawRideActors(p: PartPainter, s: GameSim, frame: RideFrame, mot
         const size = 1.25/frame.size*(1-e) + lift.scale*e, fold = 1-smooth(k/.39);
         rememberSeat(s,frame,motion,'eagle',x,y,angle,size,fold);
         if (e > .5) {
-            p.save(); p.fade?.(smooth((e-.5)/.5)); drawSling(p,x,y+1.2,chassisY,e); p.restore();
+            p.save(); p.fade?.(smooth((e-.5)/.5)); drawSling(p,x,y+1.2,chassisY,e,s.bike.id); p.restore();
         }
         const facing = smooth((k-.09)/.48), width = .52 + .48*Math.abs(Math.cos(Math.PI*facing));
         p.save(); p.translate(x,y); p.rotate(angle); p.scale(size*width,size);
@@ -537,7 +546,7 @@ export function leavingAnimal(s: GameSim, frame: RideFrame, motion: ActorMotion,
     const hop = !last ? activeHop ?? (motion.hopIn?.animal === id ? motion.hopIn : null) : null;
     const launch = hop ? boardingPose(s,frame,hop,bodyY) : undefined;
     const local = id === 'eagle' ? eagleSeatPose(time-motion.eaglePerchedAt,bodyY,eagleWingPhase(motion.time))
-        : id === 'elephant' ? { x: 0, y: 0, scale: ELEPHANT_SIZE } : launch ?? passengerSeat(id,bodyY);
+        : id === 'elephant' ? { x: 0, y: 0, scale: ELEPHANT_SIZE } : launch ?? passengerSeat(id,bodyY,s.bike?.id);
     const point = ridePoint(frame,local.x,local.y);
     const gathered = hop ? smooth((time-hop.startedAt)/HOP_SECONDS) : 1;
     const vx = last?.vx ?? s.speedNow*gathered, vy = last?.vy ?? s.vy*gathered;

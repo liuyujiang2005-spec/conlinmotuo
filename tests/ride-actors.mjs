@@ -186,7 +186,8 @@ export function registerRideActorChecks(check, art) {
         const sample = (exposure, loaded = true) => {
             let x=0, y=0, alpha=1;
             const stack = [], stamps = [];
-            const p = { ...painter, has: key => loaded || key !== 'wheel-rolling',
+            // 只“有”车身和共用零件(每辆车自己的 wheel-xxx-thai 之类这里当作没画, 单独在下面测)
+            const p = { ...painter, has: key => (key === 'bike-thai' || !key.endsWith('-thai')) && (loaded || key !== 'wheel-rolling'),
                 save: () => stack.push([x,y,alpha]), restore: () => { [x,y,alpha]=stack.pop(); },
                 translate: (dx,dy) => { x+=dx; y+=dy; }, fade: k => { alpha*=k; },
                 part: name => { if (name.startsWith('wheel')) stamps.push({ name,x,y,alpha }); } };
@@ -194,6 +195,7 @@ export function registerRideActorChecks(check, art) {
             return stamps;
         };
         const base = sample(undefined);
+        assert.ok(base.length >= 4, 'rigBike 应该画出两个轮子(防止测试变成空数组比较)');
         assert.deepEqual(sample(sharp),base);
         assert.deepEqual(sample(fast,false),base);
         assert.deepEqual(sample(fast),base.map(s => ({ ...s, name:s.name==='wheel-spokes' ? 'wheel-rolling' : s.name })));
@@ -202,6 +204,21 @@ export function registerRideActorChecks(check, art) {
             assert.deepEqual(rolling.map(s => [s.x,s.y]),base.filter(s => s.name==='wheel').map(s => [s.x,s.y]));
             rolling.forEach(s => near(s.alpha,.5));
         }
+    });
+
+    check('a bike uses its own wheel / fork / swingarm / shock art when drawn, the shared parts otherwise', () => {
+        const drawn = (own) => {
+            const names = [];
+            const p = { ...painter, has: key => !key.endsWith('-gold') || key === 'bike-gold' || own.includes(key),
+                save(){}, restore(){}, translate(){}, rotate(){}, scale(){}, fade(){}, part: name => names.push(name) };
+            art.rigBike(p, { id:'gold', wheelA:0, bob:0, compress:0 });
+            return names;
+        };
+        const shared = drawn([]);
+        for (const n of ['wheel','wheel-spokes','bike-fork','bike-shock','bike-swingarm','bike-gold']) assert.ok(shared.includes(n), n);
+        const own = drawn(['wheel-gold','wheel-spokes-gold','bike-fork-gold','bike-shock-gold','bike-swingarm-gold']);
+        for (const n of ['wheel-gold','wheel-spokes-gold','bike-fork-gold','bike-shock-gold','bike-swingarm-gold','bike-gold']) assert.ok(own.includes(n), n);
+        assert.ok(!own.includes('wheel') && !own.includes('bike-fork'), 'own parts replace the shared ones');
     });
 
     check('tyre and hoof shadows recede at the cliff lip and follow actual support', () => {

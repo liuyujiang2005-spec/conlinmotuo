@@ -7,6 +7,48 @@ export const REAR_AXLE_X = -26;
 export const FRONT_AXLE_X = 27;
 export const TYRE_RADIUS = 14.45;
 export const HOP_SECONDS = .34;
+
+/**
+ * 每辆车自己的尺寸和骑姿（重型机车每种车型不一样：街车直立、巡航往后靠坐得低、
+ * 拉力车高大站得高、仿赛趴着）。单位和车身 SVG 一样：(0,0) = 两个轮子中间的地面点。
+ * - rear / front：后轴 / 前轴的 x；tyre：轮子半径（轮子图按它缩放）
+ * - hip：骑手屁股（座垫上）的位置；hand / foot：握把、脚踏相对屁股的位置；lean：上身额外前倾（弧度，负数往后靠）
+ * - fork / swing / shock：车身上前叉上端、后摇臂枢轴、后减震上端
+ * - basket / pillion：猫的车头篮子、狗的后座相对标准位置的偏移；lamp：夜里车灯光束起点；exhaust：排气冒烟点
+ * 改这里的数字之前，车身 SVG 要按同样的位置画（见 prototype/art/SPEC.md「摩托」）。
+ */
+export interface BikeGeometry {
+    rear: number; front: number; tyre: number;
+    hip: readonly [number, number]; hand: readonly [number, number]; foot: readonly [number, number]; lean: number;
+    fork: readonly [number, number]; swing: readonly [number, number]; shock: readonly [number, number];
+    basket: readonly [number, number]; pillion: readonly [number, number];
+    lamp: readonly [number, number]; exhaust: readonly [number, number];
+}
+const STANDARD_BIKE: BikeGeometry = {
+    rear: REAR_AXLE_X, front: FRONT_AXLE_X, tyre: TYRE_RADIUS,
+    hip: [-10, -40], hand: [23, -10], foot: [6.8, 17.4], lean: 0,
+    fork: [19, -42], swing: [-4, -23], shock: [-14, -34],
+    basket: [0, 0], pillion: [0, 0], lamp: [28, -43], exhaust: [-40, -28],
+};
+export const BIKE_GEOMETRY: Record<string, BikeGeometry> = {
+    // 破旧摩托：乡下旧越野小摩托（标准尺寸）
+    starter: STANDARD_BIKE,
+    // 丛林绿：街车 / 裸车。17 寸宽胎、车身紧凑、宽把直立坐姿
+    jungle: { rear: -27, front: 29, tyre: 13.8, hip: [-10, -39], hand: [21, -14], foot: [6, 16.5], lean: -.1,
+        fork: [20, -45], swing: [-3, -22], shock: [-12, -33], basket: [2, -1], pillion: [0, -1], lamp: [28, -43], exhaust: [-34, -26] },
+    // 泰式花纹：复古巡航车。车身长、座低、前叉斜长、高把往回拉、脚往前伸、上身往后靠
+    thai: { rear: -36, front: 38, tyre: 13.6, hip: [-16, -30], hand: [21, -21], foot: [19, 12], lean: -.38,
+        fork: [23, -43], swing: [-8, -21], shock: [-19, -30], basket: [8, 3], pillion: [-8, 8], lamp: [35, -40], exhaust: [-48, -21] },
+    // 金色：大型拉力探险车。大轮子、车身高、坐得高、身体直立
+    gold: { rear: -28, front: 31, tyre: 17, hip: [-10, -50], hand: [21, -12], foot: [6, 22], lean: -.08,
+        fork: [21, -53], swing: [-4, -28], shock: [-14, -42], basket: [3, -8], pillion: [0, -9], lamp: [31, -55], exhaust: [-41, -36] },
+    // 终极黑金：仿赛超跑。低矮宽胎、低把、后移脚踏、趴着骑
+    blackgold: { rear: -28, front: 29, tyre: 13, hip: [-13, -42], hand: [26, -1], foot: [1, 12], lean: .6,
+        fork: [22, -44], swing: [-4, -24], shock: [-12, -35], basket: [5, -2], pillion: [-2, -4], lamp: [31, -41], exhaust: [-37, -27] },
+};
+export function bikeGeometry(id?: string | null): BikeGeometry {
+    return (id && BIKE_GEOMETRY[id]) || STANDARD_BIKE;
+}
 const PIVOT_Y = -29;
 
 export interface RideFrame {
@@ -45,7 +87,8 @@ export function trackSurface(s: GameSim, x: number): number {
 export function wheelContact(s: GameSim, visualAngle: number): { angle: number; height: number } {
     const center = s.x + s.speedNow * (s.renderAheadSec ?? 0);
     const reach = PLAYER_ART_SCALE * Math.cos(visualAngle);
-    let rearX = center + REAR_AXLE_X * reach, frontX = center + FRONT_AXLE_X * reach;
+    const g = bikeGeometry(s.ridingElephant ? null : s.bike?.id);
+    let rearX = center + g.rear * reach, frontX = center + g.front * reach;
     if (s.isGapAt(rearX)) rearX = center;
     if (s.isGapAt(frontX)) frontX = center;
     let rearLift = 0, frontLift = 0;
@@ -206,7 +249,8 @@ export function presentedRideFrame(s: GameSim, frame: RideFrame, rotation: RideR
         // If the flip ends just above the road, stay clear of the visible soil
         // as the machine returns to its tyres. Ease in from the real prior pose.
         let sunk = 0;
-        for (const [x,y,r] of [[REAR_AXLE_X,-TYRE_RADIUS,TYRE_RADIUS],[FRONT_AXLE_X,-TYRE_RADIUS,TYRE_RADIUS],[0,-72,8]]) {
+        const g = bikeGeometry(s.bike?.id);
+        for (const [x,y,r] of [[g.rear,-g.tyre,g.tyre],[g.front,-g.tyre,g.tyre],[0,-72,8]]) {
             const at = ridePoint(corrected,x,y), wx = s.x+s.speedNow*ahead+at.x;
             if (!s.isGapAt(wx)) sunk = Math.max(sunk,s.y+at.y+r*frame.size-s.groundY(wx));
         }
@@ -240,9 +284,10 @@ export function chassisPosition(wheelAngle: number, grounded: boolean, load: num
     return road + 4.5 * load;
 }
 
-export function passengerSeat(animal: 'cat' | 'dog', chassisY: number): Placement {
-    return animal === 'cat' ? { x: 28, y: -35.8 + chassisY, angle: 0, scale: .84 }
-        : { x: -30, y: -39.5 + chassisY, angle: 0, scale: .9 };
+export function passengerSeat(animal: 'cat' | 'dog', chassisY: number, bikeId?: string | null): Placement {
+    const g = bikeGeometry(bikeId);
+    return animal === 'cat' ? { x: 28 + g.basket[0], y: -35.8 + g.basket[1] + chassisY, angle: 0, scale: .84 }
+        : { x: -30 + g.pillion[0], y: -39.5 + g.pillion[1] + chassisY, angle: 0, scale: .9 };
 }
 
 export function pickupOrigin(s: GameSim, animal: AnimalId): PickupOrigin {
@@ -273,7 +318,7 @@ export function bikeSpace(s: GameSim, ride: RideFrame, x: number, y: number): { 
  * ends exactly at the moving seat even if the player jumps or enters a bend. */
 export function boardingPose(s: GameSim, ride: RideFrame, boarding: Boarding, chassisY: number): Placement {
     const k = ramp((ridePresentationTime(s) - boarding.startedAt) / HOP_SECONDS), e = ease(k);
-    const seat = passengerSeat(boarding.animal, chassisY);
+    const seat = passengerSeat(boarding.animal, chassisY, s.bike?.id);
     const launch = bikeSpace(s, ride, boarding.startX, boarding.startY);
     // Zero slope at toe-off and landing connects the stationary ground
     // to the moving seat without an extra sideways kick at either endpoint.
@@ -291,6 +336,7 @@ export function emissionPoint(s: GameSim, angle: number, fallTime: number, crash
     wheelA: number, load: number, exhaust: boolean): { x: number; y: number } {
     const frame = rideFrame(s, angle, fallTime, crashTime);
     const chassisY = exhaust ? chassisPosition(wheelA, s.grounded, load) : 0;
-    const at = ridePoint(frame, exhaust ? -40 : REAR_AXLE_X, exhaust ? -28 + chassisY : -.8);
+    const g = bikeGeometry(s.bike?.id);
+    const at = ridePoint(frame, exhaust ? g.exhaust[0] : g.rear, exhaust ? g.exhaust[1] + chassisY : -.8);
     return { x: s.x + s.speedNow * (s.renderAheadSec ?? 0) + at.x, y: s.y + at.y };
 }

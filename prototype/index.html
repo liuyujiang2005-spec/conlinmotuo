@@ -869,7 +869,7 @@ function stepRunning(dt, frameMs) {
     const contact = S.stoneContact(sim, game.stoneWorldX);
     if (contact.grounded) puff(contact.x, contact.y - 2, 1, '#ad875e');
   }
-  game.wheelSweep = sim.speedNow * dt / (S.TYRE_RADIUS * S.PLAYER_ART_SCALE * Math.max(.55, Math.cos(game.visAngle)));
+  game.wheelSweep = sim.speedNow * dt / (S.bikeGeometry(sim.bike.id).tyre * S.PLAYER_ART_SCALE * Math.max(.55, Math.cos(game.visAngle)));
   game.wheelA += game.wheelSweep;
   const onBike = !sim.ridingElephant && !sim.flying;
   const emit = exhaust => S.emissionPoint(sim,game.visAngle,game.fallT || 0,game.crashT,game.wheelA,
@@ -1816,7 +1816,8 @@ function loadParts(src) {
   // All wardrobe shapes are already embedded in the index. The garage can change
   // the equipped bike or clothing while the starting landscape is still loading.
   const required = new Set(['wheel','wheel-spokes','wheel-rolling','chaser-granite','vista-jungle','ob-log','ob-rock-small','trail-earth',
-    ...Object.keys(src).filter(name => name.startsWith('rider-') || name.startsWith('bike-'))]);
+    // 每辆车自己的轮子(wheel-xxx-车id)也要先到, 不然开局会先闪一下共用轮子
+    ...Object.keys(src).filter(name => name.startsWith('rider-') || name.startsWith('bike-') || name.startsWith('wheel-'))]);
   const waiting = new Set([...required].filter(name => name in src));
   const deferred = new Set();
   // The next screen is still jungle. Let its banks and foliage stream ahead
@@ -2053,7 +2054,7 @@ function drawTrail() {
   const s = cur();
   if (game.state === 'running' && !s.grounded && !s.flying && !s.falling && !s.ridingElephant) {
     const frame = S.rideFrame(s, game.visAngle, game.fallT || 0, game.crashT);
-    const axle = S.ridePoint(frame, S.REAR_AXLE_X, -S.TYRE_RADIUS);
+    const g = S.bikeGeometry(s.bike && s.bike.id), axle = S.ridePoint(frame, g.rear, -g.tyre);
     game.trail.push({ x: s.x + axle.x, y: s.y + axle.y, life: 0.35 });
   }
   if (game.trail.length < 2) return;
@@ -2227,7 +2228,14 @@ function renderThumb(cv, kind, item) {
     c2.fillStyle = glow; c2.fillRect(0, 0, W2, H2);
     c2.fillStyle = 'rgba(0,0,0,.25)'; c2.beginPath(); c2.ellipse(W2 / 2, H2 * 0.77, W2 * 0.42, 7, 0, 0, Math.PI * 2); c2.fill();
     c2.fillStyle = 'rgba(255,255,255,.18)'; c2.beginPath(); c2.ellipse(W2 / 2, H2 * 0.76, W2 * 0.4, 4, 0, 0, Math.PI * 2); c2.fill();
-    c2.translate(W2 / 2 + 2, H2 * 0.76); c2.scale(2.99, 2.99); c2.rotate(-0.055);
+    // 按这辆车车身图的大小缩放, 大车(拉力车、巡航车)也完整放进卡片
+    const vb = PARTS['bike-' + item.id] && PARTS['bike-' + item.id].vb, g = S.bikeGeometry(item.id);
+    let k = 2.99, cx = 2;
+    if (vb) { // 车身图和两个轮子合起来的范围
+      const x0 = Math.min(vb[0], g.rear - g.tyre), x1 = Math.max(vb[0] + vb[2], g.front + g.tyre), top = Math.min(vb[1], -2 * g.tyre);
+      k = Math.min(2.99, W2 * 0.88 / (x1 - x0), H2 * 0.6 / -top); cx = -(x0 + x1) / 2 * k;
+    }
+    c2.translate(W2 / 2 + cx, H2 * 0.76); c2.scale(k, k); c2.rotate(-0.055);
     charBike(P, A, { color: item.color, id: item.id, wheelA: 0.4, bob: 0 }, 0);
   } else if (kind === 'rider') {
     // 衣服卡: 骑手整个人在车上, 放大到上身占卡片大半, 衣服花纹看得清

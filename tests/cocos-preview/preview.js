@@ -204,10 +204,55 @@
     },
     "bike-blackgold": {
       "vb": [
-        -50,
-        -60,
-        100,
-        60
+        -56,
+        -56,
+        101,
+        50
+      ],
+      "res": 4
+    },
+    "bike-fork-blackgold": {
+      "vb": [
+        -6,
+        -5,
+        12,
+        37
+      ],
+      "res": 4
+    },
+    "bike-fork-gold": {
+      "vb": [
+        -6,
+        -5,
+        12,
+        37
+      ],
+      "res": 4
+    },
+    "bike-fork-jungle": {
+      "vb": [
+        -6,
+        -5,
+        12,
+        37
+      ],
+      "res": 4
+    },
+    "bike-fork-starter": {
+      "vb": [
+        -6,
+        -5,
+        12,
+        37
+      ],
+      "res": 4
+    },
+    "bike-fork-thai": {
+      "vb": [
+        -6,
+        -5,
+        12,
+        37
       ],
       "res": 4
     },
@@ -222,19 +267,19 @@
     },
     "bike-gold": {
       "vb": [
-        -50,
-        -60,
-        100,
-        60
+        -58,
+        -82,
+        108,
+        82
       ],
       "res": 4
     },
     "bike-jungle": {
       "vb": [
-        -50,
-        -60,
-        100,
-        60
+        -48,
+        -58,
+        80,
+        48
       ],
       "res": 4
     },
@@ -244,6 +289,42 @@
         -44,
         36,
         19
+      ],
+      "res": 4
+    },
+    "bike-shock-blackgold": {
+      "vb": [
+        -4,
+        -2,
+        8,
+        20
+      ],
+      "res": 4
+    },
+    "bike-shock-gold": {
+      "vb": [
+        -4,
+        -2,
+        8,
+        20
+      ],
+      "res": 4
+    },
+    "bike-shock-jungle": {
+      "vb": [
+        -4,
+        -2,
+        8,
+        20
+      ],
+      "res": 4
+    },
+    "bike-shock-thai": {
+      "vb": [
+        -4,
+        -2,
+        8,
+        20
       ],
       "res": 4
     },
@@ -265,6 +346,42 @@
       ],
       "res": 4
     },
+    "bike-swingarm-blackgold": {
+      "vb": [
+        -31,
+        -6,
+        37,
+        15
+      ],
+      "res": 4
+    },
+    "bike-swingarm-gold": {
+      "vb": [
+        -31,
+        -6,
+        37,
+        15
+      ],
+      "res": 4
+    },
+    "bike-swingarm-jungle": {
+      "vb": [
+        -31,
+        -6,
+        37,
+        15
+      ],
+      "res": 4
+    },
+    "bike-swingarm-thai": {
+      "vb": [
+        -31,
+        -6,
+        37,
+        15
+      ],
+      "res": 4
+    },
     "bike-swingarm": {
       "vb": [
         -31,
@@ -276,10 +393,10 @@
     },
     "bike-thai": {
       "vb": [
-        -50,
-        -60,
-        100,
-        60
+        -58,
+        -62,
+        116,
+        62
       ],
       "res": 4
     },
@@ -1093,6 +1210,78 @@
       ],
       "res": 4
     },
+    "wheel-blackgold": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-gold": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-jungle": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-rolling-blackgold": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-rolling-gold": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-rolling-jungle": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-rolling-starter": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-rolling-thai": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
     "wheel-rolling": {
       "vb": [
         -15,
@@ -1102,7 +1291,70 @@
       ],
       "res": 4
     },
+    "wheel-spokes-blackgold": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-spokes-gold": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-spokes-jungle": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-spokes-starter": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-spokes-thai": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
     "wheel-spokes": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-starter": {
+      "vb": [
+        -15,
+        -15,
+        30,
+        30
+      ],
+      "res": 4
+    },
+    "wheel-thai": {
       "vb": [
         -15,
         -15,
@@ -3870,6 +4122,97 @@
   var FRONT_AXLE_X = 27;
   var TYRE_RADIUS = 14.45;
   var HOP_SECONDS = 0.34;
+  var STANDARD_BIKE = {
+    rear: REAR_AXLE_X,
+    front: FRONT_AXLE_X,
+    tyre: TYRE_RADIUS,
+    hip: [-10, -40],
+    hand: [23, -10],
+    foot: [6.8, 17.4],
+    lean: 0,
+    fork: [19, -42],
+    swing: [-4, -23],
+    shock: [-14, -34],
+    basket: [0, 0],
+    pillion: [0, 0],
+    lamp: [28, -43],
+    exhaust: [-40, -28]
+  };
+  var BIKE_GEOMETRY = {
+    // 破旧摩托：乡下旧越野小摩托（标准尺寸）
+    starter: STANDARD_BIKE,
+    // 丛林绿：街车 / 裸车。17 寸宽胎、车身紧凑、宽把直立坐姿
+    jungle: {
+      rear: -27,
+      front: 29,
+      tyre: 13.8,
+      hip: [-10, -39],
+      hand: [21, -14],
+      foot: [6, 16.5],
+      lean: -0.1,
+      fork: [20, -45],
+      swing: [-3, -22],
+      shock: [-12, -33],
+      basket: [2, -1],
+      pillion: [0, -1],
+      lamp: [28, -43],
+      exhaust: [-34, -26]
+    },
+    // 泰式花纹：复古巡航车。车身长、座低、前叉斜长、高把往回拉、脚往前伸、上身往后靠
+    thai: {
+      rear: -36,
+      front: 38,
+      tyre: 13.6,
+      hip: [-16, -30],
+      hand: [21, -21],
+      foot: [19, 12],
+      lean: -0.38,
+      fork: [23, -43],
+      swing: [-8, -21],
+      shock: [-19, -30],
+      basket: [8, 3],
+      pillion: [-8, 8],
+      lamp: [35, -40],
+      exhaust: [-48, -21]
+    },
+    // 金色：大型拉力探险车。大轮子、车身高、坐得高、身体直立
+    gold: {
+      rear: -28,
+      front: 31,
+      tyre: 17,
+      hip: [-10, -50],
+      hand: [21, -12],
+      foot: [6, 22],
+      lean: -0.08,
+      fork: [21, -53],
+      swing: [-4, -28],
+      shock: [-14, -42],
+      basket: [3, -8],
+      pillion: [0, -9],
+      lamp: [31, -55],
+      exhaust: [-41, -36]
+    },
+    // 终极黑金：仿赛超跑。低矮宽胎、低把、后移脚踏、趴着骑
+    blackgold: {
+      rear: -28,
+      front: 29,
+      tyre: 13,
+      hip: [-13, -42],
+      hand: [26, -1],
+      foot: [1, 12],
+      lean: 0.6,
+      fork: [22, -44],
+      swing: [-4, -24],
+      shock: [-12, -35],
+      basket: [5, -2],
+      pillion: [-2, -4],
+      lamp: [31, -41],
+      exhaust: [-37, -27]
+    }
+  };
+  function bikeGeometry(id) {
+    return id && BIKE_GEOMETRY[id] || STANDARD_BIKE;
+  }
   var PIVOT_Y = -29;
   var ramp = (x) => Math.max(0, Math.min(1, x));
   var ease = (t2) => t2 * t2 * (3 - 2 * t2);
@@ -3883,10 +4226,11 @@
     return ground;
   }
   function wheelContact(s, visualAngle) {
-    var _a2;
+    var _a2, _b;
     const center = s.x + s.speedNow * ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
     const reach = PLAYER_ART_SCALE * Math.cos(visualAngle);
-    let rearX = center + REAR_AXLE_X * reach, frontX = center + FRONT_AXLE_X * reach;
+    const g = bikeGeometry(s.ridingElephant ? null : (_b = s.bike) == null ? void 0 : _b.id);
+    let rearX = center + g.rear * reach, frontX = center + g.front * reach;
     if (s.isGapAt(rearX)) rearX = center;
     if (s.isGapAt(frontX)) frontX = center;
     let rearLift = 0, frontLift = 0;
@@ -3991,7 +4335,7 @@
     };
   }
   function presentedRideFrame(s, frame2, rotation) {
-    var _a2;
+    var _a2, _b;
     const ahead = (_a2 = s.renderAheadSec) != null ? _a2 : 0, now = s.time + ahead, recovery = rotation.recovery;
     if (recovery && now < recovery.start) {
       rotation.recovery = rotation.last = void 0;
@@ -4039,7 +4383,8 @@
         y: frame2.y + pivot * (Math.cos(frame2.angle) - Math.cos(angle)) + recovery.cy * decay
       };
       let sunk = 0;
-      for (const [x, y, r] of [[REAR_AXLE_X, -TYRE_RADIUS, TYRE_RADIUS], [FRONT_AXLE_X, -TYRE_RADIUS, TYRE_RADIUS], [0, -72, 8]]) {
+      const g = bikeGeometry((_b = s.bike) == null ? void 0 : _b.id);
+      for (const [x, y, r] of [[g.rear, -g.tyre, g.tyre], [g.front, -g.tyre, g.tyre], [0, -72, 8]]) {
         const at = ridePoint(corrected, x, y), wx = s.x + s.speedNow * ahead + at.x;
         if (!s.isGapAt(wx)) sunk = Math.max(sunk, s.y + at.y + r * frame2.size - s.groundY(wx));
       }
@@ -4075,8 +4420,9 @@
     const road = grounded ? 0.85 * Math.sin(wheelAngle * 0.34) + 0.38 * Math.sin(wheelAngle * 0.69 + 0.8) : -0.75;
     return road + 4.5 * load;
   }
-  function passengerSeat(animal, chassisY) {
-    return animal === "cat" ? { x: 28, y: -35.8 + chassisY, angle: 0, scale: 0.84 } : { x: -30, y: -39.5 + chassisY, angle: 0, scale: 0.9 };
+  function passengerSeat(animal, chassisY, bikeId) {
+    const g = bikeGeometry(bikeId);
+    return animal === "cat" ? { x: 28 + g.basket[0], y: -35.8 + g.basket[1] + chassisY, angle: 0, scale: 0.84 } : { x: -30 + g.pillion[0], y: -39.5 + g.pillion[1] + chassisY, angle: 0, scale: 0.9 };
   }
   function pickupOrigin(s, animal) {
     let startX = s.x + 30, distance = 45;
@@ -4101,8 +4447,9 @@
     return { x: dx * c + dy * sn, y: -dx * sn + dy * c };
   }
   function boardingPose(s, ride, boarding, chassisY) {
+    var _a2;
     const k = ramp((ridePresentationTime(s) - boarding.startedAt) / HOP_SECONDS), e = ease(k);
-    const seat = passengerSeat(boarding.animal, chassisY);
+    const seat = passengerSeat(boarding.animal, chassisY, (_a2 = s.bike) == null ? void 0 : _a2.id);
     const launch = bikeSpace(s, ride, boarding.startX, boarding.startY);
     const arc = 16 * k * k * (1 - k) * (1 - k);
     const angle = Math.atan2(Math.sin(boarding.startGrade - ride.angle), Math.cos(boarding.startGrade - ride.angle));
@@ -4114,11 +4461,12 @@
     };
   }
   function emissionPoint(s, angle, fallTime, crashTime, wheelA, load, exhaust) {
-    var _a2;
+    var _a2, _b;
     const frame2 = rideFrame(s, angle, fallTime, crashTime);
     const chassisY = exhaust ? chassisPosition(wheelA, s.grounded, load) : 0;
-    const at = ridePoint(frame2, exhaust ? -40 : REAR_AXLE_X, exhaust ? -28 + chassisY : -0.8);
-    return { x: s.x + s.speedNow * ((_a2 = s.renderAheadSec) != null ? _a2 : 0) + at.x, y: s.y + at.y };
+    const g = bikeGeometry((_a2 = s.bike) == null ? void 0 : _a2.id);
+    const at = ridePoint(frame2, exhaust ? g.exhaust[0] : g.rear, exhaust ? g.exhaust[1] + chassisY : -0.8);
+    return { x: s.x + s.speedNow * ((_b = s.renderAheadSec) != null ? _b : 0) + at.x, y: s.y + at.y };
   }
 
   // assets/scripts/rideCamera.ts
@@ -5990,31 +6338,34 @@
     var _a2, _b;
     const body = "bike-" + b.id;
     if (!hasAll(p, [body, "wheel", "wheel-spokes", "bike-fork", "bike-shock", "bike-swingarm"])) return false;
+    const own = (part) => p.has(part + "-" + b.id) ? part + "-" + b.id : part;
+    const g = bikeGeometry(b.id), tyre = g.tyre / TYRE_RADIUS;
     const drop = b.bob + b.compress * 4.5;
     const squash = Math.min(0.8, Math.max(0, b.compress)) * 0.5;
-    const axleY = -TYRE_RADIUS + squash;
+    const axleY = -g.tyre + squash;
     const exposure = b.exposure && p.has("wheel-rolling") ? b.exposure : 0;
-    for (const x of [REAR_AXLE_X, FRONT_AXLE_X]) {
+    for (const x of [g.rear, g.front]) {
       p.save();
       p.translate(x, axleY);
-      p.scale(1 + squash * 0.012, 1 - squash / TYRE_RADIUS);
-      p.part("wheel");
+      p.scale(tyre * (1 + squash * 0.012), tyre * (1 - squash / g.tyre));
+      p.part(own("wheel"));
       p.save();
       p.rotate(b.wheelA);
       if (exposure > 0 && exposure < 1) {
         p.save();
         (_a2 = p.fade) == null ? void 0 : _a2.call(p, 1 - exposure);
-        p.part("wheel-spokes");
+        p.part(own("wheel-spokes"));
         p.restore();
         (_b = p.fade) == null ? void 0 : _b.call(p, exposure);
       }
-      p.part(exposure > 0 ? "wheel-rolling" : "wheel-spokes");
+      p.part(exposure > 0 ? own("wheel-rolling") : own("wheel-spokes"));
       p.restore();
       p.restore();
     }
-    link(p, "bike-swingarm", -4, -23 + drop, REAR_AXLE_X, axleY, 23, "left");
-    link(p, "bike-shock", -14, -34 + drop, -21, axleY - 3, 16, "down");
-    link(p, "bike-fork", 19, -42 + drop, FRONT_AXLE_X, axleY, 28, "down");
+    const shockX = g.rear + 5, shockY = axleY - 3;
+    link(p, own("bike-swingarm"), g.swing[0], g.swing[1] + drop, g.rear, axleY, 23, "left");
+    link(p, own("bike-shock"), g.shock[0], g.shock[1] + drop, shockX, shockY, 16, "down");
+    link(p, own("bike-fork"), g.fork[0], g.fork[1] + drop, g.front, axleY, 28, "down");
     p.save();
     p.translate(0, drop);
     p.part(body);
@@ -6046,7 +6397,7 @@
     p.restore();
   }
   function riderBody(hipX, hipY, r) {
-    var _a2, _b, _c, _d, _e, _f, _g;
+    var _a2, _b, _c, _d, _e, _f, _g, _h, _i;
     const saddle = Math.max(0, Math.min(1, (_a2 = r.saddle) != null ? _a2 : r.mode === "elephant" ? 1 : 0));
     const air = ((_b = r.air) != null ? _b : 0) * (1 - r.tuck);
     const downhill = (_c = r.downhill) != null ? _c : 0;
@@ -6055,7 +6406,7 @@
     const balance = (_e = r.balance) != null ? _e : 0;
     const pitch = ((_f = r.supportPitch) != null ? _f : 0) * (1 - r.flail) * (1 - r.tuck);
     const rise = (_g = r.saddleRise) != null ? _g : 0;
-    const lean = 0.5 - 0.37 * saddle + r.lean * 0.21 + r.tuck * 0.49 + r.absorb * 0.3 + air * 0.12 - downhill * 0.27 - glance * 0.11 + breath * 0.018 + balance * 0.079 - pitch * saddle * 0.24 + rise * 0.045 + Math.sin(r.t * 17) * r.flail * 0.27;
+    const lean = 0.5 - 0.37 * saddle + ((_i = (_h = r.reach) == null ? void 0 : _h.lean) != null ? _i : 0) * (1 - saddle) + r.lean * 0.21 + r.tuck * 0.49 + r.absorb * 0.3 + air * 0.12 - downhill * 0.27 - glance * 0.11 + breath * 0.018 + balance * 0.079 - pitch * saddle * 0.24 + rise * 0.045 + Math.sin(r.t * 17) * r.flail * 0.27;
     const hx = hipX - 1.6 - balance * 0.92 - downhill * 3.2 + air * 2.1 - r.tuck * 2.2 - r.absorb * 1.5;
     const hy = hipY + 0.35 + balance * 0.76 + r.absorb * 0.7 - (6.4 - 5 * saddle) * air + r.tuck + rise * 0.7;
     const sx = hx + Math.sin(lean) * 19.7, sy = hy - Math.cos(lean) * 19.7;
@@ -6068,22 +6419,23 @@
     return { x: hx - 6.7 * c + 19 * sn, y: hy - 6.7 * sn - 19 * c };
   }
   function rigRider(p, hipX, hipY, r) {
-    var _a2;
+    var _a2, _b, _c, _d, _e;
     const suf = r.outfit && OUTFIT_SUFFIX[r.outfit] || "default";
     const legs = suf === "explorer" ? "khaki" : "jeans";
     const torso = "rider-torso-" + suf, sleeve = "rider-upperarm-" + suf;
     const thigh = "rider-thigh-" + legs, shin = "rider-shin-" + legs;
     if (!hasAll(p, ["rider-head", torso, sleeve, "rider-forearm", thigh, shin])) return false;
     const { saddle, air, glance, pitch, rise, lean, hx, hy, sx, sy, nx, ny } = riderBody(hipX, hipY, r);
-    let footX = hipX + 6.8 - 6.3 * saddle + rise * 1.3, footY = hipY + 17.4 + 2.6 * saddle - rise * 0.9;
-    let handX = hipX + 23 - 9 * saddle, handY = hipY - 10 + 3 * saddle;
+    const [fx, fy] = (_b = (_a2 = r.reach) == null ? void 0 : _a2.foot) != null ? _b : [6.8, 17.4], [ax, ay] = (_d = (_c = r.reach) == null ? void 0 : _c.hand) != null ? _d : [23, -10];
+    let footX = hipX + fx + (0.5 - fx) * saddle + rise * 1.3, footY = hipY + fy + (20 - fy) * saddle - rise * 0.9;
+    let handX = hipX + ax + (14 - ax) * saddle, handY = hipY + ay + (-7 - ay) * saddle;
     footX += Math.sin(r.t * 18) * 6 * r.flail;
     footY -= Math.abs(Math.cos(r.t * 16)) * 6 * r.flail;
     handX += Math.sin(r.t * 21) * 7 * r.flail;
     handY -= (6 + Math.sin(r.t * 14) * 3) * r.flail;
     if (saddle > 0 && p.has("elephant-handhold")) {
       p.save();
-      (_a2 = p.fade) == null ? void 0 : _a2.call(p, saddle);
+      (_e = p.fade) == null ? void 0 : _e.call(p, saddle);
       p.translate(hipX, hipY);
       p.part("elephant-handhold");
       p.restore();
@@ -6544,8 +6896,9 @@
     var _a2;
     const wheelA = motion.wheelA, exposure = wheelExposure(motion.wheelSweep);
     if (night > 0.01 && p.has("fx-headlamp")) {
+      const lamp = bikeGeometry(s.bike.id).lamp;
       p.save();
-      p.translate(28, chassisY - 43);
+      p.translate(lamp[0], chassisY + lamp[1]);
       p.scale(3, 3);
       (_a2 = p.fade) == null ? void 0 : _a2.call(p, night);
       p.part("fx-headlamp");
@@ -6610,11 +6963,11 @@
       p.restore();
     }
   }
-  function passenger(p, s, frame2, motion, animal, wear, chassisY, target = passengerSeat(animal, chassisY)) {
-    var _a2, _b;
-    const hop = (_b = crewMotion(s, motion).boardings[animal]) != null ? _b : ((_a2 = motion.hopIn) == null ? void 0 : _a2.animal) === animal ? motion.hopIn : null;
+  function passenger(p, s, frame2, motion, animal, wear, chassisY, target = passengerSeat(animal, chassisY, ((_a2) => (_a2 = s.bike) == null ? void 0 : _a2.id)())) {
+    var _a3, _b, _c;
+    const hop = (_b = crewMotion(s, motion).boardings[animal]) != null ? _b : ((_a3 = motion.hopIn) == null ? void 0 : _a3.animal) === animal ? motion.hopIn : null;
     const k = hop ? limit((ridePresentationTime(s) - hop.startedAt) / HOP_SECONDS) : 1;
-    const regular = passengerSeat(animal, chassisY);
+    const regular = passengerSeat(animal, chassisY, (_c = s.bike) == null ? void 0 : _c.id);
     let landing = target;
     if (hop && k < 1) {
       const leap = boardingPose(s, frame2, hop, chassisY), e = smooth(k);
@@ -6680,9 +7033,10 @@
     }
     p.restore();
   }
-  function basket(p, chassisY) {
+  function basket(p, chassisY, bikeId) {
+    const at = bikeGeometry(bikeId).basket;
     p.save();
-    p.translate(0, chassisY);
+    p.translate(at[0], chassisY + at[1]);
     if (p.has("bike-basket")) p.part("bike-basket");
     else {
       const a = p.vec;
@@ -6750,7 +7104,10 @@
   function seatedEagle(p, s, frame2, motion, pilot, pose, chassisY, wear) {
     if (!s.hasAnimal("eagle") || s.flying) return;
     const shoulder = s.eagleOnShoulder;
-    const destination = shoulder ? attach(pilot, { ...riderShoulder(0, 0, pose), angle: 0, scale: 0.92 }) : { x: -32, y: chassisY - 38, angle: 0, scale: 1 };
+    const destination = shoulder ? attach(pilot, { ...riderShoulder(0, 0, pose), angle: 0, scale: 0.92 }) : (() => {
+      const back = bikeGeometry(s.bike.id).pillion;
+      return { x: -32 + back[0], y: chassisY - 38 + back[1], angle: 0, scale: 1 };
+    })();
     const target = changeSeat(
       s,
       frame2,
@@ -6788,7 +7145,9 @@
   }
   function motorAndRider(p, s, frame2, motion, pose, wear, chassisY, night) {
     var _a2, _b, _c;
-    let pilot = { x: -10, y: chassisY - 40, angle: 0, scale: 1 };
+    const g = bikeGeometry(s.bike.id), [seatX, seatY] = g.hip;
+    pose = { ...pose, reach: g };
+    let pilot = { x: seatX, y: chassisY + seatY, angle: 0, scale: 1 };
     let leadX = 0, leadY = 0, motorAlpha = 1;
     const transfer = motion.elephantPilot, age = transfer ? ridePresentationTime(s) - transfer.time : 1;
     if (transfer && age >= 0 && age < 0.36) {
@@ -6800,23 +7159,25 @@
       leadY = -lead * sn;
       motorAlpha = smooth(age / 0.18);
       pilot = {
-        x: from.x + (-10 + leadX - from.x) * e + c * jump + sn * lift,
-        y: from.y + (-40 + chassisY + leadY - from.y) * e - sn * jump + c * lift,
+        x: from.x + (seatX + leadX - from.x) * e + c * jump + sn * lift,
+        y: from.y + (seatY + chassisY + leadY - from.y) * e - sn * jump + c * lift,
         angle: turn(transfer.angle - frame2.angle) * (1 - e),
         scale: transfer.size / frame2.size + (1 - transfer.size / frame2.size) * e
       };
       pose = { ...pose, saddle: transfer.saddle * (1 - e), saddleRise: transfer.rise * (1 - e) };
     }
     const movingSeat = (animal) => {
-      const seat = passengerSeat(animal, chassisY);
+      var _a3;
+      const seat = passengerSeat(animal, chassisY, (_a3 = s.bike) == null ? void 0 : _a3.id);
       seat.x += leadX;
       seat.y += leadY;
       return seat;
     };
     if (s.hasAnimal("dog")) {
       if (p.has("bike-pillion")) {
+        const back = bikeGeometry(s.bike.id).pillion;
         p.save();
-        p.translate(leadX, chassisY + leadY);
+        p.translate(leadX + back[0], chassisY + leadY + back[1]);
         (_a2 = p.fade) == null ? void 0 : _a2.call(p, motorAlpha);
         p.part("bike-pillion");
         p.restore();
@@ -6840,7 +7201,7 @@
       p.save();
       p.translate(leadX, leadY);
       (_c = p.fade) == null ? void 0 : _c.call(p, motorAlpha);
-      basket(p, chassisY);
+      basket(p, chassisY, s.bike.id);
       p.restore();
     }
   }
@@ -6884,8 +7245,9 @@
     const pilotSize = 1 + (scale - 1) * e, pilotAngle = angle * e;
     const saddle = elephantSaddle(gait, air), c = Math.cos(angle) * scale, sn = Math.sin(angle) * scale;
     const saddleX = x - 6 * c - saddle * sn, saddleY = y - 6 * sn + saddle * c;
-    const hipX = -10 + (saddleX + 10) * e - Math.sin(frame2.angle) * 10 * arc;
-    const hipY = (-40 + chassisY) * (1 - e) + saddleY * e - Math.cos(frame2.angle) * 10 * arc;
+    const [seatX, seatY] = bikeGeometry(s.bike.id).hip;
+    const hipX = seatX + (saddleX - seatX) * e - Math.sin(frame2.angle) * 10 * arc;
+    const hipY = (seatY + chassisY) * (1 - e) + saddleY * e - Math.cos(frame2.angle) * 10 * arc;
     const hip = ridePoint(frame2, hipX, hipY);
     const time = s.time + ((_c = s.renderAheadSec) != null ? _c : 0), wx = s.x + s.speedNow * ((_d = s.renderAheadSec) != null ? _d : 0) + hip.x, wy = s.y + hip.y;
     const pilot = motion.elephantPilot;
@@ -6904,7 +7266,7 @@
     next.saddle = e;
     next.rise = rise;
     motion.elephantPilot = next;
-    const rider = { ...pose, mode: "elephant", saddle: e, saddleRise: rise, lean: pose.lean + arc * 0.35 };
+    const rider = { ...pose, mode: "elephant", saddle: e, saddleRise: rise, lean: pose.lean + arc * 0.35, reach: bikeGeometry(s.bike.id) };
     const pilotSeat = { x: hipX, y: hipY, angle: pilotAngle, scale: pilotSize };
     const back = { x, y, angle, scale };
     if (s.hasAnimal("dog")) {
@@ -6964,14 +7326,15 @@
       const lead = age >= 0 && age < 0.36 ? 45 * (1 - smooth(age / 0.36)) : 0;
       const show = lead ? smooth(age / 0.18) : 1;
       footprint(0, 0, 0, 44, 4.2, 0.27 * show, 230, lead);
-      for (const axle of [REAR_AXLE_X, FRONT_AXLE_X]) {
-        footprint(axle, -TYRE_RADIUS, TYRE_RADIUS * frame2.size, 11.5, 2.7, 0.52 * show, 48, lead);
+      const g = bikeGeometry(s.bike.id);
+      for (const axle of [g.rear, g.front]) {
+        footprint(axle, -g.tyre, g.tyre * frame2.size, 11.5, 2.7, 0.52 * show, 48, lead);
       }
     }
   }
-  function drawSling(p, x, y, chassisY, tension) {
-    const a = p.vec, slack = (1 - tension) * 8;
-    for (const [rackX, rackY] of [[-32, -36], [8, -33]]) {
+  function drawSling(p, x, y, chassisY, tension, bikeId) {
+    const a = p.vec, slack = (1 - tension) * 8, g = bikeGeometry(bikeId);
+    for (const [rackX, rackY] of [[-32 + g.pillion[0], -36 + g.pillion[1]], [8 + g.hip[0] + 10, -33 + g.hip[1] + 40]]) {
       a.beginPath();
       a.moveTo(x, y);
       a.quadraticCurveTo((x + rackX) / 2 - 1, (y + rackY + chassisY) / 2 + slack, rackX, rackY + chassisY);
@@ -6999,7 +7362,7 @@
       if (e > 0.5) {
         p.save();
         (_b = p.fade) == null ? void 0 : _b.call(p, smooth((e - 0.5) / 0.5));
-        drawSling(p, x, y + 1.2, chassisY, e);
+        drawSling(p, x, y + 1.2, chassisY, e, s.bike.id);
         p.restore();
       }
       const facing = smooth((k - 0.09) / 0.48), width = 0.52 + 0.48 * Math.abs(Math.cos(Math.PI * facing));
@@ -7025,7 +7388,7 @@
     motorAndRider(p, s, frame2, motion, pose, wear, chassisY, night);
   }
   function leavingAnimal(s, frame2, motion, id, load) {
-    var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m;
+    var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
     const time = s.time + ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
     const prior = crewMotion(s, motion).samples[id];
     const last2 = prior && prior.animal === id && time >= prior.time && time - prior.time < 0.15 ? prior : void 0;
@@ -7033,11 +7396,11 @@
     const activeHop = id === "cat" || id === "dog" ? crewMotion(s, motion).boardings[id] : void 0;
     const hop = !last2 ? activeHop != null ? activeHop : ((_b = motion.hopIn) == null ? void 0 : _b.animal) === id ? motion.hopIn : null : null;
     const launch = hop ? boardingPose(s, frame2, hop, bodyY) : void 0;
-    const local = id === "eagle" ? eagleSeatPose(time - motion.eaglePerchedAt, bodyY, eagleWingPhase(motion.time)) : id === "elephant" ? { x: 0, y: 0, scale: ELEPHANT_SIZE } : launch != null ? launch : passengerSeat(id, bodyY);
+    const local = id === "eagle" ? eagleSeatPose(time - motion.eaglePerchedAt, bodyY, eagleWingPhase(motion.time)) : id === "elephant" ? { x: 0, y: 0, scale: ELEPHANT_SIZE } : launch != null ? launch : passengerSeat(id, bodyY, (_c = s.bike) == null ? void 0 : _c.id);
     const point = ridePoint(frame2, local.x, local.y);
     const gathered = hop ? smooth((time - hop.startedAt) / HOP_SECONDS) : 1;
-    const vx = (_c = last2 == null ? void 0 : last2.vx) != null ? _c : s.speedNow * gathered, vy = (_d = last2 == null ? void 0 : last2.vy) != null ? _d : s.vy * gathered;
-    const dt = last2 ? time - last2.time : 0, spin = (_e = last2 == null ? void 0 : last2.spin) != null ? _e : 0;
+    const vx = (_d = last2 == null ? void 0 : last2.vx) != null ? _d : s.speedNow * gathered, vy = (_e = last2 == null ? void 0 : last2.vy) != null ? _e : s.vy * gathered;
+    const dt = last2 ? time - last2.time : 0, spin = (_f = last2 == null ? void 0 : last2.spin) != null ? _f : 0;
     const x = last2 ? last2.x + vx * dt : s.x + point.x;
     const y = last2 ? last2.y + vy * dt : s.y + point.y;
     return {
@@ -7047,7 +7410,7 @@
       vx,
       vy,
       g: id === "eagle" ? 0 : id === "elephant" ? 1400 : 1200,
-      grade: ((_g = last2 == null ? void 0 : last2.angle) != null ? _g : frame2.angle + ((_f = launch == null ? void 0 : launch.angle) != null ? _f : 0)) + spin * dt,
+      grade: ((_h = last2 == null ? void 0 : last2.angle) != null ? _h : frame2.angle + ((_g = launch == null ? void 0 : launch.angle) != null ? _g : 0)) + spin * dt,
       life: 1.65,
       gait: id === "elephant" ? motion.elephantWalk : 0,
       grounded: id === "elephant" && s.grounded,
@@ -7057,12 +7420,12 @@
         startVx: vx,
         startVy: vy,
         wind: Math.min(1, s.speedNow / 700),
-        size: (_h = last2 == null ? void 0 : last2.size) != null ? _h : frame2.size * local.scale,
-        fold: (_i = last2 == null ? void 0 : last2.fold) != null ? _i : 0,
-        spring: (_j = last2 == null ? void 0 : last2.spring) != null ? _j : 0,
-        pitch: (_k = last2 == null ? void 0 : last2.pitch) != null ? _k : 0,
-        load: (_l = last2 == null ? void 0 : last2.load) != null ? _l : 0,
-        facing: (_m = last2 == null ? void 0 : last2.facing) != null ? _m : 1,
+        size: (_i = last2 == null ? void 0 : last2.size) != null ? _i : frame2.size * local.scale,
+        fold: (_j = last2 == null ? void 0 : last2.fold) != null ? _j : 0,
+        spring: (_k = last2 == null ? void 0 : last2.spring) != null ? _k : 0,
+        pitch: (_l = last2 == null ? void 0 : last2.pitch) != null ? _l : 0,
+        load: (_m = last2 == null ? void 0 : last2.load) != null ? _m : 0,
+        facing: (_n = last2 == null ? void 0 : last2.facing) != null ? _n : 1,
         angularSpeed: spin,
         flightSpeed: s.speedNow * 1.28,
         touchedGround: false
@@ -7841,10 +8204,10 @@
     "game.titleEn": "JUNGLE MOTO",
     // ---- 摩托 ----
     "bike.starter": "\u7834\u65E7\u6469\u6258",
-    "bike.jungle": "\u4E1B\u6797\u7EFF\u6469\u6258",
-    "bike.thai": "\u6CF0\u5F0F\u82B1\u7EB9\u6469\u6258",
-    "bike.gold": "\u91D1\u8272\u6469\u6258",
-    "bike.blackgold": "\u7EC8\u6781\u9ED1\u91D1\u6469\u6258",
+    "bike.jungle": "\u4E1B\u6797\u7EFF\u8857\u8F66",
+    "bike.thai": "\u6CF0\u5F0F\u5DE1\u822A\u673A\u8F66",
+    "bike.gold": "\u91D1\u8272\u62C9\u529B\u673A\u8F66",
+    "bike.blackgold": "\u9ED1\u91D1\u4EFF\u8D5B\u673A\u8F66",
     "bikeDesc.starter": "\u65B0\u624B\u8F66\uFF0C\u65E0\u5C5E\u6027",
     "bikeDesc.jungle": "\u8DF3\u5F97\u9AD8\u4E00\u70B9",
     "bikeDesc.thai": "\u5F00\u5C40\u4E00\u6B21\u62A4\u76FE",
@@ -8018,13 +8381,13 @@
     "bike.starter": "\u0E23\u0E16\u0E40\u0E01\u0E48\u0E32\u0E04\u0E39\u0E48\u0E43\u0E08",
     // 破旧摩托
     "bike.jungle": "\u0E23\u0E16\u0E25\u0E38\u0E22\u0E1B\u0E48\u0E32",
-    // 丛林绿摩托
+    // 丛林绿街车（中文改名了，泰文待更新）
     "bike.thai": "\u0E23\u0E16\u0E25\u0E32\u0E22\u0E44\u0E17\u0E22",
-    // 泰式花纹摩托
+    // 泰式巡航机车（中文改名了，泰文待更新）
     "bike.gold": "\u0E23\u0E16\u0E2A\u0E35\u0E17\u0E2D\u0E07",
-    // 金色摩托
+    // 金色拉力机车（中文改名了，泰文待更新）
     "bike.blackgold": "\u0E23\u0E16\u0E14\u0E33\u0E17\u0E2D\u0E07",
-    // 终极黑金摩托
+    // 黑金仿赛机车（中文改名了，泰文待更新）
     "bikeDesc.starter": "\u0E23\u0E16\u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E21\u0E35\u0E42\u0E1A\u0E19\u0E31\u0E2A",
     // 新手车，无属性
     "bikeDesc.jungle": "\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14\u0E44\u0E14\u0E49\u0E2A\u0E39\u0E07\u0E02\u0E36\u0E49\u0E19",
@@ -8297,8 +8660,11 @@
       vr: (random() - 0.5) * 13
     };
   }
-  function supportPoint(elephant, walk2, front, air = 0) {
-    if (!elephant) return { x: front ? FRONT_AXLE_X : REAR_AXLE_X, y: 0 };
+  function supportPoint(elephant, walk2, front, air = 0, bikeId) {
+    if (!elephant) {
+      const g = bikeGeometry(bikeId);
+      return { x: front ? g.front : g.rear, y: 0 };
+    }
     const near = elephantToe(walk2, air, front ? 17 : -24, front ? 0.19 : 0, !front);
     const far = elephantToe(walk2, air, front ? 23 : -18, front ? 0.69 : 0.5, !front);
     const toe = near.y >= far.y ? near : far;
@@ -8314,7 +8680,8 @@
     return !s.isGapAt(x) && Math.abs(s.groundY(x) - y) <= 12 && drySurface(s, x);
   }
   function plantedContact(s, pose, frame2, center, front) {
-    const pad = supportPoint(s.ridingElephant, pose.elephantWalk, front, pose.airPose);
+    var _a2;
+    const pad = supportPoint(s.ridingElephant, pose.elephantWalk, front, pose.airPose, (_a2 = s.bike) == null ? void 0 : _a2.id);
     if (!pad) return;
     const local = ridePoint(frame2, pad.x, pad.y), x = center + local.x;
     if (s.isGapAt(x)) return;
@@ -8343,13 +8710,14 @@
     };
   }
   function rideContactDust(s, x, y, kind, impact, walk2, random = Math.random) {
+    var _a2;
     if (s.flying || s.falling) return [];
     const slope = s.groundSlope(x), scale = PLAYER_ART_SCALE / Math.hypot(1, slope);
     const force = kind === "roll" ? 0.12 : kind === "jump" ? 0.47 : Math.max(0.13, Math.min(1, impact / 1400));
     const out = [];
     const supports = kind === "land" ? 2 : 1;
     for (let i = 0; i < supports; i++) {
-      const front = i === 1, at = supportPoint(s.ridingElephant, walk2, front);
+      const front = i === 1, at = supportPoint(s.ridingElephant, walk2, front, 0, (_a2 = s.bike) == null ? void 0 : _a2.id);
       if (!at) continue;
       const wx = x + at.x * scale;
       if (!dustyContact(s, wx, y + (wx - x) * slope)) continue;
@@ -8426,9 +8794,10 @@
     }
     /** A rear contact can land in the water while the rider's centre is already ashore. */
     static landing(s, x, walk2, impact, current2) {
+      var _a2;
       const scale = PLAYER_ART_SCALE / Math.hypot(1, s.groundSlope(x));
       for (const front of [false, true]) {
-        const point = supportPoint(s.ridingElephant, walk2, front);
+        const point = supportPoint(s.ridingElephant, walk2, front, 0, (_a2 = s.bike) == null ? void 0 : _a2.id);
         const rut = point && rutAt(s, x + point.x * scale);
         if (!rut) continue;
         const splash = _RutSplash.at(s, rut.x, current2);
@@ -8862,7 +9231,7 @@
     update(dt, s) {
       this.time += dt;
       this.scrollX = s.x + s.speedNow * s.renderAheadSec - PLAYER_SCREEN_X;
-      this.wheelSweep = s.speedNow * dt / (TYRE_RADIUS * PLAYER_ART_SCALE * Math.max(0.55, Math.cos(this.visAngle)));
+      this.wheelSweep = s.speedNow * dt / (bikeGeometry(s.bike.id).tyre * PLAYER_ART_SCALE * Math.max(0.55, Math.cos(this.visAngle)));
       this.wheelA += this.wheelSweep;
       updateRideCamera(this, s, dt, this.boostT);
       if (this.running) {
@@ -9732,7 +10101,7 @@
     /** 腾空时后轮甩出一道白色弧线(越旧越细越淡)。 */
     drawTrail(s) {
       if (this.running && !s.grounded && !s.flying && !s.falling && !s.ridingElephant) {
-        const axle = ridePoint(rideFrame(s, this.visAngle, this.fallT, this.crashT), REAR_AXLE_X, -TYRE_RADIUS);
+        const g = bikeGeometry(s.bike.id), axle = ridePoint(rideFrame(s, this.visAngle, this.fallT, this.crashT), g.rear, -g.tyre);
         this.trail.push({ x: s.x + axle.x, y: s.y + axle.y, life: 0.35 });
       }
       for (let i = 1; i < this.trail.length; i++) {
@@ -10102,7 +10471,8 @@
     }
   }
   function garageMotor(p, time, bike, outfit, clothes) {
-    const size = clothes ? 1.58 : 1.45, phase = time * PREVIEW_SPEED / (size * TYRE_RADIUS);
+    const g = bikeGeometry(bike.id);
+    const size = clothes ? 1.58 : 1.45, phase = time * PREVIEW_SPEED / (size * g.tyre);
     const cycle = (time + 1.55) % 6.8, k = Math.max(0, Math.min(1, (cycle - 3.1) / 1.05));
     const wheelie = Math.sin(k * Math.PI) ** 2;
     const landing = Math.min(1, Math.max(0, (cycle - 4.12) / 0.24));
@@ -10110,14 +10480,14 @@
     const chassis = chassisPosition(phase, true, load), x = 132;
     const y = clothes ? GARAGE_TRACK + 6 : GARAGE_TRACK;
     shade2(p.vec, x, y + 1, 59, 3.2, "rgba(75,52,35,.23)");
-    shade2(p.vec, x + REAR_AXLE_X * size, y + 0.7, 10, 1.7, "rgba(61,48,32,.36)");
-    shade2(p.vec, x + 27 * size, y + 0.7, 10 - wheelie * 5, 1.6, "rgba(61,48,32,.29)");
+    shade2(p.vec, x + g.rear * size, y + 0.7, 10, 1.7, "rgba(61,48,32,.36)");
+    shade2(p.vec, x + g.front * size, y + 0.7, 10 - wheelie * 5, 1.6, "rgba(61,48,32,.29)");
     p.save();
     p.translate(x, y);
     p.scale(size, size);
-    p.translate(REAR_AXLE_X, 0);
+    p.translate(g.rear, 0);
     p.rotate(-0.202 * wheelie);
-    p.translate(-REAR_AXLE_X, 0);
+    p.translate(-g.rear, 0);
     if (!rigBike(p, { id: bike.id, wheelA: phase, bob: chassis - load * 4.5, compress: load })) drawBike(p.vec, { color: bike.color, id: bike.id, wheelA: phase, bob: chassis });
     p.translate(0, chassis);
     const pose = {
@@ -10129,9 +10499,10 @@
       balance: Math.sin(phase * 0.34 - 0.52) * 0.7,
       tuck: 0,
       absorb: load,
-      flail: 0
+      flail: 0,
+      reach: g
     };
-    if (!rigRider(p, -10, -40, pose)) drawRider(p.vec, -10, -40, pose);
+    if (!rigRider(p, g.hip[0], g.hip[1], pose)) drawRider(p.vec, g.hip[0], g.hip[1], pose);
     p.restore();
   }
   function garageAnimal(p, time, id, wear) {

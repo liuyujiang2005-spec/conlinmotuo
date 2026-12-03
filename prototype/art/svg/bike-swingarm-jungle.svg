@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-31 -6 37 15">
+<defs>
+  <linearGradient id="bike-swingarm-jungle-alu" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#f6f7f0"/><stop offset=".35" stop-color="#c4cac5"/><stop offset=".75" stop-color="#8a9390"/><stop offset="1" stop-color="#606967"/>
+  </linearGradient>
+</defs>
+<!-- 丛林绿街车：铝合金箱形后摇臂（微微弯的香蕉臂），黑色链条调节块 + 链条。枢轴 (0,0)，后轴在左边 23，和共用后摇臂一样。 -->
+<g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-24.6 1.7Q-23 4.4 -18.5 4.15L.4 3.75" fill="none" stroke="#2a2724" stroke-width="1.35"/>
+  <path d="M-18.6 4.15L-1.6 3.8" fill="none" stroke="#9b9a8c" stroke-width=".5" stroke-dasharray="1 1"/>
+  <path d="M.3 -3.1Q-9 -3.9 -18 -2.9L-22 -2.3Q-25.6 -1.9 -25.5 .3Q-25.3 2.4 -22.2 2.4L-12 3.2Q-4 3.4 1.8 2.6Z" fill="url(#bike-swingarm-jungle-alu)" stroke="#2f3736" stroke-width=".95"/>
+  <path d="M-3.5 -1.3Q-10 -1.8 -17.5 -1L-17.4 1.25Q-10 1.6 -3.4 1.45Z" fill="#7d8784" stroke="#59625f" stroke-width=".5"/>
+  <path d="M-.5 -2.55Q-9 -3.25 -18 -2.25L-21.5 -1.7" fill="none" stroke="#fff" stroke-width=".6"/>
+  <path d="M-16.5 2.65L-4 2.85" fill="none" stroke="#4a5351" stroke-width=".5"/>
+  <path d="M-25.4 -1.55L-20.6 -1.75 -20.5 1.75 -25.2 1.75Q-26 .1 -25.4 -1.55Z" fill="#262c2b" stroke="#0c0f0e" stroke-width=".6"/>
+  <circle cx="-23" cy="0" r="1.85" fill="#c7cdc9" stroke="#2c3332" stroke-width=".6"/>
+  <circle cx="-23" cy="0" r=".72" fill="#3a4241"/>
+  <circle r="2.75" fill="#2a302f" stroke="#0c0f0e" stroke-width=".7"/>
+  <circle r="1.45" fill="#c7cdc9" stroke="#3a4241" stroke-width=".45"/>
+  <path d="M-1.9 -1.2Q-1.3 -2.1 -.2 -2.25" fill="none" stroke="#8d9895" stroke-width=".5"/>
+</g>
+</svg>

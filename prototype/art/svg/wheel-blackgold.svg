@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+<defs>
+  <linearGradient id="wheel-blackgold-tyre" x2=".28" y2="1">
+    <stop stop-color="#5f636b"/><stop offset=".24" stop-color="#2c2e33"/><stop offset=".66" stop-color="#18191c"/><stop offset="1" stop-color="#3a3c41"/>
+  </linearGradient>
+  <linearGradient id="wheel-blackgold-lip" x2=".55" y2="1">
+    <stop stop-color="#fff3c4"/><stop offset=".38" stop-color="#e6b54c"/><stop offset=".68" stop-color="#9c6a1d"/><stop offset="1" stop-color="#f0cb6c"/>
+  </linearGradient>
+</defs>
+<!-- Low-profile racing slick on a black 17-inch cast rim with a polished gold lip. -->
+<g fill="none">
+  <circle r="12.5" stroke="#0c0d0f" stroke-width="4.15"/>
+  <circle r="12.5" stroke="url(#wheel-blackgold-tyre)" stroke-width="3.45"/>
+  <!-- A flat, wide tread face shows as a lighter band beyond a crisp shoulder line. -->
+  <circle r="13.75" stroke="#3a3d44" stroke-width="1.05" opacity=".85"/>
+  <circle r="13.15" stroke="#0c0d0f" stroke-width=".3" opacity=".9"/>
+  <circle r="14.05" stroke="#5c6068" stroke-width=".3" opacity=".75"/>
+  <circle r="9.75" stroke="#0c0d0f" stroke-width="1.5"/>
+  <circle r="10.05" stroke="url(#wheel-blackgold-lip)" stroke-width=".85"/>
+  <circle r="9.35" stroke="#1d1f23" stroke-width=".55"/>
+  <path d="M-12.2 -5.6A13.4 13.4 0 0 1 1.6 -13.3" stroke="#a7acb4" stroke-width=".6" opacity=".7"/>
+  <path d="M8 10.6Q4.2 13.6 -1.6 13.4" stroke="#8c7a52" stroke-width=".6" opacity=".6"/>
+</g>
+</svg>

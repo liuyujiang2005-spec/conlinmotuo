@@ -6,7 +6,7 @@
 // ============================================================================
 import type { Art2D } from './art';
 import { BOAR_LEGS, boarHoof } from './boarGait';
-import { FRONT_AXLE_X, REAR_AXLE_X, TYRE_RADIUS } from './ridePose';
+import { bikeGeometry, TYRE_RADIUS } from './ridePose';
 
 export interface PartPainter {
     has(name: string): boolean;
@@ -62,24 +62,29 @@ function link(p: PartPainter, part: string, x: number, y: number, endX: number, 
 export function rigBike(p: PartPainter, b: BikeRigLook): boolean {
     const body = 'bike-' + b.id;
     if (!hasAll(p, [body, 'wheel', 'wheel-spokes', 'bike-fork', 'bike-shock', 'bike-swingarm'])) return false;
+    // 每辆车可以有自己的轮子 / 前叉 / 后减震 / 后摇臂(文件名后面加 -车的id, 比如 wheel-spokes-gold); 没画就用共用的
+    const own = (part: string): string => (p.has(part + '-' + b.id) ? part + '-' + b.id : part);
+    const g = bikeGeometry(b.id), tyre = g.tyre / TYRE_RADIUS; // 轮子图按这辆车的轮子大小缩放
     const drop = b.bob + b.compress * 4.5;
     const squash = Math.min(.8, Math.max(0, b.compress)) * .5;
-    const axleY = -TYRE_RADIUS + squash;
+    const axleY = -g.tyre + squash;
     const exposure = b.exposure && p.has('wheel-rolling') ? b.exposure : 0;
-    for (const x of [REAR_AXLE_X, FRONT_AXLE_X]) {
-        p.save(); p.translate(x, axleY); p.scale(1 + squash*.012, 1 - squash/TYRE_RADIUS);
-        p.part('wheel');
+    for (const x of [g.rear, g.front]) {
+        p.save(); p.translate(x, axleY); p.scale(tyre * (1 + squash*.012), tyre * (1 - squash/g.tyre));
+        p.part(own('wheel'));
         p.save(); p.rotate(b.wheelA);
         if (exposure > 0 && exposure < 1) {
-            p.save(); p.fade?.(1-exposure); p.part('wheel-spokes'); p.restore();
+            p.save(); p.fade?.(1-exposure); p.part(own('wheel-spokes')); p.restore();
             p.fade?.(exposure);
         }
-        p.part(exposure > 0 ? 'wheel-rolling' : 'wheel-spokes'); p.restore();
+        p.part(exposure > 0 ? own('wheel-rolling') : own('wheel-spokes')); p.restore();
         p.restore();
     }
-    link(p, 'bike-swingarm', -4,-23+drop,REAR_AXLE_X,axleY,23,'left');
-    link(p, 'bike-shock', -14,-34+drop,-21,axleY-3,16,'down');
-    link(p, 'bike-fork', 19,-42+drop,FRONT_AXLE_X,axleY,28,'down');
+    // 后减震下端挂在后轴前面 5、上面 3 的地方(标准车就是原来的 (-21, 轴高-3))
+    const shockX = g.rear + 5, shockY = axleY - 3;
+    link(p, own('bike-swingarm'), g.swing[0],g.swing[1]+drop,g.rear,axleY,23,'left');
+    link(p, own('bike-shock'), g.shock[0],g.shock[1]+drop,shockX,shockY,16,'down');
+    link(p, own('bike-fork'), g.fork[0],g.fork[1]+drop,g.front,axleY,28,'down');
     p.save(); p.translate(0,drop); p.part(body); p.restore();
     return true;
 }
@@ -101,6 +106,8 @@ export interface RiderRigPose {
     downhill?: number;
     /** Signed suspension and balance response, independent of grip or foot peg. */
     balance?: number;
+    /** 这辆车的握把 / 脚踏位置和上身前倾(重型机车每种车型骑姿不同); 不给就是标准越野坐姿。 */
+    reach?: { hand: readonly [number, number]; foot: readonly [number, number]; lean: number };
     /** Ground pitch carried briefly through takeoff; positive means downhill. */
     supportPitch?: number;
     /** Upward stroke of the elephant's supporting back, weighted through mounting. */
@@ -130,7 +137,7 @@ function riderBody(hipX: number, hipY: number, r: RiderRigPose) {
     const balance = r.balance ?? 0;
     const pitch = (r.supportPitch ?? 0) * (1 - r.flail) * (1 - r.tuck);
     const rise = r.saddleRise ?? 0;
-    const lean = (.5 - .37*saddle) + r.lean * .21 + r.tuck * .49
+    const lean = (.5 - .37*saddle) + (r.reach?.lean ?? 0) * (1 - saddle) + r.lean * .21 + r.tuck * .49
         + r.absorb * .30 + air * .12 - downhill * .27 - glance * .11
         + breath * .018 + balance * .079 - pitch * saddle * .24 + rise * .045
         + Math.sin(r.t * 17) * r.flail * .27;
@@ -158,8 +165,10 @@ export function rigRider(p: PartPainter, hipX: number, hipY: number, r: RiderRig
 
     const { saddle, air, glance, pitch, rise, lean, hx, hy, sx, sy, nx, ny } = riderBody(hipX, hipY, r);
 
-    let footX = hipX + 6.8 - 6.3*saddle + rise*1.3, footY = hipY + 17.4 + 2.6*saddle - rise*.9;
-    let handX = hipX + 23 - 9*saddle, handY = hipY - 10 + 3*saddle;
+    // 摩托上的握把 / 脚踏按车型来(reach), 骑大象时(saddle=1)过渡到大象背上的姿势
+    const [fx, fy] = r.reach?.foot ?? [6.8, 17.4], [ax, ay] = r.reach?.hand ?? [23, -10];
+    let footX = hipX + fx + (.5 - fx)*saddle + rise*1.3, footY = hipY + fy + (20 - fy)*saddle - rise*.9;
+    let handX = hipX + ax + (14 - ax)*saddle, handY = hipY + ay + (-7 - ay)*saddle;
     footX += Math.sin(r.t * 18) * 6 * r.flail;
     footY -= Math.abs(Math.cos(r.t * 16)) * 6 * r.flail;
     handX += Math.sin(r.t * 21) * 7 * r.flail;

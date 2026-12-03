@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+<defs>
+  <linearGradient id="wheel-thai-tyre" x2=".28" y2="1">
+    <stop stop-color="#5f5b50"/><stop offset=".25" stop-color="#363937"/><stop offset=".68" stop-color="#222625"/><stop offset="1" stop-color="#3e3b34"/>
+  </linearGradient>
+  <linearGradient id="wheel-thai-wall" x1=".2" y1="0" x2=".6" y2="1">
+    <stop stop-color="#fffcf2"/><stop offset=".55" stop-color="#efe8d6"/><stop offset="1" stop-color="#cfc6ae"/>
+  </linearGradient>
+  <linearGradient id="wheel-thai-rim" x2=".55" y2="1"><stop stop-color="#ffffff"/><stop offset=".4" stop-color="#c3cbcd"/><stop offset=".66" stop-color="#7a8589"/><stop offset="1" stop-color="#eef2ef"/></linearGradient>
+</defs>
+<!-- Smooth road rubber with a wide whitewall around a polished chrome rim; no off-road knobs. -->
+<g fill="none">
+  <circle r="12.17" stroke="#1f2322" stroke-width="4.75"/>
+  <circle r="12.2" stroke="url(#wheel-thai-tyre)" stroke-width="4.15"/>
+  <circle r="11.45" stroke="#a89f88" stroke-width="2.55"/>
+  <circle r="11.45" stroke="url(#wheel-thai-wall)" stroke-width="2.15"/>
+  <circle r="10.42" stroke="#b8af97" stroke-width=".3"/>
+  <circle r="9.55" stroke="#3f464a" stroke-width="1.45"/>
+  <circle r="9.55" stroke="url(#wheel-thai-rim)" stroke-width="1.05"/>
+  <path d="M-8.97 -3.27A9.55 9.55 0 0 1 -2.47 -9.22" stroke="#ffffff" stroke-width=".5"/>
+  <path d="M-11.54 -3.31A12 12 0 0 1 -1.67 -11.88" stroke="#ffffff" stroke-width=".55" opacity=".85"/>
+  <path d="M-13.35 -2.84A13.65 13.65 0 0 1 -0.48 -13.64" stroke="#827c6d" stroke-width=".6" opacity=".85"/>
+  <path d="M7.6 10.6Q3.8 13.9 -2.2 13.1" stroke="#8b795b" stroke-width=".7" opacity=".72"/>
+</g>
+</svg>

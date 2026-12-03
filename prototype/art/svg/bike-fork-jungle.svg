@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 12 37">
+<defs>
+  <linearGradient id="bike-fork-jungle-outer" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#59625f"/><stop offset=".22" stop-color="#9aa5a1"/><stop offset=".4" stop-color="#3a4241"/><stop offset=".8" stop-color="#1c2221"/><stop offset="1" stop-color="#2e3534"/>
+  </linearGradient>
+  <linearGradient id="bike-fork-jungle-gold" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#fbe9b0"/><stop offset=".3" stop-color="#eec463"/><stop offset=".72" stop-color="#bd8b2f"/><stop offset="1" stop-color="#83601f"/>
+  </linearGradient>
+  <linearGradient id="bike-fork-jungle-green" x1=".2" y1="0" x2=".5" y2="1">
+    <stop stop-color="#c6ec8c"/><stop offset=".4" stop-color="#78c23c"/><stop offset="1" stop-color="#3f8a26"/>
+  </linearGradient>
+</defs>
+<!-- 丛林绿街车：倒置前叉。上面粗的黑色外管，下面细的金色内管，黑色锻造轴座 + 金色径向卡钳，叉上挂一小片川崎绿短挡泥板。轴心 (0,28)，和共用前叉一样。 -->
+<g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-5.65 14.4Q0 11.85 5.9 15.2L5.5 15.85Q0 13.6 -5.65 15.75Z" fill="url(#bike-fork-jungle-green)" stroke="#1d3f17" stroke-width=".7"/>
+  <path d="M-5 14.5Q0 12.6 5.1 14.95" fill="none" stroke="#e2f7bd" stroke-width=".45"/>
+  <path d="M-5.55 15.35Q0 13.45 5.4 15.6L5.5 15.85Q0 13.6 -5.65 15.75Z" fill="#1f2524"/>
+  <path d="M-1.9 18.9Q-4.5 19.1 -5.75 21.3L-5.7 24.7Q-4.8 26.3 -2.5 26.6L-1.5 26.1 -1.5 19.5Z" fill="url(#bike-fork-jungle-gold)" stroke="#5e4316" stroke-width=".65"/>
+  <path d="M-4.9 21.3Q-4.2 20.2 -2.8 19.8" fill="none" stroke="#fff6d6" stroke-width=".45"/>
+  <path d="M-5.1 24.3L-2.2 24.6" fill="none" stroke="#83601f" stroke-width=".45"/>
+  <path d="M-2.7 -3Q0 -3.9 2.7 -3L2.75 16.7 -2.75 16.7Z" fill="url(#bike-fork-jungle-outer)" stroke="#101413" stroke-width=".75"/>
+  <path d="M-2.2 -3.9L2.2 -3.9 2.3 -2.6 -2.3 -2.6Z" fill="#84cf3e" stroke="#1d3f17" stroke-width=".5"/>
+  <path d="M-1.55 -1.6L-1.55 15.3" fill="none" stroke="#dfe6e2" stroke-width=".55" opacity=".85"/>
+  <path d="M-2.85 15.9L2.85 15.9 2.6 17.7 -2.6 17.7Z" fill="#161a19" stroke="#0c0f0e" stroke-width=".5"/>
+  <path d="M-1.95 17.5L1.95 17.5 1.95 23.6 -1.95 23.6Z" fill="url(#bike-fork-jungle-gold)" stroke="#5e4316" stroke-width=".55"/>
+  <path d="M-1.15 18L-1.15 23" fill="none" stroke="#fffbe6" stroke-width=".5"/>
+  <path d="M-2.65 22.7L2.6 22.7 2.75 28.6Q2.6 31.2 0 31.2Q-2.7 31.2 -2.85 28.6L-3.6 26.4 -3.4 24.2Z" fill="#262c2b" stroke="#0c0f0e" stroke-width=".7"/>
+  <path d="M-2.1 23.4L-2.1 26" fill="none" stroke="#6f7a77" stroke-width=".5"/>
+  <circle cx="-3.05" cy="23.6" r=".45" fill="#b7bfbb"/><circle cx="-3.05" cy="26.6" r=".45" fill="#b7bfbb"/>
+  <circle cy="28" r="1.75" fill="#c7cdc9" stroke="#2c3332" stroke-width=".55"/>
+  <circle cy="28" r=".7" fill="#3a4241"/>
+</g>
+</svg>

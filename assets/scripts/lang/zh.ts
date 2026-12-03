@@ -10,10 +10,10 @@ export const zh: Record<string, string> = {
 
     // ---- 摩托 ----
     'bike.starter': '破旧摩托',
-    'bike.jungle': '丛林绿摩托',
-    'bike.thai': '泰式花纹摩托',
-    'bike.gold': '金色摩托',
-    'bike.blackgold': '终极黑金摩托',
+    'bike.jungle': '丛林绿街车',
+    'bike.thai': '泰式巡航机车',
+    'bike.gold': '金色拉力机车',
+    'bike.blackgold': '黑金仿赛机车',
     'bikeDesc.starter': '新手车，无属性',
     'bikeDesc.jungle': '跳得高一点',
     'bikeDesc.thai': '开局一次护盾',

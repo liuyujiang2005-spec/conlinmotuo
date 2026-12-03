@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -2 8 20">
+<defs><linearGradient id="bike-shock-gold-can" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff3c2"/><stop offset=".35" stop-color="#f2cd62"/><stop offset="1" stop-color="#9a6d1c"/></linearGradient></defs>
+<!-- Long-travel piggyback shock, gold spring. Rest length 16; drawn at its real ~22.5 length and pre-squashed. -->
+<g transform="scale(1 .711)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M1.2 .6L3.4 .6Q3.8 .6 3.8 1.2L3.8 8.4Q3.8 9.2 3.2 9.2L1.2 9.2Z" fill="url(#bike-shock-gold-can)" stroke="#5e420f" stroke-width=".5"/>
+  <path d="M-1.2 -.6L-1.2 16.4Q0 17.6 1.3 16.4L1.3 -.6Z" fill="#2a2520" stroke="#0e0c0a" stroke-width=".7"/>
+  <ellipse cy="0" rx="1.6" ry="1.5" fill="#1d1915" stroke="#0e0c0a" stroke-width=".5"/>
+  <circle cy="0" r=".55" fill="#f6d062"/>
+  <path d="M-2.5 2.4L2.5 2.4 2.5 3.6 -2.5 3.6Z" fill="#f6d062" stroke="#6b4a12" stroke-width=".45"/>
+  <g fill="none">
+    <path d="M-2.4 4.2L2.5 5.6 -2.4 6.8 2.5 8.2 -2.4 9.4 2.5 10.8 -2.4 12 2.5 13.4 -2.4 14.6 2.4 15.8" stroke="#8a5a16" stroke-width="2"/>
+    <path d="M-2.4 4.2L2.5 5.6 -2.4 6.8 2.5 8.2 -2.4 9.4 2.5 10.8 -2.4 12 2.5 13.4 -2.4 14.6 2.4 15.8" stroke="#f2c94c" stroke-width="1.25"/>
+    <path d="M-1.9 4.3L1.9 5.4 M-1.9 6.9L1.9 8 M-1.9 9.5L1.9 10.6 M-1.9 12.1L1.9 13.2" stroke="#fff4c4" stroke-width=".45"/>
+  </g>
+  <path d="M-2.5 16.2L2.5 16.2 2.4 17.4 -2.4 17.4Z" fill="#f6d062" stroke="#6b4a12" stroke-width=".45"/>
+  <path d="M-.7 17.4L-.7 20 .7 20 .7 17.4Z" fill="#d6dbd8" stroke="#3f464a" stroke-width=".4"/>
+  <path d="M-1.6 19.6L1.6 19.6 1.6 22.6Q1.6 24 0 24Q-1.6 24 -1.6 22.6Z" fill="#1d1915" stroke="#0e0c0a" stroke-width=".55"/>
+  <circle cy="22.5" r=".6" fill="#f6d062"/>
+</g>
+</svg>

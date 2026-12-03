@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+  <defs>
+    <!-- A full turn of the thin steel lacing covers more area near the hub. -->
+    <radialGradient id="wheel-rolling-starter-lace">
+      <stop offset=".22" stop-color="#a08670" stop-opacity=".74"/>
+      <stop offset=".39" stop-color="#937a62" stop-opacity=".5"/>
+      <stop offset=".64" stop-color="#8a7058" stop-opacity=".34"/>
+      <stop offset=".94" stop-color="#866c56" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#8a7058" stop-opacity=".09"/>
+    </radialGradient>
+    <linearGradient id="wheel-rolling-starter-flash" gradientUnits="userSpaceOnUse" x1="-6" y1="-5" x2="-1" y2="-5">
+      <stop stop-color="#ded5b9" stop-opacity="0"/><stop offset=".55" stop-color="#d8cfb1" stop-opacity=".24"/>
+      <stop offset=".87" stop-color="#ded6bb" stop-opacity=".48"/><stop offset="1" stop-color="#c7bfa6" stop-opacity=".20"/>
+    </linearGradient>
+  </defs>
+  <circle r="9.48" fill="url(#wheel-rolling-starter-lace)"/>
+  <g fill="none" stroke-width=".82" stroke-linecap="round" opacity=".18">
+    <path d="M1.98 -1.36L9.30 0.00 M2.16 1.04L4.65 8.05 M0.18 2.39L-4.65 8.05 M-1.98 1.36L-9.30 0.00 M-2.16 -1.04L-4.65 -8.05 M-0.18 -2.39L4.65 -8.05" stroke="#6b4a33"/>
+    <path d="M2.04 1.61L9.50 0.00 M0.96 2.42L8.23 4.75 M-0.38 2.57L4.75 8.23 M-1.61 2.04L0.00 9.50 M-2.42 0.96L-4.75 8.23 M-2.57 -0.38L-8.23 4.75 M-2.04 -1.61L-9.50 0.00 M-0.96 -2.42L-8.23 -4.75 M0.38 -2.57L-4.75 -8.23 M1.61 -2.04L-0.00 -9.50 M2.42 -0.96L4.75 -8.23 M2.57 0.38L8.23 -4.75" stroke="#93704f"/>
+  </g>
+  <path d="M-2.75-1.7Q-5.7-3.9-7.2-5.75A9.1 9.1 0 0 1-1.2-9.05Q-1.45-5.65-1.25-3Z" fill="url(#wheel-rolling-starter-flash)"/>
+  <!-- The moving valve leaves one short trail. The metal hub stays readable. -->
+  <path d="M-5.5-7.4Q-3.7-8.8-.8-9.2L-.85-6.9Q-2.9-7.1-5.5-7.4Z" fill="#514e43" opacity=".66"/>
+  <path d="M-1.65-8.65L-.8-8.95L-.85-7.08L-1.38-7.13Z" fill="#c0bba4"/>
+  <circle r="3.8" fill="none" stroke="#8a6a4c" stroke-width=".85"/>
+  <circle r="2.8" fill="#6b5a48" stroke="#3d2f24" stroke-width=".8"/>
+  <circle r="1.45" fill="#b08a64"/>
+  <!-- A separate rubber band preserves the tyre's air gap around the rim. -->
+  <circle r="14" fill="none" stroke="#373c36" stroke-width="1.15" opacity=".42"/>
+  <path d="M-11.25-6.9Q-9.15-10.9-5.85-11.9" fill="none" stroke="#a39777" stroke-width=".9" stroke-linecap="round" opacity=".74"/>
+  <path d="M2.65 12.4Q4.7 12.15 5.85 11.45" fill="none" stroke="#a39777" stroke-width=".56" stroke-linecap="round" opacity=".33"/>
+</svg>

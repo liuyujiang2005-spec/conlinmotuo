@@ -1,7 +1,7 @@
 import type { Art2D } from './art';
 import { START_X, type GameSim } from './sim';
 import { PX_PER_METER } from './config';
-import { FRONT_AXLE_X, PLAYER_ART_SCALE, REAR_AXLE_X, rideFrame, ridePoint, type RideFrame } from './ridePose';
+import { bikeGeometry, PLAYER_ART_SCALE, rideFrame, ridePoint, type RideFrame } from './ridePose';
 import { elephantToe } from './rig';
 import { MAP_STEP, OBSTACLES, VINE_CLEARANCE, zoneAt, type ObstacleKind, type ZoneId } from './core';
 
@@ -68,8 +68,8 @@ export function tyreGrit(x: number, y: number, random: () => number = Math.rando
 }
 
 // Both wet and dry contacts use the grounded toe of each elephant leg pair.
-function supportPoint(elephant: boolean, walk: number, front: boolean, air = 0): { x: number; y: number } | null {
-    if (!elephant) return { x: front ? FRONT_AXLE_X : REAR_AXLE_X, y: 0 };
+function supportPoint(elephant: boolean, walk: number, front: boolean, air = 0, bikeId?: string): { x: number; y: number } | null {
+    if (!elephant) { const g = bikeGeometry(bikeId); return { x: front ? g.front : g.rear, y: 0 }; }
     const near = elephantToe(walk, air, front ? 17 : -24, front ? .19 : 0, !front);
     const far = elephantToe(walk, air, front ? 23 : -18, front ? .69 : .50, !front);
     const toe = near.y >= far.y ? near : far;
@@ -93,7 +93,7 @@ interface ContactPose {
 }
 
 function plantedContact(s: GameSim, pose: ContactPose, frame: RideFrame, center: number, front: boolean) {
-    const pad = supportPoint(s.ridingElephant, pose.elephantWalk, front, pose.airPose);
+    const pad = supportPoint(s.ridingElephant, pose.elephantWalk, front, pose.airPose, s.bike?.id);
     if (!pad) return;
     const local = ridePoint(frame, pad.x, pad.y), x = center + local.x;
     if (s.isGapAt(x)) return;
@@ -123,7 +123,7 @@ export function rideContactDust(s: GameSim, x: number, y: number, kind: DryMotio
     const out: TrailFragment[] = [];
     const supports = kind === 'land' ? 2 : 1;
     for (let i = 0; i < supports; i++) {
-        const front = i === 1, at = supportPoint(s.ridingElephant, walk, front);
+        const front = i === 1, at = supportPoint(s.ridingElephant, walk, front, 0, s.bike?.id);
         if (!at) continue;
         const wx = x + at.x * scale;
         if (!dustyContact(s, wx, y + (wx - x) * slope)) continue;
@@ -199,7 +199,7 @@ export class RutSplash {
     static landing(s: GameSim, x: number, walk: number, impact: number, current?: RutSplash): RutSplash | undefined {
         const scale = PLAYER_ART_SCALE / Math.hypot(1, s.groundSlope(x));
         for (const front of [false, true]) {
-            const point = supportPoint(s.ridingElephant, walk, front);
+            const point = supportPoint(s.ridingElephant, walk, front, 0, s.bike?.id);
             const rut = point && rutAt(s, x + point.x * scale);
             if (!rut) continue;
             const splash = RutSplash.at(s, rut.x, current);

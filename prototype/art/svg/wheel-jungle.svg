@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+<defs>
+  <linearGradient id="wheel-jungle-tyre" x2=".3" y2="1">
+    <stop stop-color="#686b64"/><stop offset=".22" stop-color="#383d3b"/><stop offset=".66" stop-color="#1f2423"/><stop offset="1" stop-color="#3b3b35"/>
+  </linearGradient>
+  <linearGradient id="wheel-jungle-lip" x2=".55" y2="1"><stop stop-color="#fbfbf3"/><stop offset=".4" stop-color="#b9bfba"/><stop offset=".68" stop-color="#7a827f"/><stop offset="1" stop-color="#d9dcd2"/></linearGradient>
+</defs>
+<!-- 丛林绿街车：17 寸公路轮。宽而低扁的光头公路胎（没有胎纹），黑色铸造轮圈 + 机加工亮边 + 川崎绿轮圈贴条。轴心、尺寸和共用 wheel 一样（半径 14.45）。 -->
+<g fill="none">
+  <circle r="12.45" stroke="#1a1e1d" stroke-width="4.55"/>
+  <circle r="12.47" stroke="url(#wheel-jungle-tyre)" stroke-width="3.85"/>
+  <circle r="11.05" stroke="#2c3130" stroke-width=".45"/>
+  <path d="M-12.6 -6.1A14 14 0 0 1 2.4 -13.8" stroke="#b3b3a6" stroke-width=".75" stroke-linecap="round" opacity=".75"/>
+  <path d="M-10.3 -5.2A11.6 11.6 0 0 1 -2.4 -11.4" stroke="#7c7f77" stroke-width=".5" stroke-linecap="round" opacity=".7"/>
+  <path d="M8.6 10.6Q4.6 13.9 -1.6 13.6" stroke="#6f6a58" stroke-width=".6" stroke-linecap="round" opacity=".6"/>
+  <circle r="10.25" stroke="#141817" stroke-width="1.05"/>
+  <circle r="10.2" stroke="url(#wheel-jungle-lip)" stroke-width=".62"/>
+  <circle r="9.4" stroke="#232928" stroke-width="1.15"/>
+  <circle r="9.42" stroke="#84cf3e" stroke-width=".48"/>
+  <circle r="8.8" stroke="#111514" stroke-width=".35"/>
+  <path d="M-8.2 -4.4A9.4 9.4 0 0 1 -3.4 -8.8" stroke="#d8f2a8" stroke-width=".32" stroke-linecap="round"/>
+</g>
+</svg>

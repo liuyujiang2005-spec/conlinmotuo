@@ -6,7 +6,7 @@ import { boarCycle, boarIsCharging, boarXAfter, BoarDust } from './boarGait';
 import { SpritePainter } from './SpritePainter';
 import { CAMERA_GROUND_Y, RIDE_ZOOM, impactOffset, updateRideCamera } from './rideCamera';
 import { advanceStone, drawChasingStone, stoneContact, stoneInView, STONE_RADIUS } from './rollingStone';
-import { HOP_SECONDS, PLAYER_ART_SCALE, REAR_AXLE_X, TYRE_RADIUS, emissionPoint, landingLoad, rideFrame, rideRenderY, presentedRideFrame, beginPickupRotation, type RideRotation, ridePoint, type PickupOrigin, type Boarding } from './ridePose';
+import { bikeGeometry, HOP_SECONDS, PLAYER_ART_SCALE, emissionPoint, landingLoad, rideFrame, rideRenderY, presentedRideFrame, beginPickupRotation, type RideRotation, ridePoint, type PickupOrigin, type Boarding } from './ridePose';
 import { drawRoadsideAnimal, drawRideActors, drawRideGroundShadow, drawLeavingCompanion, drawRideShield, startActorBoarding, startEaglePerch, leavingAnimal, stepLeavingAnimal, strideAdvance, type LeavingAnimal, type ActorMotion } from './actorStage';
 import { ART_PARTS } from './artParts';
 import { drawCutbank } from './trailStrata';
@@ -242,7 +242,7 @@ export class GameView {
     update(dt: number, s: GameSim): void {
         this.time += dt;
         this.scrollX = s.x + s.speedNow * s.renderAheadSec - PLAYER_SCREEN_X;
-        this.wheelSweep = s.speedNow * dt / (TYRE_RADIUS * PLAYER_ART_SCALE * Math.max(.55, Math.cos(this.visAngle)));
+        this.wheelSweep = s.speedNow * dt / (bikeGeometry(s.bike.id).tyre * PLAYER_ART_SCALE * Math.max(.55, Math.cos(this.visAngle)));
         this.wheelA += this.wheelSweep;
         updateRideCamera(this, s, dt, this.boostT);
         if (this.running) {
@@ -903,7 +903,7 @@ export class GameView {
     /** 腾空时后轮甩出一道白色弧线(越旧越细越淡)。 */
     private drawTrail(s: GameSim): void {
         if (this.running && !s.grounded && !s.flying && !s.falling && !s.ridingElephant) {
-            const axle = ridePoint(rideFrame(s,this.visAngle,this.fallT,this.crashT),REAR_AXLE_X,-TYRE_RADIUS);
+            const g = bikeGeometry(s.bike.id), axle = ridePoint(rideFrame(s,this.visAngle,this.fallT,this.crashT),g.rear,-g.tyre);
             this.trail.push({x:s.x+axle.x,y:s.y+axle.y,life:.35});
         }
         for (let i = 1; i < this.trail.length; i++) {

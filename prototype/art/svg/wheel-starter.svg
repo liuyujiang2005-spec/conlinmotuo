@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+<defs>
+  <linearGradient id="wheel-starter-tyre" x2=".28" y2="1">
+    <stop stop-color="#827a6a"/><stop offset=".25" stop-color="#4e4b44"/><stop offset=".68" stop-color="#37352f"/><stop offset="1" stop-color="#5c5444"/>
+  </linearGradient>
+  <linearGradient id="wheel-starter-lip" x2=".55" y2="1"><stop stop-color="#e2c39a"/><stop offset=".42" stop-color="#9a7458"/><stop offset=".66" stop-color="#6e4c36"/><stop offset="1" stop-color="#b48b62"/></linearGradient>
+</defs>
+<!-- 破旧摩托：发灰的旧胎 + 生锈的钢圈（轴心、尺寸和共用 wheel 一样） -->
+<g fill="none">
+  <circle r="12.15" stroke="#30352f" stroke-width="4.8"/>
+  <circle r="12.21" stroke="url(#wheel-starter-tyre)" stroke-width="4.08"/>
+  <circle r="9.78" stroke="#5e3f2a" stroke-width="1.2"/>
+  <circle r="9.5" stroke="url(#wheel-starter-lip)" stroke-width=".95"/>
+  <path d="M-11.7 -5.3A13 13 0 0 1 1.9 -12.8" stroke="#9a9380" stroke-width=".65" opacity=".8"/>
+  <path d="M7.6 10.6Q3.8 13.9 -2.2 13.1" stroke="#8b795b" stroke-width=".7" opacity=".72"/>
+</g>
+</svg>

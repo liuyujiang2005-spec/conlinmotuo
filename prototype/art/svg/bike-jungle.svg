@@ -1,58 +1,169 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -60 100 60">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -58 80 48">
 <defs>
-  <linearGradient id="bike-jungle-tank" x1=".17" y1="0" x2=".78" y2="1">
-    <stop stop-color="#b2ba79"/><stop offset=".31" stop-color="#68875a"/><stop offset=".67" stop-color="#68875a"/><stop offset="1" stop-color="#3b5f49"/>
-  </linearGradient>
-  <linearGradient id="bike-jungle-alloy" x1=".14" y1="0" x2=".7" y2="1">
-    <stop stop-color="#c4c5b4"/><stop offset=".33" stop-color="#939e93"/><stop offset=".69" stop-color="#626d67"/><stop offset="1" stop-color="#83877a"/>
-  </linearGradient>
+<linearGradient id="bike-jungle-green" x1=".15" y1="0" x2=".6" y2="1">
+<stop stop-color="#d4f29a"/><stop offset=".28" stop-color="#88cc46"/><stop offset=".7" stop-color="#5fae31"/><stop offset="1" stop-color="#3b7d22"/>
+</linearGradient>
+<linearGradient id="bike-jungle-black" x1=".2" y1="0" x2=".5" y2="1">
+<stop stop-color="#4f5957"/><stop offset=".45" stop-color="#2a302f"/><stop offset="1" stop-color="#161a19"/>
+</linearGradient>
+<linearGradient id="bike-jungle-engine" x1=".1" y1="0" x2=".6" y2="1">
+<stop stop-color="#55605e"/><stop offset=".4" stop-color="#323937"/><stop offset="1" stop-color="#1b201f"/>
+</linearGradient>
+<linearGradient id="bike-jungle-alu" x1=".2" y1="0" x2=".5" y2="1">
+<stop stop-color="#f8f9f2"/><stop offset=".45" stop-color="#c3c9c4"/><stop offset="1" stop-color="#7f8885"/>
+</linearGradient>
+<linearGradient id="bike-jungle-ti" gradientUnits="userSpaceOnUse" x1="15" y1="-34" x2="-14" y2="-14">
+<stop stop-color="#f3d08a"/><stop offset=".3" stop-color="#c98a4c"/><stop offset=".62" stop-color="#7d7fb2"/><stop offset="1" stop-color="#565b75"/>
+</linearGradient>
+<linearGradient id="bike-jungle-can" x1="0" y1="0" x2=".25" y2="1">
+<stop stop-color="#f1f3ec"/><stop offset=".3" stop-color="#bcc3c0"/><stop offset=".75" stop-color="#76807e"/><stop offset="1" stop-color="#4c5553"/>
+</linearGradient>
+<linearGradient id="bike-jungle-lens" x1="0" y1="0" x2=".7" y2="1">
+<stop stop-color="#ffffff"/><stop offset=".5" stop-color="#fff5c4"/><stop offset="1" stop-color="#b9e4f2"/>
+</linearGradient>
 </defs>
-<g stroke-linejoin="round" stroke-linecap="round">
-  <!-- Subframe, cradle rails and the kicked-up alloy mudguards. -->
-  <path d="M-24 -34L-5 -32 13 -39 19 -38 12 -18Q10 -13.6 5 -14L-4.9 -15Q-8 -15 -10 -20Z" fill="none" stroke="#34413b" stroke-width="4.7"/>
-  <path d="M-22 -33L-6 -30 12 -37 M13 -18Q10 -14 5 -15L-.8 -15.5" fill="none" stroke="#788576" stroke-width="1.25"/>
-  <path d="M-46 -24.6Q-41.6 -32 -31.7 -33.55Q-20.2 -36.3 -14 -26.2L-16.5 -24.8Q-23.3 -33 -33.3 -30.1Q-41 -29 -45 -23.7Z" fill="#3b5f49" stroke="#414a40" stroke-width=".95"/>
-  <path d="M18 -27.1Q23.4 -32.1 30.9 -31.8Q39 -31.4 46.4 -25.4L46 -23.9Q39.7 -27.5 33.5 -28.5Q26.4 -29.3 18.9 -25.3Z" fill="#68875a" stroke="#3f4a42" stroke-width="1"/>
-  <path d="M22 -28.8Q31 -33 40 -27.9" fill="none" stroke="#b2ba79" stroke-width="1"/>
-  <!-- Cast crankcase, cooling fins and the high scrambler exhaust. -->
-  <path d="M-.5 -34Q4 -36 10 -33.7L8 -24.5 -.7 -23.2 -3.6 -25Z" fill="#45524e" stroke="#33403b" stroke-width="1.1"/>
-  <path d="M-1.1 -32L9.6 -30.3 M-1.8 -29.4L9 -27.9 M-2.4 -27.1L8.1 -25.7" fill="none" stroke="#b7b9a5" stroke-width="1.2"/>
-  <path d="M-6.9 -24Q-2.5 -25.7 .3 -23.9Q6.8 -24.3 9.1 -21.1Q11 -17 7.3 -15.5L.8 -15 -4.9 -16.2Q-8.9 -17.4 -8.8 -20.3Q-8.8 -22.5 -6.9 -24Z" fill="url(#bike-jungle-alloy)" stroke="#3c463e" stroke-width="1.1"/>
-  <path d="M-.85 -21.4Q1.2 -24.2 4.5 -22.3Q7.5 -20.2 4.6 -17.7Q.7 -16 -1.1 -18.6Z" fill="#969e8f" stroke="#586257" stroke-width=".87"/>
-  <path d="M8.7 -31.1Q15.8 -28.7 14.2 -22.6Q12.9 -18.7 7.3 -18.3Q1.5 -18 -5.4 -20.6L-25 -25.5" fill="none" stroke="#50483b" stroke-width="3.85"/>
-  <path d="M9 -31.1Q14.4 -28.2 12.8 -24 M10.8 -20.3Q6.6 -18.8 2.4 -19.4" fill="none" stroke="#c3ac83" stroke-width="1.16"/>
-  <path d="M-39 -26.2Q-40.7 -27.6 -39.8 -29.3Q-39.1 -31.2 -36.6 -30.8L-13.3 -25.4 -14.7 -21.6Z" fill="url(#bike-jungle-alloy)" stroke="#41483f" stroke-width="1.05"/>
-  <path d="M-36.7 -29L-18 -24.8 M-27.2 -25.8L-23.2 -24.9" fill="none" stroke="#e2cfaa" stroke-width=".85"/>
-  <path d="M-37.8 -26.4Q-40.8 -25.9 -40 -28.4Q-39.7 -30.3 -37.4 -30.2Z" fill="#43443a"/>
-  <!-- Narrow at the saddle and broad at the rider's knees. -->
-  <path d="M-32 -37.8Q-17 -38.5 -2.9 -38Q1 -41.5 8.8 -44.3L14.9 -42.4Q11.9 -34.5 5.3 -30.9Q.6 -28.9 -4.3 -29.8L-10.7 -32.2 -22.4 -32.8Z" fill="#3b5f49" stroke="#37443c" stroke-width="1.2"/>
-  <path d="M-19 -33.45L-6.8 -33.5 -3.4 -30.7 -7.1 -27.7 -13.2 -28.6Z" fill="#e0cb88" stroke="#655f48" stroke-width=".85"/>
-  <path d="M-11.8 -32.55L-7.6 -32.45 -9.8 -29.2 -12.6 -29.8Z" fill="#626558"/>
-  <path d="M-5.2 -37.6Q-3 -43.6 4 -46.6Q11.8 -49.4 17.4 -45.6Q20 -43 17.35 -39.8Q13.1 -35.8 5.9 -35Q-.7 -34.7 -5.2 -37.6Z" fill="url(#bike-jungle-tank)" stroke="#37433c" stroke-width="1.13"/>
-  <path d="M-1.5 -40.7Q2.2 -46.2 9.5 -46.25Q12.5 -46.2 14.3 -45.2Q7.1 -46.1 1.85 -41.75Z" fill="#b2ba79"/>
-  <path d="M-.1 -37Q7.9 -34.8 15.7 -39.7Q13.6 -36.2 7.6 -35.5Q2.4 -34.9 -.1 -37Z" fill="#3b5f49"/>
-  <path d="M2.1 -40.3Q6.8 -46.4 12.2 -44.7Q9.5 -39.5 3.2 -39.4L10.3 -43.3Z" fill="#a9be7d"/>
-  <path d="M7.3 -47.3Q9 -48.35 11.25 -47.85L11.7 -46.8 7.6 -46.65Z" fill="#bdbda5" stroke="#556054" stroke-width=".7"/>
-  <path d="M-33.3 -39.3Q-30.3 -40.5 -26.5 -40.1L-10 -39.65Q-6.5 -39.4 -3.5 -40.5L-.8 -38.5Q-3 -35.8 -8 -35.8L-28.3 -36Q-32 -36.4 -33.3 -37.7Z" fill="#796143" stroke="#413b30" stroke-width="1.2"/>
-  <path d="M-30.8 -38.7Q-19.8 -39 -10.6 -38.35" fill="none" stroke="#bd9c69" stroke-width="1"/>
-  <path d="M-19.4 -39.65L-17.7 -39.6 -18.3 -36.1 -20 -36.1Z" fill="#564734"/>
-  <path d="M-36.9 -34Q-36.2 -38 -32.7 -38L-24.6 -37Q-21 -35.4 -22.8 -30Q-25 -28.2 -29 -28.7L-34.8 -29.8Z" fill="#9a7950" stroke="#514b36" stroke-width="1"/><path d="M-35.6 -33.6L-24 -32.2 -25 -30.2 -34.4 -31Z" fill="#b49669"/><path d="M-31.4 -37.7L-32.3 -29.4 M-25.8 -36.7L-26.5 -28.85" fill="none" stroke="#66503a" stroke-width="1.2"/>
-  <!-- Headstock, safety cable, low crossbar and the projecting headlamp. -->
-  <path d="M13.9 -39Q17.4 -43.5 20.3 -43.65L22.6 -40.8 18 -37.1Z" fill="#69766a" stroke="#3c473e" stroke-width="1"/>
-  <path d="M19.5 -46.8Q20 -49.5 17.45 -50.5L15.1 -51.05" fill="none" stroke="#657569" stroke-width="1.65"/>
-  <path d="M14.95 -51.05L17.75 -50.6" fill="none" stroke="#40483e" stroke-width="2.5"/>
-  <path d="M13.1 -50.35Q16.7 -50.3 18.4 -47.35L19.6 -41.4" fill="none" stroke="#47534c" stroke-width="2.7"/>
-  <path d="M16.2 -48.6Q18.5 -48.6 19.1 -47.3 M18.45 -46L19.3 -42.9" fill="none" stroke="#c1c9b3" stroke-width="1"/>
-  <path d="M11.5 -50.55L15.1 -49.7" fill="none" stroke="#393b33" stroke-width="3.35"/>
-  <path d="M15.6 -49.9Q23.1 -52 23.2 -44.6Q22.7 -39.9 18.6 -36.9" fill="none" stroke="#5b5848" stroke-width=".84"/>
-  <path d="M20.6 -45.7Q24.1 -47.6 27.25 -45.8L28.3 -40.5Q25 -37.9 21.8 -39.9Q20.6 -42.2 20.6 -45.7Z" fill="#b39a64" stroke="#474d40" stroke-width="1"/>
-  <path d="M26.15 -46Q29.35 -46 29.45 -43Q29.8 -39.95 27.2 -39.6L26.3 -39.7Q27.75 -42.2 26.15 -46Z" fill="#ffe3a0" stroke="#826b42" stroke-width=".75"/>
-  <path d="M27.85 -45L28.25 -42.6" fill="none" stroke="#fff5c8" stroke-width="1"/>
-  <path d="M-2.1 -21.4L5.1 -21.1" fill="none" stroke="#424d43" stroke-width="2.15"/>
-  <path d="M.6 -21.55L4.7 -21.36" fill="none" stroke="#959f8d" stroke-width=".65"/>
-  <path d="M-6.3 -19.1L.9 -18.8" fill="none" stroke="#343f37" stroke-width="2.65"/>
-  <path d="M-5.6 -19.35L-.3 -19.1" fill="none" stroke="#abb3a0" stroke-width=".83"/>
-  <path d="M-34.4 -37L-37.9 -36.45M-37.8 -36.3L-38.9 -33.8" fill="none" stroke="#636857" stroke-width="1.6"/>
-  <path d="M-38.7 -34.6L-36.2 -34 -36.9 -32.3 -39.3 -33Z" fill="#ce6147" stroke="#534c3a" stroke-width=".6"/>
+<!-- 丛林绿：街车 / 裸车（类似川崎 Z 系列）。没有整流罩，川崎绿钢管格子车架 + 粗壮的直列四缸发动机（散热片、银色凸轮盖、发电机盖）裸露；
+     钛色四根排气头段从发动机前面绕到底下，短粗的楔形侧排斜向上；犀利小号 LED 车头灯 + 小风挡；宽平把；短小上翘车尾 + 车牌架；
+     川崎绿 + 黑，油箱和车尾有叶子贴花。尺寸见 ridePose.ts BIKE_GEOMETRY.jungle：座垫顶 (-10,-39)、握把 (11,-53)、脚踏 (-4,-22.5)、车头管 (20,-45)、
+     后摇臂枢轴 (-3,-22)、后减震上端 (-12,-33)、车灯 (28,-43)、排气口 (-34,-26)。 -->
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+
+<!-- 远侧车把（会被远侧的手挡住） -->
+<path d="M19.4-49.4Q17-50.6 14.4-54.2" stroke="#101413" stroke-width="1.5"/>
+<path d="M16.2-52.4L13.6-54.6" stroke="#1c2120" stroke-width="2.3"/>
+
+<!-- 后副车架（绿色钢管）+ 后减震上座 -->
+<path d="M-5-37.8L-31-40 M-4.5-31.5L-27.5-38.2" stroke="#1d3f17" stroke-width="1.8"/>
+<path d="M-5-37.8L-31-40 M-4.5-31.5L-27.5-38.2" stroke="#6fbb38" stroke-width="1.05"/>
+<path d="M-9.6-35.4L-13.6-34.8-12.6-31.4-10.4-31.8Z" fill="#262c2b" stroke="#0c0f0e" stroke-width=".7"/>
+<circle cx="-12" cy="-33" r=".7" fill="#b7bfbb"/>
+
+<!-- 车尾：川崎绿短尾，底下黑色尾托，尾尖上翘 -->
+<path d="M-12.6-34.6Q-15.5-33.6-21.5-34.3L-32-36Q-37.5-37.8-41-40.8L-42.2-39.7Q-38.4-36.4-32.4-34.4L-22-32.6Q-15.6-32-13.2-33.2Z" fill="#202625" stroke="#0c0f0e" stroke-width=".8"/>
+<path d="M-11.5-37.2L-33.6-38.6-34.2-41.3Q-39-42.6-44.8-44.9Q-45.7-44.4-45.1-43.5L-41-40.8Q-37.5-37.8-32-36L-21.5-34.3Q-15.5-33.6-12.6-34.6Z" fill="url(#bike-jungle-green)" stroke="#1d3f17" stroke-width="1"/>
+<path d="M-14-35.6L-31.6-37.2Q-37-38.8-41.6-41.7L-41-40.8Q-37.5-37.8-32-36L-21.5-34.3Q-15.5-33.6-12.6-34.6Z" fill="#3f8526"/>
+<path d="M-34.6-41.9Q-39.4-43.1-44.2-44.6" stroke="#e6f8c4" stroke-width=".6"/>
+<path d="M-19.4-35.9Q-23.4-38.3-28.2-36.9Q-24.2-35-19.4-35.9Z" fill="#2c661c"/><path d="M-20.4-36L-27-36.9" stroke="#6fbb38" stroke-width=".35"/>
+<path d="M-27.2-37.3Q-30.6-39.4-34.6-38.2Q-31.2-36.6-27.2-37.3Z" fill="#d4f29a"/><path d="M-28.2-37.5L-33.6-38.2" stroke="#7cbf3c" stroke-width=".3"/>
+<path d="M-45.3-44.5L-44.6-43.2-43.4-42.6" stroke="#e23a2a" stroke-width="1.1"/>
+<path d="M-45.1-44.2L-44.7-43.5" stroke="#ffd9c8" stroke-width=".35"/>
+<!-- 车牌架 + 转向灯 -->
+<path d="M-38.6-39.8L-44.3-35.2-44.9-33.1-43.8-32.9-42.8-34.6-37.4-38.6Z" fill="#202625" stroke="#0c0f0e" stroke-width=".7"/>
+<path d="M-46.4-35.4L-44.9-35.8-44.3-30.2-45.6-29.6Z" fill="#e9e7d6" stroke="#2c3332" stroke-width=".55"/>
+<path d="M-43.9-34.4L-43.5-33.2" stroke="#e23a2a" stroke-width=".8"/>
+<path d="M-41.4-37.6L-44.6-38.6" stroke="#1c2120" stroke-width=".9"/>
+<path d="M-44.4-39.3Q-46.6-39.4-46.6-38.4Q-46.5-37.6-44.4-37.8Z" fill="#f4a73c" stroke="#7a4a14" stroke-width=".5"/>
+
+<!-- 座垫：前低后高的分体座（骑手座 + 后座），绿色缝线 -->
+<path d="M-1-42.2Q-4.5-40-8-39.25Q-10-38.95-13-39.05Q-17.5-39.3-19.3-39.9Q-20.2-41-21.4-41.2L-31.8-41.5Q-33.9-41.6-34.2-40.4L-33.6-38.3-21-37.2-11-36.8Q-4.6-36.9-1.4-39Z" fill="url(#bike-jungle-black)" stroke="#0c0f0e" stroke-width="1"/>
+<path d="M-2.4-41.1Q-5-39.8-8-39.1Q-10-38.75-13-38.85Q-16.6-39.05-18.8-39.6 M-22-40.9L-31.6-41.2" stroke="#69726f" stroke-width=".6"/>
+<path d="M-3-39.4Q-7-37.9-12-37.9L-19.6-38.3 M-22.4-38.9L-32.6-39.4" stroke="#84cf3e" stroke-width=".35" stroke-dasharray=".8 .7"/>
+
+<!-- 发动机：直列四缸。曲轴箱、前倾气缸 + 散热片、缸头、银色凸轮盖、发电机盖、油底壳 -->
+<path d="M-6.8-30.4L1.4-29.4 11.6-27.4Q14.1-26.1 14-22.4L13.6-18.6Q12.6-15.6 9.6-15.2L-1.8-15Q-6.2-15.4-7.2-19Z" fill="url(#bike-jungle-engine)" stroke="#0c0f0e" stroke-width="1"/>
+<path d="M-1-15.2L10-15.4Q11.2-14.5 10-13.5L-.6-13.3Q-1.7-14.2-1-15.2Z" fill="url(#bike-jungle-alu)" stroke="#3a4241" stroke-width=".7"/>
+<path d="M.6-29.3L11.8-27.1 14.4-33.4 3.6-36Z" fill="url(#bike-jungle-engine)" stroke="#0c0f0e" stroke-width=".95"/>
+<path d="M.7-30.75L12.75-28.4 M1.3-32.25L13.3-29.75 M1.9-33.75L13.85-31.05 M2.5-35.2L14.35-32.35" stroke="#0e1211" stroke-width=".95"/>
+<path d="M.8-31.15L12.85-28.75 M1.4-32.65L13.4-30.1 M2-34.15L13.95-31.4" stroke="#a4afab" stroke-width=".5"/>
+<path d="M3.4-36.1L14.5-33.4 15.4-36.3 4.4-39Z" fill="#3a4241" stroke="#0c0f0e" stroke-width=".9"/>
+<path d="M4.3-39.1L15.5-36.4Q16.5-37.8 15.4-38.9L6.2-41.2Q4.3-41.1 4.3-39.1Z" fill="url(#bike-jungle-alu)" stroke="#2c3332" stroke-width=".85"/>
+<path d="M6-40.3L14.6-38.2" stroke="#fff" stroke-width=".55"/>
+<circle cx="8" cy="-38.9" r=".38" fill="#3a4241"/><circle cx="13" cy="-37.7" r=".38" fill="#3a4241"/>
+<path d="M-6.5-29.6L1.2-28.6" stroke="#6a7573" stroke-width=".55"/>
+<path d="M10.1-21.3Q10.1-25.4 6-25.6Q1.9-25.5 1.8-21.4Q1.9-17.3 6-17.2Q10.1-17.3 10.1-21.3Z" fill="url(#bike-jungle-alu)" stroke="#2c3332" stroke-width=".85"/>
+<path d="M8.6-21.3Q8.6-24 6-24.1Q3.4-24 3.3-21.4Q3.4-18.8 6-18.7Q8.6-18.8 8.6-21.3Z" fill="#3a4241" stroke="#1b201f" stroke-width=".5"/>
+<path d="M3.4-23.6Q4.4-24.9 6.2-25" stroke="#fff" stroke-width=".55"/>
+<circle cx="6" cy="-21.4" r="1.05" fill="#84cf3e" stroke="#1d3f17" stroke-width=".4"/>
+<path d="M-5.2-26.2L-.2-26.4Q1-24 .2-21.6L-4.6-21.2Z" fill="#202625" stroke="#0c0f0e" stroke-width=".7"/>
+
+<!-- 排气：两根看得见的钛色头段从缸头前面绕到发动机底下，经集气箱接短粗楔形侧排 -->
+<path d="M-4.8-14.4Q-9.6-15.6-14-18.6" stroke="#0c0f0e" stroke-width="2.6"/>
+<path d="M-4.8-14.4Q-9.6-15.6-14-18.6" stroke="#4d5268" stroke-width="1.6"/>
+<path d="M12.6-33.6Q14.8-30.8 14.3-27.4Q13.8-21.6 11.6-18.2Q9.6-15 4-14.4L-3-14.4" stroke="#0c0f0e" stroke-width="2.1"/>
+<path d="M12.6-33.6Q14.8-30.8 14.3-27.4Q13.8-21.6 11.6-18.2Q9.6-15 4-14.4L-3-14.4" stroke="url(#bike-jungle-ti)" stroke-width="1.3"/>
+<path d="M14.6-34Q16.6-31 16.2-27.5Q15.4-21.4 13.2-17.2Q11.2-13.2 5-12.8L-3-12.8" stroke="#0c0f0e" stroke-width="2.3"/>
+<path d="M14.6-34Q16.6-31 16.2-27.5Q15.4-21.4 13.2-17.2Q11.2-13.2 5-12.8L-3-12.8" stroke="url(#bike-jungle-ti)" stroke-width="1.5"/>
+<path d="M15.4-31.6Q16-29.4 15.6-27 M13.4-18.6Q12.4-16.2 10-14.4" stroke="#fff3d4" stroke-width=".5"/>
+<path d="M-5.8-15.4L2.6-15.5Q3.8-15.2 3.8-13.8L3.6-12.7Q3.3-11.9 2.3-11.9L-5.4-12.1Q-6.8-12.3-6.8-13.8Q-6.8-15.1-5.8-15.4Z" fill="#545a72" stroke="#0c0f0e" stroke-width=".8"/>
+<path d="M-5-14.7L2.2-14.8" stroke="#c7c2d8" stroke-width=".5"/>
+<path d="M-12.3-21.4Q-13-22.9-14.6-23.1L-31-30.2Q-32.2-30.6-32.8-29.7L-34.4-25.4Q-34.6-24.3-33.6-24L-15.8-17.1Q-13.7-16.6-12.3-18.4Z" fill="url(#bike-jungle-can)" stroke="#0c0f0e" stroke-width="1"/>
+<path d="M-19.6-25.2L-30.6-29.9Q-31.6-30.2-32-29.4L-32.6-28Q-26.4-25.6-20.4-23.2Z" fill="#232928"/>
+<path d="M-21-24.4L-31.2-28.6" stroke="#5d6866" stroke-width=".35"/>
+<path d="M-15.6-21.4L-28.4-26.6" stroke="#fff" stroke-width=".7" opacity=".9"/>
+<path d="M-16.4-18.2L-32.6-24.5" stroke="#3a4241" stroke-width=".5" opacity=".7"/>
+<path d="M-16.3-23.8L-17.8-18.2 M-17.6-24.35L-19.1-18.7" stroke="#2c3332" stroke-width=".6"/>
+<path d="M-31.6-30.2L-33.4-30.6-35.5-24.6-33.6-24.4Z" fill="#232928" stroke="#0c0f0e" stroke-width=".8"/>
+<path d="M-33.6-29.7Q-34.4-29-34.7-27.6Q-34.6-26.9-34-27.3Q-33.5-28.4-33.6-29.7Z M-34.4-27Q-35.2-26.3-35.3-25.2Q-35-24.7-34.5-25.3Q-34.1-26-34.4-27Z" fill="#0c0f0e" stroke="#c3c9c4" stroke-width=".35"/>
+<path d="M-32-29.6L-32.6-28" stroke="#6a7573" stroke-width=".4"/>
+
+<!-- 发动机后上方：进气 / 节气门体（暗色，前面有车架管挡着） -->
+<path d="M-5.6-38.4L3.8-40.6 4.2-36.2 .6-29.3-6.8-30.4Z" fill="#1f2524" stroke="#0c0f0e" stroke-width=".8"/>
+<path d="M-1.6-37.6L2.6-38.6 2.9-35.6-1.3-34.6Z" fill="url(#bike-jungle-alu)" stroke="#2c3332" stroke-width=".55"/>
+<path d="M-1-37.1L2.2-37.9" stroke="#fff" stroke-width=".35"/>
+<!-- 车架：格子车架后段往下接后摇臂枢轴座 + 枢轴螺栓 + 脚踏支架 / 脚踏 -->
+<path d="M-4.5-38.4L-4.6-26.6 M-1.38-34.96L-1-26.8 M-4.55-31.6L-1.2-30" stroke="#1d3f17" stroke-width="1.9"/>
+<path d="M-4.5-38.4L-4.6-26.6 M-1.38-34.96L-1-26.8 M-4.55-31.6L-1.2-30" stroke="#74bd3c" stroke-width="1.1"/>
+<path d="M-4-37.2L-4.05-27.6" stroke="#d4f29a" stroke-width=".35"/>
+<path d="M-6.8-27.8L.2-28Q1.1-23.4.3-20.6Q-.8-18.6-3.2-18.6Q-5.9-18.8-6.6-21.4Z" fill="url(#bike-jungle-black)" stroke="#0c0f0e" stroke-width=".85"/>
+<path d="M-5.8-26.9L-.6-27.1" stroke="#6a7573" stroke-width=".45"/>
+<circle cx="-3" cy="-22" r="1.7" fill="url(#bike-jungle-alu)" stroke="#2c3332" stroke-width=".6"/>
+<circle cx="-3" cy="-22" r=".6" fill="#3a4241"/>
+<path d="M-.4-26.8L-1.6-20.6-3.4-20.8-2.4-27.2Z" fill="url(#bike-jungle-alu)" stroke="#2c3332" stroke-width=".6"/>
+<path d="M-5.2-21.3L-.6-21.1-.6-19.6-5.2-19.8Q-5.8-20.55-5.2-21.3Z" fill="#262c2b" stroke="#0c0f0e" stroke-width=".55"/>
+<path d="M-4.4-20.9L-4.4-20 M-3.3-20.85L-3.3-19.95 M-2.2-20.8L-2.2-19.9" stroke="#7d8784" stroke-width=".35"/>
+<!-- 座垫下黑色侧盖 -->
+<path d="M-5.6-38.1L-13.4-37.4-13-32.2Q-9.4-32.4-6.8-30.8Z" fill="url(#bike-jungle-black)" stroke="#0c0f0e" stroke-width=".8"/>
+<path d="M-7-36.2Q-9-35.6-11.6-35.9Q-9.8-34.5-7-36.2Z" fill="#84cf3e"/>
+
+<!-- 川崎绿钢管格子车架（主梁 + 三角撑） -->
+<path d="M18.8-42.2L-4.5-38.4 M18.6-38.2L-3.6-34.6 M18.8-42.2L14.6-37.55 10.41-40.83 6.61-36.26 2.02-39.46-1.38-34.96" stroke="#1d3f17" stroke-width="1.9"/>
+<path d="M18.8-42.2L-4.5-38.4 M18.6-38.2L-3.6-34.6 M18.8-42.2L14.6-37.55 10.41-40.83 6.61-36.26 2.02-39.46-1.38-34.96" stroke="#74bd3c" stroke-width="1.1"/>
+<path d="M17.4-42.25L-3.8-38.8 M17.2-38.3L-2.8-35" stroke="#d4f29a" stroke-width=".35"/>
+<!-- 水箱（侧面看是窄窄一条）+ 尖牙形导流罩 -->
+<path d="M14.2-42.2L18.4-42.6 19.2-29.6 15.8-28.8Z" fill="#232928" stroke="#0c0f0e" stroke-width=".85"/>
+<path d="M15.3-40L18.4-40.2 M15.6-37.2L18.6-37.3 M15.9-34.4L18.8-34.4 M16.2-31.6L19-31.5" stroke="#55605e" stroke-width=".55"/>
+<path d="M8.2-41.2L16.6-43.6 15.8-29.2Q12.6-35.4 8.2-41.2Z" fill="#1c2120" stroke="#0c0f0e" stroke-width=".85"/>
+<path d="M9.6-42.6L18-45.2Q18.8-40 17.4-32.4Q14.4-37.6 9.6-42.6Z" fill="url(#bike-jungle-green)" stroke="#1d3f17" stroke-width="1"/>
+<path d="M11.4-42.8L17-44.4Q17.6-40.6 17-36.4" stroke="#e6f8c4" stroke-width=".5"/>
+<path d="M13.8-41.2Q15.8-40.4 16.6-37.6Q14.8-38.4 13.8-41.2Z" fill="#2c661c"/>
+
+<!-- 油箱：大而饱满，前高后低，侧面黑色护膝板 + 叶子贴花 -->
+<path d="M16.8-43.4L17.8-47.2Q12-50.8 5-49Q.5-47.6-2.2-43.4L-1.2-41.4 2.5-40.6Q9-40.8 14.5-41.8Z" fill="url(#bike-jungle-green)" stroke="#1d3f17" stroke-width="1.05"/>
+<path d="M-1.2-41.4L-2.2-43.4Q-.6-45.9 2.4-47.2L5.6-43.4Q8.6-42.8 12.6-42.2L14.5-41.8Q9-40.8 2.5-40.6Z" fill="url(#bike-jungle-black)" stroke="#0c0f0e" stroke-width=".7"/>
+<path d="M3-46.6L5.9-43.6Q8.8-43.1 12.4-42.6" stroke="#84cf3e" stroke-width=".45"/>
+<path d="M16.6-46.9Q11.6-49.6 5.2-48.3Q1.6-47.2-.4-44.6" stroke="#eefad6" stroke-width=".7"/>
+<path d="M6.2-44.8Q9.6-48 14.2-47Q10.8-44.2 6.2-44.8Z" fill="#2c661c"/><path d="M7-45L13.2-46.8" stroke="#7cbf3c" stroke-width=".35"/>
+<path d="M10.6-43.5Q13-45.4 16.4-45Q14-43 10.6-43.5Z" fill="#d4f29a"/><path d="M11.4-43.7L15.6-44.9" stroke="#7cbf3c" stroke-width=".3"/>
+<path d="M4.6-46.6Q6.4-47.8 8.4-47.4Q6.6-46.2 4.6-46.6Z" fill="#d4f29a" opacity=".9"/>
+
+<!-- 车头管 + 上下连接板 -->
+<path d="M18.6-48.2L21.4-39.6" stroke="#1d3f17" stroke-width="3.1"/>
+<path d="M18.6-48.2L21.4-39.6" stroke="#5fae31" stroke-width="2.1"/>
+<path d="M18.3-41.6L23.6-40.6 23.4-39.2 18.6-39.8Z" fill="url(#bike-jungle-alu)" stroke="#2c3332" stroke-width=".7"/>
+<path d="M16.6-47.6L22.6-46.6 22.4-45 17-45.8Z" fill="url(#bike-jungle-alu)" stroke="#2c3332" stroke-width=".75"/>
+<!-- 仪表 -->
+<path d="M19.6-51.6L23-50.6 22.4-48.2 19-49.2Z" fill="#232928" stroke="#0c0f0e" stroke-width=".6"/>
+<path d="M20.1-50.9L22.3-50.2 21.9-48.9 19.7-49.5Z" fill="#8fd6e6" opacity=".85"/>
+
+<!-- 小号 LED 车头灯 + 小风挡 -->
+<path d="M22.6-47L24.6-50.4Q25.4-50.9 26.1-50.2L27.6-46.6Z" fill="#41515a" stroke="#0c0f0e" stroke-width=".65" opacity=".92"/>
+<path d="M23.7-47.6L25.1-49.8" stroke="#c9e6ee" stroke-width=".4"/>
+<path d="M22-46.9L26-47.6 29.9-44.6 29.3-41.6 26.4-39.6 23.2-39.9Q21.8-41.6 22-46.9Z" fill="url(#bike-jungle-black)" stroke="#0c0f0e" stroke-width=".95"/>
+<path d="M22.9-46L26-46.6 28.8-44.4" stroke="#84cf3e" stroke-width=".75"/>
+<path d="M23.6-43.4L26.2-44.1 27.4-43.2" stroke="#dff6ff" stroke-width=".55"/>
+<path d="M27.4-45.2L29.7-44.3 29.2-41.8 27-40.4 27.8-42.6Z" fill="url(#bike-jungle-lens)" stroke="#2c3332" stroke-width=".55"/>
+<path d="M27.9-44.5L29.1-44 28.9-42.8" stroke="#fff" stroke-width=".4"/>
+<path d="M27.8-42.6L29.4-42.9" stroke="#8a9a9e" stroke-width=".35"/>
+
+<!-- 近侧宽平把：立管、车把、握把、把端配重、刹车油壶 -->
+<path d="M18.6-47.6L19.2-49.8" stroke="#0c0f0e" stroke-width="1.9"/>
+<path d="M18.6-47.6L19.2-49.8" stroke="#55605e" stroke-width="1.1"/>
+<path d="M19.4-49.6Q16.4-50.4 13.6-51.9L10.4-53.4" stroke="#0c0f0e" stroke-width="1.6"/>
+<path d="M19.4-49.6Q16.4-50.4 13.6-51.9L10.4-53.4" stroke="#525b59" stroke-width=".85"/>
+<path d="M16.2-51.6L17-53.2 15.2-53.8 14.6-52.2Z" fill="#232928" stroke="#0c0f0e" stroke-width=".55"/>
+<path d="M13.7-51.9L9.8-53.7" stroke="#0c0f0e" stroke-width="2.4"/>
+<path d="M13.4-51.9L10-53.5" stroke="#2c3130" stroke-width="1.6"/>
+<path d="M12.8-52.7L10.4-53.8" stroke="#5d6866" stroke-width=".4"/>
+<circle cx="9.5" cy="-53.85" r=".85" fill="url(#bike-jungle-alu)" stroke="#2c3332" stroke-width=".45"/>
 </g>
 </svg>

@@ -1,6 +1,6 @@
 import { drawBike, drawCat, drawDog, drawEagle, drawElephant, drawRider, type Art2D } from './art';
 import type { AnimalId, BikeDef } from './config';
-import { chassisPosition, REAR_AXLE_X, TYRE_RADIUS } from './ridePose';
+import { bikeGeometry, chassisPosition } from './ridePose';
 import { rigBike, rigCat, rigDog, rigEaglePerched, rigElephant, rigRider, type PartPainter } from './rig';
 
 const GARAGE_TRACK = 134;
@@ -79,7 +79,8 @@ export function garageTrack(a: Art2D, time: number, moving: boolean): void {
 }
 
 export function garageMotor(p: PartPainter, time: number, bike: BikeDef, outfit: string | null, clothes: boolean): void {
-    const size = clothes ? 1.58 : 1.45, phase = time * PREVIEW_SPEED / (size * TYRE_RADIUS);
+    const g = bikeGeometry(bike.id);
+    const size = clothes ? 1.58 : 1.45, phase = time * PREVIEW_SPEED / (size * g.tyre);
     const cycle = (time + 1.55) % 6.8, k = Math.max(0, Math.min(1, (cycle - 3.1) / 1.05));
     const wheelie = Math.sin(k * Math.PI) ** 2;
     const landing = Math.min(1, Math.max(0, (cycle - 4.12) / .24));
@@ -87,17 +88,17 @@ export function garageMotor(p: PartPainter, time: number, bike: BikeDef, outfit:
     const chassis = chassisPosition(phase, true, load), x = 132;
     const y = clothes ? GARAGE_TRACK + 6 : GARAGE_TRACK;
     shade(p.vec, x, y + 1, 59, 3.2, 'rgba(75,52,35,.23)');
-    shade(p.vec, x + REAR_AXLE_X * size, y + .7, 10, 1.7, 'rgba(61,48,32,.36)');
-    shade(p.vec, x + 27 * size, y + .7, 10 - wheelie * 5, 1.6, 'rgba(61,48,32,.29)');
+    shade(p.vec, x + g.rear * size, y + .7, 10, 1.7, 'rgba(61,48,32,.36)');
+    shade(p.vec, x + g.front * size, y + .7, 10 - wheelie * 5, 1.6, 'rgba(61,48,32,.29)');
     p.save(); p.translate(x, y); p.scale(size, size);
-    p.translate(REAR_AXLE_X, 0); p.rotate(-.202 * wheelie); p.translate(-REAR_AXLE_X, 0);
+    p.translate(g.rear, 0); p.rotate(-.202 * wheelie); p.translate(-g.rear, 0);
     if (!rigBike(p, { id: bike.id, wheelA: phase, bob: chassis - load * 4.5, compress: load })) drawBike(p.vec, { color: bike.color, id: bike.id, wheelA: phase, bob: chassis });
     p.translate(0, chassis);
     const pose = {
         outfit, t: time, mode: 'bike' as const, lean: .43 - wheelie * .2, air: wheelie * .2,
-        balance: Math.sin(phase * .34 - .52) * .7, tuck: 0, absorb: load, flail: 0
+        balance: Math.sin(phase * .34 - .52) * .7, tuck: 0, absorb: load, flail: 0, reach: g
     };
-    if (!rigRider(p, -10, -40, pose)) drawRider(p.vec, -10, -40, pose);
+    if (!rigRider(p, g.hip[0], g.hip[1], pose)) drawRider(p.vec, g.hip[0], g.hip[1], pose);
     p.restore();
 }
 

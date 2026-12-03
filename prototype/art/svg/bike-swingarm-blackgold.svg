@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-31 -6 37 15">
+<defs>
+  <linearGradient id="bike-swingarm-blackgold-cast" x1="0" y1="0" x2=".1" y2="1">
+    <stop stop-color="#727881"/><stop offset=".26" stop-color="#3d4148"/><stop offset=".68" stop-color="#22252a"/><stop offset="1" stop-color="#15171a"/>
+  </linearGradient>
+  <linearGradient id="bike-swingarm-blackgold-gold" x1=".1" y1="0" x2=".6" y2="1">
+    <stop stop-color="#fff2bf"/><stop offset=".35" stop-color="#eab94e"/><stop offset="1" stop-color="#93621b"/>
+  </linearGradient>
+</defs>
+<!-- Single-sided cast arm: pivot at (0,0), axle carrier 23 units to the left, two skeleton cut-outs. -->
+<g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M3.2 -1.4Q3.4 -4.5 .4 -4.6L-17.4 -3.6Q-19.8 -5.6 -23 -5.6Q-28.6 -5.6 -28.6 0Q-28.6 5.6 -23 5.6Q-20.2 5.6 -18.4 3.9L-6.4 4.4Q.4 5.4 2.6 2.6Z M-2.4 -2.5L-3.9 2.6 -9.2 1.9 -8.6 -2.2Z M-10.8 -2L-11.6 2.1 -16 2.6 -16.2 -1.7Z" fill="url(#bike-swingarm-blackgold-cast)" fill-rule="evenodd" stroke="#0c0d0f" stroke-width=".85"/>
+  <path d="M-2.6 -2.3L-8.4 -2 M-11 -1.8L-15.9 -1.5" fill="none" stroke="#08090a" stroke-width=".7"/>
+  <path d="M1.8 -3.7L-17 -2.9" fill="none" stroke="#9aa1aa" stroke-width=".5" opacity=".8"/>
+  <path d="M1.6 3.6Q-1 4.6 -6.4 3.6L-17.8 3.1" fill="none" stroke="#e2b04a" stroke-width=".5"/>
+  <circle cx="-23" r="4.2" fill="#1c1e22" stroke="url(#bike-swingarm-blackgold-gold)" stroke-width="1.15"/>
+  <path d="M-23 -2.9m-.38 0a.38 .38 0 1 0 .76 0a.38 .38 0 1 0 -.76 0M-20.24 -.9m-.38 0a.38 .38 0 1 0 .76 0a.38 .38 0 1 0 -.76 0M-21.3 2.35m-.38 0a.38 .38 0 1 0 .76 0a.38 .38 0 1 0 -.76 0M-24.7 2.35m-.38 0a.38 .38 0 1 0 .76 0a.38 .38 0 1 0 -.76 0M-25.76 -.9m-.38 0a.38 .38 0 1 0 .76 0a.38 .38 0 1 0 -.76 0" fill="#e7b84e"/>
+  <circle cx="-23" r="1.5" fill="url(#bike-swingarm-blackgold-gold)" stroke="#3a2608" stroke-width=".45"/>
+  <circle cx="-23" r=".5" fill="#2a1d08"/>
+  <path d="M-26.4 -3Q-24.8 -4.3 -22.6 -4.2" fill="none" stroke="#fff2bf" stroke-width=".45"/>
+  <circle r="1.9" fill="#1c1e22" stroke="#0c0d0f" stroke-width=".6"/>
+  <circle r=".95" fill="url(#bike-swingarm-blackgold-gold)"/>
+</g>
+</svg>

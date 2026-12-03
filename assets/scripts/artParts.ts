@@ -192,10 +192,55 @@ export const ART_PARTS: Record<string, { vb: number[]; res: number }> = {
  },
  "bike-blackgold": {
   "vb": [
-   -50,
-   -60,
-   100,
-   60
+   -56,
+   -56,
+   101,
+   50
+  ],
+  "res": 4
+ },
+ "bike-fork-blackgold": {
+  "vb": [
+   -6,
+   -5,
+   12,
+   37
+  ],
+  "res": 4
+ },
+ "bike-fork-gold": {
+  "vb": [
+   -6,
+   -5,
+   12,
+   37
+  ],
+  "res": 4
+ },
+ "bike-fork-jungle": {
+  "vb": [
+   -6,
+   -5,
+   12,
+   37
+  ],
+  "res": 4
+ },
+ "bike-fork-starter": {
+  "vb": [
+   -6,
+   -5,
+   12,
+   37
+  ],
+  "res": 4
+ },
+ "bike-fork-thai": {
+  "vb": [
+   -6,
+   -5,
+   12,
+   37
   ],
   "res": 4
  },
@@ -210,19 +255,19 @@ export const ART_PARTS: Record<string, { vb: number[]; res: number }> = {
  },
  "bike-gold": {
   "vb": [
-   -50,
-   -60,
-   100,
-   60
+   -58,
+   -82,
+   108,
+   82
   ],
   "res": 4
  },
  "bike-jungle": {
   "vb": [
-   -50,
-   -60,
-   100,
-   60
+   -48,
+   -58,
+   80,
+   48
   ],
   "res": 4
  },
@@ -232,6 +277,42 @@ export const ART_PARTS: Record<string, { vb: number[]; res: number }> = {
    -44,
    36,
    19
+  ],
+  "res": 4
+ },
+ "bike-shock-blackgold": {
+  "vb": [
+   -4,
+   -2,
+   8,
+   20
+  ],
+  "res": 4
+ },
+ "bike-shock-gold": {
+  "vb": [
+   -4,
+   -2,
+   8,
+   20
+  ],
+  "res": 4
+ },
+ "bike-shock-jungle": {
+  "vb": [
+   -4,
+   -2,
+   8,
+   20
+  ],
+  "res": 4
+ },
+ "bike-shock-thai": {
+  "vb": [
+   -4,
+   -2,
+   8,
+   20
   ],
   "res": 4
  },
@@ -253,6 +334,42 @@ export const ART_PARTS: Record<string, { vb: number[]; res: number }> = {
   ],
   "res": 4
  },
+ "bike-swingarm-blackgold": {
+  "vb": [
+   -31,
+   -6,
+   37,
+   15
+  ],
+  "res": 4
+ },
+ "bike-swingarm-gold": {
+  "vb": [
+   -31,
+   -6,
+   37,
+   15
+  ],
+  "res": 4
+ },
+ "bike-swingarm-jungle": {
+  "vb": [
+   -31,
+   -6,
+   37,
+   15
+  ],
+  "res": 4
+ },
+ "bike-swingarm-thai": {
+  "vb": [
+   -31,
+   -6,
+   37,
+   15
+  ],
+  "res": 4
+ },
  "bike-swingarm": {
   "vb": [
    -31,
@@ -264,10 +381,10 @@ export const ART_PARTS: Record<string, { vb: number[]; res: number }> = {
  },
  "bike-thai": {
   "vb": [
-   -50,
-   -60,
-   100,
-   60
+   -58,
+   -62,
+   116,
+   62
   ],
   "res": 4
  },
@@ -1081,6 +1198,78 @@ export const ART_PARTS: Record<string, { vb: number[]; res: number }> = {
   ],
   "res": 4
  },
+ "wheel-blackgold": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-gold": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-jungle": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-rolling-blackgold": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-rolling-gold": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-rolling-jungle": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-rolling-starter": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-rolling-thai": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
  "wheel-rolling": {
   "vb": [
    -15,
@@ -1090,7 +1279,70 @@ export const ART_PARTS: Record<string, { vb: number[]; res: number }> = {
   ],
   "res": 4
  },
+ "wheel-spokes-blackgold": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-spokes-gold": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-spokes-jungle": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-spokes-starter": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-spokes-thai": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
  "wheel-spokes": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-starter": {
+  "vb": [
+   -15,
+   -15,
+   30,
+   30
+  ],
+  "res": 4
+ },
+ "wheel-thai": {
   "vb": [
    -15,
    -15,

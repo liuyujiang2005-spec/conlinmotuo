@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+<defs>
+  <linearGradient id="wheel-spokes-blackgold-disc" x1=".2" y1="0" x2=".8" y2="1">
+    <stop stop-color="#a9adb4"/><stop offset=".5" stop-color="#686d75"/><stop offset="1" stop-color="#8b9097"/>
+  </linearGradient>
+  <linearGradient id="wheel-spokes-blackgold-nut" x1=".1" y1="0" x2=".6" y2="1">
+    <stop stop-color="#fff2bf"/><stop offset=".4" stop-color="#eab94e"/><stop offset="1" stop-color="#93621b"/>
+  </linearGradient>
+</defs>
+<!-- Drilled floating disc behind five split cast spokes. -->
+<circle r="7.05" fill="none" stroke="#202227" stroke-width="3.3"/>
+<circle r="7.05" fill="none" stroke="url(#wheel-spokes-blackgold-disc)" stroke-width="2.6"/>
+<path d="M7 1.88m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M5.13 5.13m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M1.88 7m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M-1.88 7m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M-5.13 5.13m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M-7 1.88m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M-7 -1.88m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M-5.13 -5.13m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M-1.88 -7m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M1.88 -7m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M5.13 -5.13m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0M7 -1.88m-.36 0a.36 .36 0 1 0 .72 0a.36 .36 0 1 0 -.72 0" fill="#34373d"/>
+<circle r="5.25" fill="none" stroke="#d9a843" stroke-width=".7"/>
+<path d="M-0.81 -2.36L-0.83 -5.23Q-1.6 -7.22 -2.58 -9.61L-0.62 -9.93Q-0.35 -7.69 0 -7.1Q0.35 -7.69 0.62 -9.93L2.58 -9.61Q1.6 -7.22 0.83 -5.23L0.81 -2.36ZM2 -1.5L4.72 -2.41Q6.38 -3.76 8.34 -5.42L9.25 -3.66Q7.21 -2.71 6.75 -2.19Q7.42 -2.04 9.64 -2.47L9.94 -0.52Q7.37 -0.71 5.23 -0.83L2.5 0.04ZM2.05 1.43L3.75 3.75Q5.54 4.9 7.73 6.26L6.34 7.67Q4.8 6.02 4.17 5.74Q4.24 6.43 5.33 8.4L3.57 9.29Q2.95 6.79 2.41 4.72L0.73 2.39ZM-0.73 2.39L-2.41 4.72Q-2.95 6.79 -3.57 9.29L-5.33 8.4Q-4.24 6.43 -4.17 5.74Q-4.8 6.02 -6.34 7.67L-7.73 6.26Q-5.54 4.9 -3.75 3.75L-2.05 1.43ZM-2.5 0.04L-5.23 -0.83Q-7.37 -0.71 -9.94 -0.52L-9.64 -2.47Q-7.42 -2.04 -6.75 -2.19Q-7.21 -2.71 -9.25 -3.66L-8.34 -5.42Q-6.38 -3.76 -4.72 -2.41L-2 -1.5Z" fill="#1c1e22" stroke="#0c0d0f" stroke-width=".55" stroke-linejoin="round"/>
+<path d="M-0.24 -3.39L-0.44 -5.98Q-0.93 -7.54 -1.45 -9.19M3.15 -1.27L5.56 -2.27Q6.89 -3.21 8.29 -4.22M2.19 2.6L3.87 4.58Q5.18 5.56 6.58 6.58M-1.8 2.88L-3.16 5.1Q-3.68 6.65 -4.22 8.29M-3.3 -0.82L-5.83 -1.43Q-7.46 -1.45 -9.19 -1.45" fill="none" stroke="#4e535b" stroke-width=".5" stroke-linecap="round"/>
+<path d="M-0.83 -3.19L-0.73 -5.45Q-1.43 -7.36 -2.17 -9.25M0.83 -3.19L0.73 -5.45Q1.43 -7.36 2.17 -9.25M2.78 -1.78L4.96 -2.38Q6.56 -3.64 8.13 -4.92M3.29 -0.2L5.41 -0.99Q7.44 -0.91 9.47 -0.79M2.55 2.09L3.79 3.98Q5.49 5.11 7.19 6.21M1.2 3.07L2.62 4.84Q3.17 6.8 3.68 8.76M-1.2 3.07L-2.62 4.84Q-3.17 6.8 -3.68 8.76M-2.55 2.09L-3.79 3.98Q-5.49 5.11 -7.19 6.21M-3.29 -0.2L-5.41 -0.99Q-7.44 -0.91 -9.47 -0.79M-2.78 -1.78L-4.96 -2.38Q-6.56 -3.64 -8.13 -4.92" fill="none" stroke="#efc35a" stroke-width=".36" stroke-linecap="round"/>
+<!-- Hub, centre-lock nut, gold valve and a gold sidewall stripe that shows the turn. -->
+<circle r="3" fill="#1c1e22" stroke="#0c0d0f" stroke-width=".6"/>
+<circle r="2.35" fill="none" stroke="#5b6068" stroke-width=".4"/>
+<path d="M1.34 0.77L0 1.55L-1.34 0.77L-1.34 -0.78L0 -1.55L1.34 -0.78Z" fill="url(#wheel-spokes-blackgold-nut)" stroke="#3a2608" stroke-width=".4" stroke-linejoin="round"/>
+<circle r=".5" fill="#2a1d08"/>
+<path d="M5.4 -7.6L6.1 -8.5" stroke="#0c0d0f" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M5.45 -7.65L6.05 -8.45" stroke="#f3cd6a" stroke-width=".6" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round">
+  <path d="M-12.45 3.7A13 13 0 0 1 -9.1 -9.3" stroke="#e7b84e" stroke-width=".7"/>
+  <path d="M10.2 7.6l.9 -1.2 M11.1 5.6l.7 -1.3 M11.7 3.4l.5 -1.3" stroke="#c99a3a" stroke-width=".55"/>
+</g>
+</svg>

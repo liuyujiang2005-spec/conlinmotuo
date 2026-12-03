@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+  <defs>
+    <!-- 转快了：黑色 Y 辐糊成一圈半透明的暗盘，刹车碟变成一圈亮环，轮毂还看得清。 -->
+    <radialGradient id="wheel-rolling-jungle-blur">
+      <stop offset=".3" stop-color="#2a302f" stop-opacity=".82"/>
+      <stop offset=".5" stop-color="#3a4241" stop-opacity=".55"/>
+      <stop offset=".75" stop-color="#3f4746" stop-opacity=".5"/>
+      <stop offset=".96" stop-color="#2d3332" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#2d3332" stop-opacity=".3"/>
+    </radialGradient>
+    <linearGradient id="wheel-rolling-jungle-flash" gradientUnits="userSpaceOnUse" x1="-6" y1="-5" x2="-1" y2="-5">
+      <stop stop-color="#eef0e8" stop-opacity="0"/><stop offset=".55" stop-color="#e8ebe2" stop-opacity=".26"/>
+      <stop offset=".87" stop-color="#f2f4ec" stop-opacity=".5"/><stop offset="1" stop-color="#d8dcd4" stop-opacity=".2"/>
+    </linearGradient>
+  </defs>
+  <circle r="6.65" fill="none" stroke="#a9b0ab" stroke-width="2.75" opacity=".85"/>
+  <circle r="9.3" fill="url(#wheel-rolling-jungle-blur)"/>
+  <circle r="6.65" fill="none" stroke="#c9d0cb" stroke-width=".5" opacity=".55"/>
+  <circle r="8.3" fill="none" stroke="#c9d0cb" stroke-width=".35" opacity=".35"/>
+  <path d="M-2.75-1.7Q-5.7-3.9-7.2-5.75A9.1 9.1 0 0 1-1.2-9.05Q-1.45-5.65-1.25-3Z" fill="url(#wheel-rolling-jungle-flash)"/>
+  <!-- 气门嘴拖出一小段残影 -->
+  <path d="M3.6-8.2Q6.2-7.4 8.1-5.2L6.9-4.5Q5.4-6.2 3.4-7Z" fill="#c9b27a" opacity=".45"/>
+  <path d="M6.2-6.6L6.95-7.35" fill="none" stroke="#c9b27a" stroke-width="1.1" stroke-linecap="round"/>
+  <circle r="3.25" fill="#3a4241" stroke="#151918" stroke-width=".6"/>
+  <circle r="2.05" fill="#c3c9c4" stroke="#3b4342" stroke-width=".5"/>
+  <circle r=".85" fill="#525b59"/>
+  <path d="M-1.4 -.8Q-1 -1.6 -.1 -1.75" fill="none" stroke="#fff" stroke-width=".4" stroke-linecap="round"/>
+  <!-- 单独一圈轮胎带，保住轮圈和胎之间的层次 -->
+  <circle r="14" fill="none" stroke="#2c3130" stroke-width="1.1" opacity=".42"/>
+  <path d="M-11.9-6.4Q-9.6-10.9-5.9-12.4" fill="none" stroke="#b3b3a6" stroke-width=".85" stroke-linecap="round" opacity=".7"/>
+  <path d="M2.65 12.4Q4.7 12.15 5.85 11.45" fill="none" stroke="#8b8a7c" stroke-width=".56" stroke-linecap="round" opacity=".33"/>
+</svg>
