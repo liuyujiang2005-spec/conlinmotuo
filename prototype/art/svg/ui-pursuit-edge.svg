@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 4">
+  <defs>
+    <linearGradient id="ui-pursuit-edge-fade">
+      <stop stop-color="#ff3c24"/>
+      <stop offset="1" stop-color="#ff3c24" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="4" fill="url(#ui-pursuit-edge-fade)"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -36 120 48">
+  <!-- 天上的云(小朵, 偏扁): 两个鼓包。(0,0) = 云底中心。 -->
+  <path d="M-52 8 Q-58 -2 -46 -6 Q-42 -22 -22 -20 Q-10 -34 10 -26 Q28 -30 34 -14 Q52 -14 52 0 Q54 8 46 8 Z" fill="#c9dbe8"/>
+  <path d="M-52 5 Q-57 -4 -45 -8 Q-41 -24 -22 -22 Q-10 -36 10 -28 Q28 -32 34 -16 Q51 -16 51 -2 Q53 5 45 5 Z" fill="#ffffff"/>
+  <path d="M-36 -12 Q-30 -18 -22 -16 M0 -26 Q10 -30 18 -24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

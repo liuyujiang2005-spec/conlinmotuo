@@ -10,3 +10,6 @@ build/
 # macOS / Windows
 .DS_Store
 Thumbs.db
+
+# 测试编译产物
+.test-build/

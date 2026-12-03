@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -22 28 28">
+<defs>
+<linearGradient id="dog-bandana-cloth" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#ffa63d"/><stop offset="0.6" stop-color="#f28a1e"/><stop offset="1" stop-color="#d46a10"/></linearGradient>
+</defs>
+<g stroke="#2b1b10" stroke-linejoin="round" stroke-linecap="round">
+<!-- knot tails at back -->
+<path d="M-6,-0.6 C-7.6,-0.4 -9.2,0.6 -10,2 C-8.6,2.4 -7.2,1.6 -5.6,0.6 Z" fill="#d46a10" stroke-width="0.8"/>
+<path d="M-6.2,-1.2 C-8,-2 -9.6,-2 -10.6,-1.2 C-9.6,-0.2 -8,0 -6,-0.2 Z" fill="#e07a16" stroke-width="0.8"/>
+<!-- triangle -->
+<path d="M-6.4,-1.6 Q-0.4,1.2 6.4,-2.4 Q6.4,1.4 4.2,3.6 Q2.6,5 1.6,5.6 Q0.4,4.4 -1.6,3 Q-4.6,1.2 -6.4,-1.6 Z" fill="url(#dog-bandana-cloth)" stroke-width="0.95"/>
+<path d="M-5.2,-0.4 Q-0.4,2 5.6,-1.2" fill="none" stroke="#f6d24a" stroke-width="0.7"/>
+<path d="M-3.4,1.6 Q-0.6,3.6 1.6,4.6 Q3.4,3.4 4.8,1.4" fill="none" stroke="#8f2a14" stroke-width="0.5" stroke-dasharray="0.9 0.6"/>
+<path d="M1.2,1.2 L2,2.1 L1.2,3 L0.4,2.1 Z" fill="#8f2a14" stroke="none"/>
+<circle cx="1.2" cy="2.1" r="0.3" fill="#f6d24a" stroke="none"/>
+<path d="M-2.2,0.8 l0.5,0.6 l-0.5,0.6 l-0.5,-0.6 Z M4.2,0 l0.5,0.6 l-0.5,0.6 l-0.5,-0.6 Z" fill="#f6d24a" stroke="none"/>
+<path d="M-4.6,-0.6 Q-1,1.4 3,0" fill="none" stroke="#ffd08a" stroke-width="0.5" opacity="0.7"/>
+<!-- knot -->
+<path d="M-7.2,-1.8 C-6,-2.4 -5,-1.6 -5.2,-0.4 C-5.4,0.6 -6.8,0.8 -7.4,0 C-7.8,-0.6 -7.8,-1.4 -7.2,-1.8 Z" fill="#f28a1e" stroke-width="0.8"/>
+</g>
+</svg>

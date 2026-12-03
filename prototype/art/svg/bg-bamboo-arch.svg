@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-73 -164 146 168">
+  <defs><linearGradient id="bg-bamboo-arch-stalk" x1="0" y1="0" x2=".9" y2=".35"><stop stop-color="#aec383"/><stop offset=".5" stop-color="#8fa56b"/><stop offset="1" stop-color="#758e61"/></linearGradient>
+<g id="bg-bamboo-arch-spray-0">
+<path d="M0 0Q13-7 28-6Q34-6 40-3" fill="none" stroke="#849b73" stroke-width="1.05"/>
+<path d="M4-2Q6-12 9-16Q11-8 6-3ZM9-3Q14-16 21-20Q18-10 12-5ZM17-5Q23-15 30-17Q26-9 20-6ZM25-6Q29-12 37-12Q33-7 27-6Z" fill="#99b482"/>
+<path d="M8-2Q13 0 17 8Q11 7 8-2ZM15-4Q23-3 28 6Q19 4 15-4ZM23-5Q31-3 36 4Q28 3 23-5ZM32-5Q40-4 45 0Q38 1 32-5Z" fill="#8fae7c"/>
+</g>
+<g id="bg-bamboo-arch-spray-1">
+<path d="M0 0Q13-7 28-6Q34-6 40-3" fill="none" stroke="#69895f" stroke-width="1.05"/>
+<path d="M4-2Q6-12 9-16Q11-8 6-3ZM9-3Q14-16 21-20Q18-10 12-5ZM17-5Q23-15 30-17Q26-9 20-6ZM25-6Q29-12 37-12Q33-7 27-6Z" fill="#7ca16b"/>
+<path d="M8-2Q13 0 17 8Q11 7 8-2ZM15-4Q23-3 28 6Q19 4 15-4ZM23-5Q31-3 36 4Q28 3 23-5ZM32-5Q40-4 45 0Q38 1 32-5Z" fill="#92af75"/>
+</g>
+<g id="bg-bamboo-arch-spray-2">
+<path d="M0 0Q13-7 28-6Q34-6 40-3" fill="none" stroke="#69895f" stroke-width="1.05"/>
+<path d="M4-2Q6-12 9-16Q11-8 6-3ZM9-3Q14-16 21-20Q18-10 12-5ZM17-5Q23-15 30-17Q26-9 20-6ZM25-6Q29-12 37-12Q33-7 27-6Z" fill="#759a69"/>
+<path d="M8-2Q13 0 17 8Q11 7 8-2ZM15-4Q23-3 28 6Q19 4 15-4ZM23-5Q31-3 36 4Q28 3 23-5ZM32-5Q40-4 45 0Q38 1 32-5Z" fill="#81a271"/>
+</g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+<path d="M-26.7 1.7L-29 -8.6L-31.3 -18.5L-33.6 -27.9L-35.8 -36.7L-38.1 -45.1L-40.2 -53L-42.4 -60.3L-44.6 -67.2L-46.7 -73.6L-48.8 -79.4L-50.9 -84.8L-52.9 -89.7L-55 -94L-57 -97.9L-58.9 -101.2L-60.9 -104.1L-61.1 -103.9L-59.3 -101L-57.4 -97.6L-55.6 -93.7L-53.7 -89.3L-51.8 -84.4L-49.9 -79.1L-47.9 -73.2L-45.9 -66.8L-43.9 -59.9L-41.9 -52.5L-39.9 -44.6L-37.8 -36.3L-35.7 -27.4L-33.6 -18L-31.4 -8.1L-29.3 2.3Z" fill="#94ae85" stroke="#788f69" stroke-width=".65"/>
+<path d="M-33.2 -14Q-32 -16.4 -30 -14.7 M-36.9 -30.5Q-35.9 -32.7 -34 -31.2 M-40.9 -46.8Q-40 -48.8 -38.2 -47.5 M-45.4 -63.4Q-44.7 -65.2 -43.1 -64.1 M-50.1 -78.5Q-49.6 -80 -48.2 -79.1 M-54.7 -90.6Q-54.3 -91.9 -53.2 -91.3 M-58.6 -98.8Q-58.4 -99.9 -57.4 -99.5" fill="none" stroke="#859d76" stroke-width=".7"/><path d="M-11.6 1.9L-12.5 -10.8L-13 -23L-12.9 -34.9L-12.4 -46.5L-11.3 -57.7L-9.8 -68.5L-7.8 -78.9L-5.2 -89L-2.2 -98.8L1.3 -108.1L5.4 -117.2L9.9 -125.8L14.9 -134.1L20.5 -142.1L26.5 -149.7L33.1 -156.9L32.9 -157.1L26.2 -150L20 -142.5L14.3 -134.6L9.1 -126.3L4.4 -117.7L0.2 -108.6L-3.6 -99.2L-6.8 -89.5L-9.5 -79.3L-11.7 -68.8L-13.4 -57.9L-14.6 -46.6L-15.3 -35L-15.5 -23L-15.2 -10.6L-14.4 2.1Z" fill="#94ae85" stroke="#788f69" stroke-width=".65"/>
+<path d="M-15.9 -18.1Q-14.2 -20.7 -12.4 -18.2 M-15.6 -39.3Q-13.8 -41.6 -12.3 -39.1 M-13.4 -61.1Q-11.6 -63.1 -10.5 -60.7 M-8.6 -84.8Q-6.8 -86.5 -6.1 -84.1 M-0.6 -108.1Q1.3 -109.6 1.4 -107.2 M10.3 -129.2Q12.1 -130.5 11.9 -128.3 M22.1 -145.8Q23.9 -146.9 23.2 -144.9" fill="none" stroke="#859d76" stroke-width=".7"/><path d="M-21.4 2.5L-25.6 -10.5L-29.3 -22.9L-32.5 -34.8L-35.1 -46.1L-37.3 -57L-39 -67.4L-40.2 -77.2L-40.8 -86.5L-41 -95.3L-40.6 -103.7L-39.8 -111.5L-38.4 -118.7L-36.5 -125.5L-34.2 -131.8L-31.3 -137.6L-27.9 -142.9L-28.1 -143.1L-31.7 -137.9L-34.8 -132.1L-37.4 -125.8L-39.5 -119L-41 -111.7L-42.1 -103.8L-42.6 -95.4L-42.7 -86.5L-42.2 -77L-41.2 -67.1L-39.7 -56.6L-37.7 -45.6L-35.2 -34.1L-32.2 -22.1L-28.7 -9.5L-24.6 3.5Z" fill="#94ae85" stroke="#788f69" stroke-width=".65"/>
+<path d="M-31.3 -17Q-30.1 -20.1 -27.4 -18.1 M-36.6 -38.2Q-35.4 -41 -33.1 -39 M-40.6 -59.5Q-39.4 -62 -37.4 -60 M-43 -82Q-41.6 -84 -40.1 -82.1 M-42.6 -103.2Q-41.3 -104.8 -40.2 -103 M-39.3 -121.4Q-38 -122.5 -37.4 -120.9 M-34 -134.7Q-32.7 -135.5 -32.7 -134" fill="none" stroke="#859d76" stroke-width=".7"/><use href="#bg-bamboo-arch-spray-0" transform="translate(-46 -70) rotate(214) scale(0.59 0.59)"/>
+<use href="#bg-bamboo-arch-spray-0" transform="translate(-41 -112) rotate(204) scale(0.62 -0.62)"/>
+<use href="#bg-bamboo-arch-spray-0" transform="translate(-32 -141) rotate(163) scale(0.55 -0.55)"/>
+<use href="#bg-bamboo-arch-spray-0" transform="translate(-29 -144) rotate(-13) scale(0.62 0.62)"/>
+<use href="#bg-bamboo-arch-spray-0" transform="translate(15 -137) rotate(-28) scale(0.58 0.58)"/>
+<use href="#bg-bamboo-arch-spray-0" transform="translate(-8 -79) rotate(140) scale(0.65 -0.65)"/>
+<path d="M-20.2 2.9L-20.4 -15L-20 -31.7L-18.9 -47.1L-17.2 -61.4L-14.8 -74.4L-11.8 -86.3L-8.2 -96.9L-3.9 -106.3L1 -114.5L6.6 -121.5L12.8 -127.3L19.6 -131.9L27.2 -135.4L35.4 -137.7L44.3 -138.8L54 -138.7L54 -139.3L44.3 -139.7L35.2 -138.9L26.7 -136.9L18.8 -133.6L11.5 -129L4.8 -123.2L-1.2 -116.1L-6.6 -107.7L-11.3 -98.2L-15.3 -87.4L-18.7 -75.3L-21.5 -62.1L-23.5 -47.6L-24.9 -32L-25.7 -15.1L-25.8 3.1Z" fill="url(#bg-bamboo-arch-stalk)" stroke="#788f69" stroke-width=".65"/>
+<path d="M-25.8 -25.4Q-22.6 -28.7 -19.8 -25.1 M-23.3 -53Q-20.2 -55.7 -17.9 -52.4 M-18.3 -78.9Q-15.3 -80.9 -13.6 -77.8 M-9.4 -103.5Q-6.5 -104.5 -5.6 -101.7 M3.9 -122.9Q6.5 -123.1 6.4 -120.6 M21 -135.2Q23.2 -134.7 22.2 -132.8 M38.7 -139.8Q40.7 -139 38.9 -137.9" fill="none" stroke="#6a885e" stroke-width=".95"/>
+<path d="M-25.1 -27.5L-20.9 -27.3 M-22.5 -54.8L-18.7 -54.3 M-17.4 -80.4L-14.1 -79.5 M-8.4 -104.5L-5.8 -103.3 M5 -123.6L6.7 -121.9 M22.1 -135.4L22.9 -133.7 M39.9 -139.7L40 -138.4" stroke="#b4c98e" stroke-width=".65"/><path d="M-12.9 3.1L-12 -11.3L-10.7 -24.6L-9 -36.8L-6.9 -48L-4.3 -58.1L-1.3 -67.1L2.1 -75L6 -81.8L10.3 -87.6L15 -92.4L20.1 -96.1L25.7 -98.7L31.8 -100.3L38.4 -100.9L45.4 -100.4L52.9 -98.8L53.1 -99.2L45.5 -101L38.4 -101.8L31.6 -101.5L25.3 -100L19.3 -97.5L13.8 -93.8L8.7 -89L4 -83.2L-0.2 -76.2L-3.9 -68.1L-7.3 -59L-10.1 -48.8L-12.5 -37.5L-14.5 -25.1L-16.1 -11.6L-17.1 2.9Z" fill="url(#bg-bamboo-arch-stalk)" stroke="#788f69" stroke-width=".65"/>
+<path d="M-15.6 -19.9Q-12.9 -22.4 -10.8 -19.4 M-12.2 -41.7Q-9.5 -43.7 -7.9 -40.9 M-6.8 -61.8Q-4.3 -63.1 -3.1 -60.6 M1.6 -80.2Q3.9 -80.7 4.5 -78.5 M13.1 -93.8Q15 -93.6 14.9 -91.7 M27.1 -101Q28.7 -100.3 27.7 -98.9 M41.2 -102.1Q42.6 -101.1 41.1 -100.4" fill="none" stroke="#6a885e" stroke-width=".95"/>
+<path d="M-15 -21.5L-11.6 -21.1 M-11.4 -43.1L-8.4 -42.5 M-6 -62.9L-3.4 -62 M2.4 -80.9L4.4 -79.7 M13.9 -94.2L15.2 -92.6 M28 -101.1L28.4 -99.5 M42.1 -101.8L42 -100.6" stroke="#b4c98e" stroke-width=".65"/><path d="M-30.3 1.5L-34 -10L-37.2 -21L-39.9 -31.6L-42.3 -41.8L-44.2 -51.5L-45.8 -60.8L-46.9 -69.6L-47.5 -78L-47.8 -86L-47.6 -93.6L-47.1 -100.7L-46.1 -107.4L-44.6 -113.7L-42.8 -119.5L-40.5 -124.9L-37.9 -129.9L-38.1 -130.1L-41 -125.2L-43.5 -119.8L-45.6 -113.9L-47.2 -107.6L-48.4 -100.9L-49.2 -93.7L-49.5 -86L-49.5 -78L-49 -69.4L-48.1 -60.5L-46.7 -51.1L-45 -41.2L-42.8 -30.9L-40.2 -20.2L-37.1 -9.1L-33.7 2.5Z" fill="url(#bg-bamboo-arch-stalk)" stroke="#788f69" stroke-width=".65"/>
+<path d="M-39.4 -15.7Q-38.1 -18.5 -35.5 -16.8 M-44 -34.6Q-42.7 -37.1 -40.4 -35.4 M-47.6 -53.7Q-46.2 -55.9 -44.3 -54.2 M-49.7 -73.9Q-48.4 -75.7 -46.8 -74.1 M-49.7 -93.1Q-48.3 -94.6 -47.2 -93 M-47.1 -109.8Q-45.9 -110.9 -45.2 -109.3 M-43 -122.1Q-41.8 -123 -41.5 -121.5" fill="none" stroke="#6a885e" stroke-width=".95"/>
+<path d="M-39.4 -17.2L-36.7 -18 M-44 -36L-41.4 -36.6 M-47.4 -54.9L-45.1 -55.3 M-49.5 -75L-47.5 -75.1 M-49.4 -94L-47.7 -93.9 M-46.8 -110.6L-45.4 -110.2 M-42.5 -122.8L-41.5 -122.3" stroke="#b4c98e" stroke-width=".65"/><use href="#bg-bamboo-arch-spray-1" transform="translate(-39 -128) rotate(167) scale(0.62 0.62)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(-36 -123) rotate(-21) scale(0.63 0.63)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(-44 -92) rotate(215) scale(0.54 -0.54)"/>
+<use href="#bg-bamboo-arch-spray-2" transform="translate(-43 -73) rotate(198) scale(0.61 -0.61)"/>
+<use href="#bg-bamboo-arch-spray-2" transform="translate(-12 -82) rotate(-38) scale(0.73 0.73)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(0 -107) rotate(-48) scale(0.67 0.67)"/>
+<use href="#bg-bamboo-arch-spray-2" transform="translate(11 -124) rotate(207) scale(0.64 0.64)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(19 -129) rotate(-39) scale(0.73 0.73)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(25 -133) rotate(38) scale(0.72 -0.72)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(38 -137) rotate(-15) scale(0.62 0.62)"/>
+<use href="#bg-bamboo-arch-spray-2" transform="translate(45 -139) rotate(26) scale(0.62 -0.62)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(53 -138) rotate(44) scale(0.54 -0.54)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(-9 -38) rotate(-16) scale(0.61 0.61)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(15 -80) rotate(-36) scale(0.68 0.68)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(22 -90) rotate(29) scale(0.64 -0.64)"/>
+<use href="#bg-bamboo-arch-spray-2" transform="translate(38 -98) rotate(-12) scale(0.62 0.62)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(48 -99) rotate(27) scale(0.61 -0.61)"/>
+<use href="#bg-bamboo-arch-spray-2" transform="translate(-22 -28) rotate(207) scale(0.46 0.46)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(-24 0) rotate(-134) scale(0.62 0.62)"/>
+<use href="#bg-bamboo-arch-spray-2" transform="translate(-22 1) rotate(-107) scale(0.52 -0.52)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(-23 1) rotate(-51) scale(0.53 0.53)"/>
+<use href="#bg-bamboo-arch-spray-1" transform="translate(-27 1) rotate(-153) scale(0.52 -0.52)"/>
+  </g>
+</svg>

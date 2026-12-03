@@ -1,1 +1,21 @@
-{"creator":{"version":"3.8.0"},"description":"丛林摩托 / Jungle Moto / มอเตอร์ไซค์ป่า — Chiang Mai jungle endless runner for TikTok Minis (Cocos Creator + TypeScript)","devDependencies":{"typescript":"^5.4.0"},"name":"jungle-moto","private":true,"scripts":{"test":"node tests/run-tests.mjs","typecheck":"tsc --noEmit --target ES2020 --lib ES2020,DOM --module ES2020 --moduleResolution node --skipLibCheck --experimentalDecorators --strict assets/scripts/core.ts assets/scripts/config.ts assets/scripts/Animals.ts assets/scripts/Motorcycles.ts assets/scripts/Cosmetics.ts assets/scripts/TikTokMinis.ts"},"version":"0.1.0"}
+{
+  "creator": {
+    "version": "3.8.0"
+  },
+  "description": "丛林摩托 / Jungle Moto / มอเตอร์ไซค์ป่า — Chiang Mai downhill jungle runner for TikTok Minis (Cocos Creator + TypeScript)",
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "playwright-core": "^1.47.2",
+    "typescript": "^5.4.0"
+  },
+  "name": "jungle-moto",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "typecheck": "tsc -p tests/tsconfig.json",
+    "build:sim": "esbuild prototype/sim-entry.ts --bundle --format=iife --global-name=JMSim --minify --target=es2019 --outfile=prototype/sim.js --banner:js=\"/* 自动生成，别手改：npm run build:sim（源码在 assets/scripts/） */\"",
+    "build:cocos-preview": "esbuild tests/cocos-preview/entry.ts --bundle --format=iife --target=es2019 --alias:cc=./tests/cocos-preview/cc-mock.ts --outfile=tests/cocos-preview/preview.js",
+    "build:art": "node tools/build-art.mjs"
+  },
+  "version": "0.1.0"
+}

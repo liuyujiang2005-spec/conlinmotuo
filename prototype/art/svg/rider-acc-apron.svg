@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -28 28 32">
+  <!-- 夜市摊主围裙配饰: 肩上搭一条白底蓝条的毛巾(从背后垂下来)。 -->
+  <g stroke="#2b1b10" stroke-width="0.6" stroke-linejoin="round">
+    <path d="M-1.6 -25 C1.4 -25.6 4 -24.6 4.6 -22.6 L3.4 -21.6 C2.6 -23 0.4 -23.6 -1.8 -23.2 L-7.2 -13.6 L-10.4 -14.8 Z" fill="#ffffff"/>
+    <path d="M-2.6 -22.4 L-8 -13.2 M-4 -23.2 L-9.2 -14.2" fill="none" stroke="#3d7ed6" stroke-width="0.7"/>
+    <path d="M-7.2 -13.6 L-7.8 -12.2 M-8.4 -14 L-9 -12.6 M-9.6 -14.4 L-10.2 -13" fill="none" stroke-width="0.5"/>
+  </g>
+</svg>

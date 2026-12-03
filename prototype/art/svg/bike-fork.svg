@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 12 37">
+<!-- Stem runs along +y, rest length 28, lower leg remains on the hub. -->
+<path d="M-1.9 -2Q0 -3.4 1.9 -1.8L1.7 16.7 -1.5 17Z" fill="#a5b6b2" stroke="#445451" stroke-width=".92"/>
+<path d="M-.75 -.9L-.6 14.9" fill="none" stroke="#f6e6c4" stroke-width=".94"/>
+<path d="M-2.45 13.1L2.1 12.8 2.5 27.6Q2.5 30.2 .1 30Q-2.1 30.1 -2.45 28Z" fill="#626e67" stroke="#36413a" stroke-width=".96"/>
+<path d="M-1.55 14.3L-.8 25.6" fill="none" stroke="#a4ac94" stroke-width="1"/>
+<path d="M-2.5 12.5L2.05 12.2 2.1 13.9 -2.5 14.15Z" fill="#323d37"/>
+<circle cy="28" r="2.25" fill="#b9b8a3" stroke="#444b42" stroke-width=".8"/>
+</svg>

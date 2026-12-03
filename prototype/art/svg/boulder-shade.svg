@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -55 110 110">
+  <defs>
+    <radialGradient id="granite-shadow">
+      <stop stop-color="#212837" stop-opacity=".37"/>
+      <stop offset=".56" stop-color="#282c36" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#35323d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="granite-bounce">
+      <stop stop-color="#ffe9b2" stop-opacity=".25"/>
+      <stop offset=".52" stop-color="#f6dcac" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#f2dea8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="14" cy="17" rx="34" ry="29" fill="url(#granite-shadow)" transform="rotate(-24 14 17)"/>
+  <ellipse cx="-17" cy="-19" rx="27" ry="21" fill="url(#granite-bounce)" transform="rotate(-27 -17 -19)"/>
+</svg>

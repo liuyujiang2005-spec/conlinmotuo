@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30">
+<defs>
+  <linearGradient id="wheel-tyre" x2=".28" y2="1">
+    <stop stop-color="#716d5e"/><stop offset=".25" stop-color="#414540"/><stop offset=".68" stop-color="#292f2e"/><stop offset="1" stop-color="#4a463b"/>
+  </linearGradient>
+  <linearGradient id="wheel-lip" x2=".55" y2="1"><stop stop-color="#f5e0b3"/><stop offset=".42" stop-color="#888a7c"/><stop offset=".66" stop-color="#676e67"/><stop offset="1" stop-color="#c4b393"/></linearGradient>
+</defs>
+<!-- The rubber and the rounded alloy rim catch stationary sunlight. -->
+<g fill="none">
+  <circle r="12.15" stroke="#30352f" stroke-width="4.8"/>
+  <circle r="12.21" stroke="url(#wheel-tyre)" stroke-width="4.08"/>
+  <circle r="9.78" stroke="#5a5748" stroke-width="1.2"/>
+  <circle r="9.5" stroke="url(#wheel-lip)" stroke-width=".95"/>
+  <path d="M-11.7 -5.3A13 13 0 0 1 1.9 -12.8" stroke="#9a9380" stroke-width=".65" opacity=".8"/>
+  <path d="M7.6 10.6Q3.8 13.9 -2.2 13.1" stroke="#8b795b" stroke-width=".7" opacity=".72"/>
+</g>
+</svg>

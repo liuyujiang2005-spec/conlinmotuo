@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -34 36 36">
+  <defs>
+    <linearGradient id="eagle-perched-mantle" x1="15%" y1="0%" x2="76%" y2="96%">
+      <stop offset="0%" stop-color="#ad7850"/>
+      <stop offset="50%" stop-color="#75462c"/>
+      <stop offset="100%" stop-color="#483021"/>
+    </linearGradient>
+    <linearGradient id="eagle-perched-white" x1="15%" y1="0%" x2="76%" y2="96%">
+      <stop offset="0%" stop-color="#fff8e2"/>
+      <stop offset="50%" stop-color="#f5efdf"/>
+      <stop offset="100%" stop-color="#c4c4ad"/>
+    </linearGradient>
+    <linearGradient id="eagle-perched-beak" x1="15%" y1="0%" x2="76%" y2="96%">
+      <stop offset="0%" stop-color="#ffe580"/>
+      <stop offset="50%" stop-color="#f1b344"/>
+      <stop offset="100%" stop-color="#cb832c"/>
+    </linearGradient>
+    <linearGradient id="eagle-perched-belly" x1="15%" y1="0%" x2="76%" y2="96%">
+      <stop offset="0%" stop-color="#98664b"/>
+      <stop offset="50%" stop-color="#70472f"/>
+      <stop offset="100%" stop-color="#493023"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+<!-- Tapered tail and bent hocks, visible below the folded wing. -->
+    <path fill="url(#eagle-perched-white)" stroke="#504737" stroke-width=".82" d="M-4-14Q-7.4-9.5-16.5-3.8Q-15.5-2.6-13.6-3.1L-14.2-2Q-12.4-1.4-10.8-2.4L-11.1-1.1Q-6.8-2.8-1.1-10Z"/>
+    <path fill="#a19f8d" d="M-13.6-3.3-5.9-10.1-11.7-3.9Z M-10.8-2.7-4.2-9.4-8.6-3.7Z"/>
+    <g transform="translate(1 -.6) scale(.96 .81)">
+    <path fill="#d99d47" stroke="#503727" stroke-width=".8" d="M-5.4-6.9-3-6.1-3.4-2.7-1.2-2.1Q.4-1.4.3.2L-.9-.9-3.5-1.1Q-5.1-1.6-5.4.4L-6.3.3Q-6.8-1.7-5-2.8Z"/>
+    <path fill="url(#eagle-perched-beak)" stroke="#503727" stroke-width=".84" d="M.2-7 2.8-6.2 2.1-3.3Q3.8-3.4 5.7-2.5Q7.8-1.2 7.1.7 6.4-.9 4.8-.9L3.2-1Q4.1.3 3.1 1.9 3 .4 1.7-.1L.7-.6Q-.9-.4-1.9 1.3L-2.6.7Q-2.5-1.6-.5-2.7Z"/>
+    <path fill="#342b24" d="M-.8-.8Q.5-.4.4 1.1L-.5.4Z M7-.5Q8.1 1 6.6 2.2 7 .9 6.5.2Z M3.3.8Q3.8 2.3 2.3 3 2.9 1.7 2.6 1.1Z M-2 .1Q-3.1.3-2.6 2.1L-1.5.9Z"/>
+    <path fill="none" stroke="#9f703b" stroke-width=".44" d="M.4-4.6 1.8-4.3 M-.3-3.5 1.6-3.3"/>
+</g>
+    <path fill="url(#eagle-perched-belly)" stroke="#382a21" stroke-width="1.02" d="M4.2-25.7 Q10.2-24.8 11.3-19C12.4-13.6 9.3-9.8 5.3-7.7L3.4-3.9 1.5-5 .2-4.2-.8-6.2Q-5.9-7.1-7.8-12.2Q-9.9-18.9-4.4-23.6Q-1-26.7 4.2-25.7Z"/>
+    <path fill="#c69262" d="M9.3-20Q11.7-15.2 7.7-10.4L8.4-13.4 6.5-11.8Q8.2-15.1 7.5-16.6Z"/>
+    <path fill="#3c302a" d="M1.7-5.3Q1.2-8.7 1.9-11.6L2.7-8.7 4.1-10.6 3.2-7.1 5.4-8.4 3.3-4.8Z"/>
+    <!-- Scapulars lead into three overlapping ranks of folded remiges. -->
+    <path fill="url(#eagle-perched-mantle)" stroke="#3b2c24" stroke-width=".92" d="M.7-25Q4.7-23.6 4.2-18.9Q3.8-15.2.1-12-6.4-5.8-14.8-2.7L-12.3-6.2-15.2-4.8Q-10-12-8-17.5Q-4.7-26.1.7-25Z"/>
+    <path fill="#49372d" d="M-11.2-8.4Q-6.3-14.2-.4-17.2L2.9-18.9Q2.7-15.9-.4-13.5Q-5-8.7-13.3-4.1L-7.6-10Z"/>
+    <path fill="#a9764b" d="M-8.4-15.8Q-4.4-23.8-.7-23.8Q3.4-24 2.9-21.1Q1.8-18.4-1.6-16.8L-.6-18.8-4.8-16.3-3.1-19-7-16.8Z"/>
+    <path fill="none" stroke="#ae7c51" stroke-width=".47" d="M-.4-18.6Q.8-19 1.6-20.4 M-2.2-17.3Q-1.4-17.4-.6-18.5 M-4.8-15.2Q-4-15.4-3.2-16.4"/>
+    <path fill="#d6a774" d="M-5.9-18.7Q-3.1-23 .1-23Q-2.1-22.2-3.3-20.7L-2.2-20.8Z"/>
+    <path fill="none" stroke="#b3875d" stroke-width=".61" d="M-10.2-8.3Q-6.5-11.9-1.7-14.5 M-7.4-9Q-3.9-12.3-.1-14"/>
+
+  </g>
+</svg>

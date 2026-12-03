@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="script" href="../sim.js">
+<meta name="theme-color" content="#233e36">
+<title>丛林图鉴 · 丛林摩托</title>
+<style>
+  * { box-sizing:border-box }
+  html { color-scheme:light; scroll-padding-top:64px }
+  body { margin:0; color:#243d34; background:#f5f1e5; font:15px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif }
+  a,button { color:inherit; font:inherit }
+  header { padding:clamp(24px,4.6vw,72px) max(6vw,calc((100vw - 1310px)/2)); min-height:230px; display:flex; align-items:flex-end;
+    background-color:#253e38; background-image:linear-gradient(90deg,rgba(15,39,32,.95),rgba(20,42,33,.68) 38%,rgba(22,36,29,.03) 77%),var(--cover,none);
+    background-size:cover; background-position:50% 24%; color:#fff5dd }
+  .head { width:100% }
+  header a { color:#f2e7c9; text-decoration:none; font-size:.88rem; display:inline-block; padding:9px 0 }
+  header a:hover { text-decoration:underline }
+  h1,h2 { font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif }
+  h1 { font-size:clamp(2.4rem,5vw,4.8rem); line-height:1.1; margin:10px 0 0; letter-spacing:.075em }
+  nav { position:sticky; z-index:2; top:0; background:#f5f1e5f5; border-bottom:1px solid #d4d3be;
+    display:flex; align-items:center; padding:0 max(6vw,calc((100vw - 1310px)/2)); gap:22px }
+  .links { display:flex; gap:18px; overflow-x:auto; scrollbar-width:thin; align-items:center; flex:1 }
+  nav a { display:block; flex:none; padding:13px 0 11px; text-decoration:none; font-size:.9rem }
+  .links a[hidden] { display:none }
+  .links a:hover,.links a:focus-visible { color:#82552a; text-decoration:underline; text-underline-offset:5px }
+  a:focus-visible,button:focus-visible { outline:2px solid #b8813e; outline-offset:-2px }
+  nav button { flex:none; background:transparent; border:1px solid #bcc3ad; border-radius:22px; font-size:.83rem; cursor:pointer; padding:5px 13px }
+  main { width:88%; max-width:1310px; margin:0 auto 68px }
+  section { margin-top:clamp(30px,5vw,65px) }
+  h2 { margin:0 0 15px; font-size:clamp(1.5rem,2.4vw,2.05rem); font-weight:650; color:#224137 }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:14px }
+  .cell { background:#fffdf5; margin:0; border:1px solid #d3d4c0; border-radius:10px; overflow:hidden }
+  .cell canvas { display:block; width:100%; height:auto; background:#d9ddc6 }
+  figcaption { padding:10px 14px 11px; font-size:.93rem; color:#304538; font-weight:600 }
+  figcaption a { display:block; width:fit-content; padding:4px 0; font-size:.85em; text-underline-offset:3px }
+  .scenes .grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)) }
+  .scenes img { display:block; width:100%; aspect-ratio:3/1; object-fit:cover }
+  @media(max-width:700px){
+    header { padding:20px 16px 25px; min-height:148px; background-position:57% 50% }
+    nav { padding:0 12px; gap:10px }
+    main { width:calc(100% - 24px) }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+    figcaption { padding:8px 9px; font-size:.84rem }
+  }
+</style>
+</head>
+<body>
+<header><div class="head"><a href="../index.html">← 回到丛林摩托</a><h1>丛林图鉴</h1></div></header>
+<script>
+const preference=matchMedia('(prefers-reduced-motion: reduce)');
+let stopped=preference.matches, motionChanged;
+function reflectMotion() {
+  const button=document.getElementById('motion');
+  if (!button) return;
+  button.textContent=stopped?'播放动作':'暂停动作';
+  button.setAttribute('aria-pressed',String(stopped));
+}
+function setPaused(value) {
+  stopped=value; reflectMotion(); motionChanged?.();
+}
+document.addEventListener('click',event=>{ if (event.target.id==='motion') setPaused(!stopped); });
+preference.addEventListener('change',()=>setPaused(preference.matches));
+</script>
+<nav aria-label="图鉴目录"><div class="links" id="links">
+  <a href="#companions">同伴</a><a href="#riders">骑手</a><a href="#motorcycles">车库</a><a href="#wildlife">动物</a><a href="#obstacles">障碍</a><a href="#plants">景物</a><a href="#landscapes">地图</a>
+</div><button type="button" id="motion" aria-pressed="false">暂停动作</button></nav>
+<script>reflectMotion();</script>
+<main id="root"><noscript><style>nav { display:none }</style><p><a href="animals-preview.webp">骑手与动物预览</a> · <a href="map-preview.webp">五区实机预览</a></p></noscript><section id="landscapes" class="scenes" hidden><h2>清迈沿途</h2><div class="grid"></div></section></main>
+<script>
+function loadScript(path) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = path;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+}
+const simulation = loadScript('../sim.js').catch(() => loadScript('../sim.js')).then(() => window.JMSim, () => null);
+let embedded;
+function embeddedArt() {
+  return embedded ||= loadScript('parts.js').then(() => window.ART_PARTS || {}, () => ({}));
+}
+const local = location.protocol === 'file:';
+const source = local ? embeddedArt() : loadScript('index.js').then(() => {
+  const data = window.ART_PARTS;
+  return data?.['vista-jungle'] ? data : embeddedArt();
+}, embeddedArt);
+const PARTS = {}, pending = new Map();
+const RES = 5, gameURL = new URL('../',location.href);
+let S, artwork = {};
+source.then(data => { artwork = data; });
+
+function loadImage(url, priority) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.fetchPriority = priority;
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+async function decodePart(def, priority) {
+  if (!def) return null;
+  if (def.image) {
+    // Hosted index URLs are relative to the game, one directory above this page.
+    for (const path of [def.webp, def.image]) {
+      if (!path) continue;
+      const img = await loadImage(path.startsWith('data:') ? path : new URL(path,gameURL).href, priority);
+      if (img) return { vb:def.vb, c:img };
+    }
+    return null;
+  }
+  if (!def.svg) return null;
+  const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(def.svg), priority);
+  if (!img) return null;
+  const c=document.createElement('canvas');
+  c.width=Math.ceil(def.vb[2]*RES); c.height=Math.ceil(def.vb[3]*RES);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return { vb:def.vb, c };
+}
+function loadPart(name, priority='auto') {
+  if (!pending.has(name)) {
+    pending.set(name, source.then(async data => {
+      let part = await decodePart(data[name],priority);
+      if (!part && !local && data[name]) {
+        const backup = await embeddedArt();
+        if (backup !== data) part = await decodePart(backup[name],priority);
+      }
+      if (part) PARTS[name] = part;
+      return part;
+    }));
+  }
+  return pending.get(name);
+}
+function shaded(part) {
+  if (part.cd) return part.cd;
+  const c = document.createElement('canvas'); c.width = part.c.width; c.height = part.c.height;
+  const dx = c.getContext('2d'); dx.drawImage(part.c,0,0);
+  dx.globalCompositeOperation = 'source-atop'; dx.fillStyle = 'rgba(20,12,6,.3)'; dx.fillRect(0,0,c.width,c.height);
+  return part.cd = c;
+}
+function makeCA(ctx) { return {
+  save() { ctx.save(); }, restore() { ctx.restore(); }, translate(x, y) { ctx.translate(x, y); }, rotate(r) { ctx.rotate(r); }, scale(x, y) { ctx.scale(x, y); },
+  setFill(c) { ctx.fillStyle = c; }, setStroke(c, w) { ctx.strokeStyle = c; ctx.lineWidth = w; }, beginPath() { ctx.beginPath(); },
+  moveTo(x, y) { ctx.moveTo(x, y); }, lineTo(x, y) { ctx.lineTo(x, y); }, quadraticCurveTo(a, b, c, d) { ctx.quadraticCurveTo(a, b, c, d); }, closePath() { ctx.closePath(); },
+  ellipse(cx, cy, rx, ry, rot) { ctx.moveTo(cx + rx * Math.cos(rot), cy + rx * Math.sin(rot)); ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); },
+  fill() { ctx.fill(); }, stroke() { ctx.stroke(); } }; }
+function makePainter(ctx) { let dim = false; return {
+  has: (n) => !!PARTS[n], vec: makeCA(ctx), save() { ctx.save(); }, restore() { ctx.restore(); },
+  translate(x, y) { ctx.translate(x, y); }, rotate(r) { ctx.rotate(r); }, scale(x, y) { ctx.scale(x, y); },
+  part(n) { const q = PARTS[n]; if (q) ctx.drawImage(dim ? shaded(q) : q.c, q.vb[0], q.vb[1], q.vb[2], q.vb[3]); }, dim(on) { dim = on; }, fade(alpha) { ctx.globalAlpha *= alpha; } }; }
+
+const pose = (o) => Object.assign({ outfit: null, t: 0, lean: 0.4, tuck: 0, absorb: 0, flail: 0, mode: 'bike' }, o);
+const frameWidth = 480, frameHeight = 336;
+const cells = [], visible = new Set(), grounds = new Map();
+const byCanvas = new WeakMap();
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const cell = byCanvas.get(entry.target);
+    if (entry.isIntersecting) { visible.add(cell); prepareCell(cell); }
+    else visible.delete(cell);
+  }
+}, {rootMargin:'80px'});
+function section(title, list, id, zone='jungle') {
+  const group = document.createElement('section'); group.id = id;
+  const heading = document.createElement('h2'); heading.textContent = title;
+  const grid = document.createElement('div'); grid.className = 'grid'; group.append(heading,grid);
+  document.getElementById('root').insertBefore(group,scenes);
+  for (const [name,scale,oy,fn,raised=0] of list) {
+    const card = document.createElement('figure'); card.className = 'cell';
+    const cv = document.createElement('canvas'); cv.width=frameWidth; cv.height=frameHeight; cv.setAttribute('aria-hidden','true');
+    const caption=document.createElement('figcaption'); caption.textContent=name;
+    card.append(cv,caption); grid.append(card);
+    const ctx=cv.getContext('2d'), cell={cv,ctx,p:makePainter(ctx),scale,oy,fn,zone,raised};
+    cells.push(cell); byCanvas.set(cv,cell); observer.observe(cv);
+  }
+  return group;
+}
+// The wheels settle on the stand; the passenger keeps the same seat through contact.
+function smallBump(t,r) {
+  const age=(t+2.8)%3.2, flight=.36;
+  if (age<flight) {
+    const arc=4*(age/flight)*(1-age/flight);
+    r.air=arc*.38;
+    return {airborne:true,lift:-7.5*arc};
+  }
+  if (age<flight+.16) r.absorb=S.landingLoad(flight+.16-age,.86);
+}
+
+// The gallery uses the game's passenger placement, suspension and elephant saddle.
+function ride(bikeId, companions, flying=false, outfit=null, action=null) {
+  const s=new S.GameSim({seed:9,bikeId});
+  const view={time:0,wheelA:0,elephantWalk:0,trumpetT:0,hopIn:null,
+    eaglePerchedAt:-Infinity,eagleBoardAt:-Infinity,elephantBoardAt:-Infinity};
+  for (const id of [].concat(companions || [])) s.mount=S.mountAnimal(s.mount,id);
+  s.mount.timeLeftSec=flying?5:0;
+  const frame={x:0,y:0,angle:0,size:1};
+  return (p,t) => {
+    s.time=view.time=t; view.wheelA=t*9; view.elephantWalk=t*5;
+    const r=pose({outfit,t}), act=action?.(t,r) || {};
+    frame.angle=act.angle || 0;
+    s.grounded=!flying && !act.airborne;
+    p.save();
+    if (act.lift) p.translate(0,act.lift);
+    if (frame.angle) { p.translate(0,-29); p.rotate(frame.angle); p.translate(0,29); }
+    S.drawRideActors(p,s,frame,view,r,{});
+    p.restore();
+  };
+}
+function buildCards() {
+const companions=section('同路伙伴', [
+  ['猫坐前篮，狗坐后座，鹰停肩头',2.95,.87,ride('starter',['cat','dog','eagle'],false,null,smallBump)],
+  ['猫和老鹰 · 前篮与后座',3.07,.86,ride('starter',['cat','eagle'],false,null,smallBump)],
+  ['骑上大象 · 伙伴一起走',2.20,.89,ride('starter',['elephant','cat','dog','eagle'])],
+  ['虎斑猫 · 车头篮子',3.07,.86,ride('starter','cat',false,null,smallBump)],
+  ['柴犬 · 后座',3.07,.86,ride('starter','dog',false,null,smallBump)],
+  ['老鹰 · 展翅带飞',1.82,.82,ride('starter','eagle',true),18],
+  ['老鹰 · 收翅留在后座',3.07,.86,ride('starter','eagle',false,null,smallBump)],
+  ['亚洲象 · 背上骑行',2.35,.87,ride('starter','elephant')],
+], 'companions','jungle');
+const route=document.createElement('a');
+route.href='../index.html?seed=280';
+route.textContent='试玩这条同乘路线';
+companions.querySelector('figcaption').append(route);
+section('骑手动作', [
+  ['高速前倾',3.02,.86,ride('jungle',null,false,null,(t,r)=>{r.lean=1;})],
+  ['空中翻身',2.48,.69,ride('thai',null,false,null,(t,r)=>{r.tuck=1;return {angle:-t*4,airborne:true};}),64],
+  ['落地缓冲',3.02,.86,ride('gold',null,false,null,(t,r)=>{r.absorb=Math.max(0,Math.sin(t*4));})],
+  ['腾空站起',2.86,.80,ride('jungle',null,false,null,(t,r)=>{r.air=1;return {airborne:true};}),22],
+  ['陡坡后仰',2.72,.78,ride('jungle',null,false,null,(t,r)=>{r.downhill=1;return {angle:.48};}),24],
+  ['回头看巨石',3.02,.86,ride('thai',null,false,null,(t,r)=>{const ph=t%2.3;r.look=ph<.7?Math.sin(ph/.7*Math.PI):0;})],
+  ['失去平衡',2.88,.84,ride('blackgold',null,false,null,(t,r)=>{r.flail=1;r.tuck=.3;return {angle:Math.sin(t*20)*.16};})],
+], 'riders','terraces');
+section('摩托车',S.BIKES.map(b=>[S.bikeName(b.id),3.02,.86,ride(b.id,null)]),'motorcycles','bamboo');
+section('骑手服装',[null,'rider-floral','rider-explorer','rider-apron','rider-songkran'].map((id,i)=>
+  [['橙色 T 恤','泰式花衬衫','丛林探险服','夜市摊主围裙','宋干节花衬衫'][i],3.02,.86,ride('starter',null,false,id)]),'outfits','bamboo');
+section('沿途动物', [
+  ['猫（坐着）', 6, 0.9, (P, t) => S.rigCat(P, t, 'sit', null)],
+  ['猫（跑）', 6, 0.9, (P, t) => S.rigCat(P, t, 'run', null)],
+  ['狗（坐着）', 5, 0.9, (P, t) => S.rigDog(P, t, 'sit', null)],
+  ['狗（跑）', 5, 0.9, (P, t) => S.rigDog(P, t, 'run', null)],
+  ['老鹰（站着）', 5, 0.9, (P, t) => S.rigEaglePerched(P, t)],
+  ['大象（走）', 2.6, 0.9, (P, t) => S.rigElephant(P, t, t * 6, null)],
+  ['野猪（冲）', 3.6, 0.88, (P, t) => S.rigBoar(P, t, true)],
+], 'wildlife','river');
+section('动物装扮', S.COSMETICS.filter(c => c.target !== 'rider').map(c => [S.cosmeticFullName(c.id, c.target), c.target === 'elephant' ? 2.6 : c.target === 'eagle' ? 3.6 : 5.5, 0.9, (P, t) => {
+  if (c.target === 'cat') S.rigCat(P, t, 'sit', c.id);
+  else if (c.target === 'dog') S.rigDog(P, t, 'sit', c.id);
+  else if (c.target === 'eagle') { P.translate(10, -10); S.rigEagle(P, t * 10, c.id); }
+  else S.rigElephant(P, t, t * 4, c.id);
+}]), 'animal-style','river');
+// 第二批: 障碍物 / 路边道具 / 背景装饰（静态图, 带一点呼吸感的轻微摆动）
+const still = (name, label, scale, oy, sway) => [label, scale, oy, (P, t) => { if (sway) { P.rotate(Math.sin(t * 1.6) * sway); } P.part(name); }];
+section('路上的障碍', [
+  still('ob-rock-small', '小石头（绊一跤）', 4.2, 0.86), still('ob-rock-big', '大石头（撞上就输）', 3.2, 0.9), still('ob-log', '倒木', 2.9, 0.8),
+  still('ob-mud', '泥坑（减速）', 2.8, 0.7), still('ob-paddy', '水田（梯田区的泥坑）', 2.8, 0.7), still('ob-block', '寺庙石块', 4.2, 0.86), still('ob-pillar', '寺庙断柱', 2.9, 0.9),
+  ['藤蔓（下面别跳）', 1.45, 0.98, (P, t) => { P.translate(0, 0); P.part('ob-vine-canopy'); for (let k = -2; k <= 2; k++) { P.save(); P.translate(k * 13, -149 + (Math.abs(k) === 1 ? -6 : 0)); P.rotate(Math.sin(t * 2.2 + k * 1.3) * 0.12); P.part('ob-vine'); P.restore(); } }],
+], 'obstacles','temple');
+section('路边道具', [still('prop-cliff-warning','断崖警示牌',4.3,.84), still('prop-sign', '百米路牌', 3.6, 0.92), still('prop-zone-sign', '区域牌坊', 2.6, 0.95), still('prop-stump', '树桩（老鹰站的地方）', 6, 0.86)], 'props','temple');
+section('山林与村落', [
+  still('bg-tree-a', '芒果树', 1.5, 0.97, 0.01), still('bg-tree-b', '龙脑香树', 1.5, 0.97, 0.01), still('bg-palm', '椰子树', 1.5, 0.97, 0.015), still('bg-bamboo', '竹子', 1.2, 0.97, 0.015),
+  still('bg-banyan','榕树',1.68,.93,.009), still('bg-hut', '高脚茅草屋', 2.5, 0.93), still('bg-ruin-pillar', '红砖断柱', 1.9, 0.96), still('bg-ruin-wall', '断墙', 4.5, 0.86), still('bg-reeds', '芦苇', 4, 0.9, 0.04), still('bg-bush', '灌木', 4.5, 0.86, 0.02),
+], 'plants','terraces');
+section('巨石、云与金币', [
+  ['滚动的花岗岩', 2.04, .51, (P,t)=>S.drawChasingStone(P,0,0,t*2.4),108],
+  still('sky-cloud-a', '大朵云', 2, 0.6), still('sky-cloud-b', '小朵云', 2.4, 0.6),
+  ['金币', 7, 0.5, (P, t) => { P.scale(Math.max(0.12, Math.abs(Math.cos(t * 5))), 1); P.part('coin'); }],
+  ['操作提示', 3.4, 0.25, (P, t) => { P.translate(0, -Math.max(0, Math.sin(t * 6)) * 8); P.part('ui-hand'); }],
+], 'effects','jungle');
+}
+
+const scenes = document.getElementById('landscapes');
+// Captions remain available if the simulation script cannot load.
+const fallbackZones = {jungle:'清迈丛林',bamboo:'竹林',terraces:'梯田',temple:'寺庙遗迹',river:'河谷'};
+const firstValley = loadPart('vista-jungle','high');
+async function showScene(card) {
+  const part = await loadPart('vista-'+card.dataset.zone,'high');
+  if (part) { part.c.alt=''; card.firstElementChild.replaceWith(part.c); }
+  else {
+    const link=document.createElement('a'); link.href='map-preview.webp'; link.textContent='查看五区实景';
+    card.firstElementChild.replaceWith(link);
+  }
+}
+const sceneObserver = new IntersectionObserver(entries => {
+  const cards=entries.filter(entry=>entry.isIntersecting)
+    .sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top).map(entry=>entry.target);
+  if (!cards.length) return;
+  for (const card of cards) sceneObserver.unobserve(card);
+  // On a tall phone several panoramas enter together. Finish the leading one first.
+  showScene(cards[0]).then(()=>cards.slice(1).forEach(showScene));
+});
+function sceneCards(zones) {
+  const grid=scenes.querySelector('.grid');
+  const cards=zones.map(([zone,name]) => {
+    let card=grid.querySelector('[data-zone="'+zone+'"]');
+    if (!card) {
+      card=document.createElement('figure'); card.className='cell'; card.dataset.zone=zone;
+      const img=new Image(); img.alt='';
+      card.append(img,document.createElement('figcaption')); sceneObserver.observe(card);
+    }
+    card.lastElementChild.textContent=name;
+    return card;
+  });
+  grid.replaceChildren(...cards);
+}
+sceneCards(Object.entries(fallbackZones));
+function openMap() {
+  if (location.hash === '#landscapes') { scenes.hidden=false; scenes.scrollIntoView(); }
+}
+window.addEventListener('hashchange',openMap);
+openMap();
+
+const groundAssets = new Set();
+function requestGroundPart(id) {
+  if (groundAssets.has(id)) return;
+  groundAssets.add(id);
+  loadPart(id,'low').then(part => {
+    if (part) { grounds.clear(); redraw(); }
+  });
+}
+const header = document.querySelector('header');
+let coverWork;
+function visibleCover() {
+  if (header.getBoundingClientRect().bottom <= 0) return;
+  if (!coverWork) {
+    const path=artwork.trailhead?.image;
+    // The hosted JPEG can present its first scan as soon as it arrives.
+    if (path && !path.startsWith('data:')) header.style.setProperty('--cover','url("'+new URL(path,gameURL).href+'")');
+    coverWork=loadPart('trailhead','high').then(part => {
+      if (part) header.style.setProperty('--cover','url("'+part.c.src+'")');
+    });
+  }
+  return coverWork;
+}
+const coverObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) firstValley.then(() => { if (visibleCover()) coverObserver.disconnect(); });
+});
+coverObserver.observe(header);
+function loadGround(cell) {
+  firstValley.then(async () => {
+    if (!visible.has(cell)) return;
+    if (cell.zone==='jungle') requestGroundPart('vista-jungle');
+    await visibleCover();
+    if (!visible.has(cell)) return;
+    requestGroundPart('vista-'+cell.zone);
+    requestGroundPart('trail-earth');
+    requestGroundPart('trail-seam');
+  });
+}
+const probeContext = document.createElement('canvas').getContext('2d');
+function prepareCell(cell) {
+  if (cell.ready) { redraw(); loadGround(cell); return; }
+  if (cell.preparing) return;
+  cell.preparing=true;
+  // Ask the original rig which parts this pose uses, including layered passengers.
+  const names = new Set(), probe = makePainter(probeContext);
+  probe.has = name => { names.add(name); return !!artwork[name]; };
+  probe.part = name => names.add(name);
+  probe.save(); cell.fn(probe,time); probe.restore();
+  Promise.all([...names].map(name => loadPart(name))).then(() => {
+    cell.ready=true;
+    if (visible.has(cell)) { redraw(); loadGround(cell); }
+  });
+}
+function ground(cell) {
+  const horizon=Math.min(frameHeight-5,Math.round(frameHeight*cell.oy)+cell.raised);
+  const key=cell.zone+'-'+horizon;
+  if (grounds.has(key)) return grounds.get(key);
+  const cv=document.createElement('canvas'); cv.width=frameWidth; cv.height=frameHeight;
+  const ctx=cv.getContext('2d'), vista=PARTS['vista-'+cell.zone]?.c;
+  ctx.fillStyle='#d8dfc7'; ctx.fillRect(0,0,cv.width,cv.height);
+  if (vista) {
+    const width=vista.naturalWidth, height=vista.naturalHeight;
+    const span=Math.min(width,height*cv.width/cv.height);
+    ctx.drawImage(vista,(width-span)*.58,0,span,height,0,0,cv.width,cv.height);
+    ctx.fillStyle='rgba(249,241,218,.61)'; ctx.fillRect(0,0,cv.width,cv.height);
+  }
+  const p=makePainter(ctx), sx=cv.width/260;
+  ctx.save(); ctx.translate(0,horizon-112*sx); ctx.scale(sx,sx);
+  S.garageTrack(p.vec,0,false); S.garageSurface(p,0,false); ctx.restore();
+  grounds.set(key,cv); return cv;
+}
+function paint(cell,t) {
+  const {ctx,p,cv,scale,oy,fn}=cell;
+  ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(ground(cell),0,0);
+  ctx.save(); ctx.translate(cv.width/2,cv.height*oy); ctx.scale(scale,scale);
+  fn(p,t); ctx.restore();
+}
+const motionButton=document.getElementById('motion');
+let time=.31, frameId=0, previous=0;
+function redraw() {
+  if (document.hidden || frameId) return;
+  for (const cell of visible) if (cell.ready) { frameId=requestAnimationFrame(frame); break; }
+}
+function sync() {
+  cancelAnimationFrame(frameId); frameId=0; previous=0; redraw();
+}
+function frame(now) {
+  frameId=0;
+  if (!stopped && previous) time+=Math.min(.08,(now-previous)/1000);
+  previous=now;
+  for (const cell of visible) if (cell.ready) paint(cell,time);
+  if (!stopped) redraw();
+}
+motionChanged=sync;
+document.addEventListener('visibilitychange',sync);
+sync();
+function stillPreview(file, caption) {
+  const link=document.createElement('a'); link.href=file;
+  const image=new Image(); image.src=file; image.alt=caption;
+  image.style.cssText='display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain';
+  link.append(image);
+  return link;
+}
+Promise.all([simulation,source]).then(([api,data]) => {
+  S=api;
+  if (S && data['vista-jungle']) {
+    buildCards();
+    sceneCards(S.ZONES.map(zone => [zone.id,S.zoneName(zone.id)]));
+  } else {
+    const group=section('同路伙伴',[],'companions');
+    group.querySelector('.grid').replaceWith(stillPreview('animals-preview.webp','骑手与动物预览'));
+    motionButton.hidden=true;
+    for (const link of document.querySelectorAll('#links a')) {
+      if (link.hash!=='#companions' && link.hash!=='#landscapes') link.hidden=true;
+    }
+    if (!data['vista-jungle']) {
+      sceneObserver.disconnect();
+      scenes.querySelector('.grid').replaceChildren(stillPreview('map-preview.webp','五区实机预览'));
+    }
+  }
+  scenes.hidden=false;
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+});
+window.SHEET={frame(now){for(const cell of visible) if(cell.ready) paint(cell,now/1000);}};
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // SaveData.ts — 存档(金币/摩托/换装/登录日), 存在本地, 不上传服务器。
 import { sys } from 'cc';
-import { claimDailyLogin, newWallet, todayString, type Wallet } from './core';
+import { claimDailyLogin, newWallet, restoreWallet, todayString, type Wallet } from './core';
 import { DAILY_LOGIN_BONUS } from './config';
 
 const KEY = 'jungle-moto-save-v1';
@@ -10,8 +10,7 @@ export class SaveData {
         try {
             const raw = sys.localStorage.getItem(KEY);
             if (!raw) return newWallet();
-            const parsed = JSON.parse(raw) as Wallet;
-            return { ...newWallet(), ...parsed };
+            return restoreWallet(JSON.parse(raw));
         } catch {
             return newWallet();
         }

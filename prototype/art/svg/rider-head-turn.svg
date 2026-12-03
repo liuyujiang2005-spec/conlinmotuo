@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -24 28 28">
+<defs><linearGradient id="rider-head-turn-enamel" x2=".65" y2="1"><stop stop-color="#ff9a58"/><stop offset=".5" stop-color="#e96142"/><stop offset="1" stop-color="#a6372c"/></linearGradient></defs>
+<path d="M-2.7 -4 Q0 -5 4 -4 L4 1 Q1 2.5 -2.5 1Z" fill="#ce916a" stroke="#563b2c" stroke-width=".85"/>
+<path d="M-7.9 -5 Q-10 -9 -9.3 -14 Q-8.7 -21.8 -.6 -22.2 Q7 -22.6 9.2 -16.2 Q11 -11 8.3 -5.5 Q7.4 -2.8 3.7 -2 Q-2.5 .4 -7.9 -5Z" fill="url(#rider-head-turn-enamel)" stroke="#44372d" stroke-linejoin="round" stroke-width="1.1"/>
+<path d="M-4.6 -20.5 Q-6 -17.7 -5.9 -12 Q-5.6 -8.9 -4 -6.3 Q-4.5 -12.7 -2 -21.4Z" fill="#ffe0a1"/>
+<path d="M-8.3 -6.8 Q.4 -3 8.9 -8.2 L8 -5.8 Q.7 -1.2 -7.1 -4.6Z" fill="#724334"/>
+</svg>

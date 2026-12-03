@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -24 26 26">
+  <defs><linearGradient id="cat-body-coat" x2=".75" y2="1"><stop stop-color="#ffc476"/><stop offset=".55" stop-color="#eb943d"/><stop offset="1" stop-color="#bc672d"/></linearGradient></defs>
+  <g stroke="#553824" stroke-width=".92" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 -13 Q9 -12 8.7 -8 L8.8 -2.4 Q11.4 -2.2 11.2 -.5 Q9.3 .7 6.8 -.6 L5.8 -7.4Z" fill="#bc7a43"/>
+    <path d="M1 -19.5 Q5.4 -20.3 7.6 -17.6 Q9.8 -15.4 8.7 -11.7 L7.2 -8.7 L6.3 -2.1 Q9.1 -1.9 9 -.3 Q8.3 .9 5.2 .6 L3.9 .2 Q1 .2 -1.8 .1 Q-5.6 1.3 -9.4 .1 C-12.9 -.7 -13.1 -4.6 -11.8 -8.1 Q-10.3 -12.2 -6.3 -14.7 Q-2 -16 .2 -19Z" fill="url(#cat-body-coat)"/>
+    <path d="M4.2 -17.1 Q7.7 -17.2 8.4 -14.8 Q9.4 -11.9 6.9 -9.6 L6 -7.4 L5.3 -8.2 L3.7 -5.6 L4.2 -8 Q1.1 -11.3 4.2 -17.1Z" fill="#ffe5b6" stroke="none"/>
+    <path d="M-7.3 -13.5 Q-4.8 -12.6 -4.9 -9.2 Q-6.1 -11.4 -8.8 -12.3Z M-9.6 -11.2 Q-6.8 -10.2 -6.9 -7.5 Q-8.1 -9.3 -10.6 -9.8Z M-11 -8.5 Q-9.3 -8.1 -8.4 -6.1 L-11.6 -7Z" fill="#aa592f" stroke="none"/>
+    <path d="M-6.6 -9.7 C-2 -10.4 .1 -7.5 -1 -4.6 Q-1.8 -2.5 -4.7 -1.5 Q-2.5 -1.7 -1.2 -1.4 Q.6 -1.3 .7 0" fill="none" stroke="#986333" stroke-width=".78"/>
+    <path d="M2.3 -8.7 Q2.1 -5 2.8 -2.4 L2.9 -.3 M4.7 -2.7 Q5.6 -2 6.3 -2.1" fill="none" stroke="#9a5f32" stroke-width=".7"/>
+    <path d="M3.7 -2.1 Q5.2 -2.9 6.5 -1.9 Q8.6 -1.8 8.5 -.4 Q7.5 .5 5 .2 Q3.7 .2 3.7 -2.1Z" fill="#ffe1ac" stroke="none"/>
+    <path d="M6.5 -.8 L6.7 .1 M7.7 -.9 L7.9 -.1" stroke="#a77b4e" stroke-width=".38"/>
+  </g>
+</svg>

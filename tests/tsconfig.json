@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "experimentalDecorators": true, "target": "ES2020", "module": "ES2020",
+    "moduleResolution": "node", "skipLibCheck": true, "strict": true, "noEmit": true,
+    "lib": ["ES2020", "DOM"], "baseUrl": "..", "paths": { "cc": ["tests/cc-stub"] }, "types": []
+  },
+  "include": ["../assets/scripts/**/*.ts", "../prototype/sim-entry.ts"]
+}

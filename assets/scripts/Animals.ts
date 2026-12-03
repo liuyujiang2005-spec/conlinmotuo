@@ -1,72 +1,78 @@
-// Animals.ts — 动物坐骑效果(计划书锁定)。
-// 猫=二段跳, 狗=挡一次, 老鹰=飞5秒, 大象=慢坦克(只撞小障碍, 断崖照样掉)。
-// 全部不加速度。
-import { animalById, mountFactors } from './core';
+// 猫、狗和老鹰有独立座位。大象替代摩托成为坐骑，已上车的伙伴继续随行。
+import { animalById, mountFactors, type ObstacleKind } from './core';
 import { ANIMALS, type AnimalId } from './config';
 
-export interface MountState {
-    animal: AnimalId | null;
-    /** 狗的护盾是否还在 */
-    dogShield: boolean;
-    /** 剩余骑乘秒数(老鹰 5 秒, 其他动物 12 秒, 到时间就下来) */
-    timeLeftSec: number;
-    /** 猫的二段跳是否已用 */
-    doubleJumpUsed: boolean;
+export class MountState {
+    constructor(
+        public animals: readonly AnimalId[] = [],
+        public timeLeftSec = 0,
+        public doubleJumpUsed = false,
+    ) {}
+
+    /** 单只动物图鉴和旧调用方使用的主要坐骑。游戏判定通过 animals 读取各自的座位。 */
+    get animal(): AnimalId | null {
+        if (this.animals.includes('elephant')) return 'elephant';
+        if (isFlying(this)) return 'eagle';
+        return this.animals[this.animals.length - 1] ?? null;
+    }
+
+    set animal(id: AnimalId | null) {
+        this.animals = id ? [id] : [];
+        this.timeLeftSec = 0;
+        this.doubleJumpUsed = false;
+    }
+
+    get dogShield(): boolean {
+        return this.animals.includes('dog');
+    }
 }
 
 export function emptyMount(): MountState {
-    return { animal: null, dogShield: false, timeLeftSec: 0, doubleJumpUsed: false };
+    return new MountState();
 }
 
-/** 捡到动物, 开始骑。 */
 export function mountAnimal(state: MountState, id: AnimalId): MountState {
-    const def = animalById(id);
-    return {
-        animal: id,
-        dogShield: id === 'dog',
-        timeLeftSec: def.durationSec,
-        doubleJumpUsed: false,
-    };
+    if (state.animals.includes(id)) return state;
+    let flight = state.timeLeftSec;
+    if (id === 'elephant') flight = 0;
+    if (id === 'eagle' && !state.animals.includes('elephant')) flight = animalById(id).durationSec;
+    return new MountState([...state.animals, id], flight, id === 'cat' ? false : state.doubleJumpUsed);
 }
 
-/** 骑乘结束(时间到 / 撞一下大的 / 掉断崖前下马)。 */
-export function dismount(state: MountState): MountState {
-    return emptyMount();
+export function dismount(state: MountState, id: AnimalId): MountState {
+    return new MountState(
+        state.animals.filter(animal => animal !== id),
+        id === 'eagle' ? 0 : state.timeLeftSec,
+        id === 'cat' ? false : state.doubleJumpUsed,
+    );
 }
 
 export function isFlying(state: MountState): boolean {
-    return state.animal === 'eagle' && state.timeLeftSec > 0;
+    return state.timeLeftSec > 0 && state.animals.includes('eagle');
 }
 
 export function canDoubleJump(state: MountState): boolean {
-    return state.animal === 'cat' && !state.doubleJumpUsed;
+    return state.animals.includes('cat') && !state.doubleJumpUsed && !isFlying(state) && !state.animals.includes('elephant');
 }
 
-/**
- * 撞到障碍时的处理。返回 'blocked'(狗挡住了) / 'dismount'(下马但人没死)
- * / 'dead'(死了)。
- *  - 狗: 挡一次, 狗跑了, 人继续。
- *  - 大象: 小障碍直接撞碎; 大障碍/大石头: 下马, 人继续跑(追兵贴近)。
- *  - 其他: 死了。
- */
-export function onHitObstacle(
-    state: MountState,
-    kind: 'rock-small' | 'rock-big' | 'tree',
-): { result: 'blocked' | 'dismount' | 'dead'; state: MountState } {
-    if (state.animal === 'dog' && state.dogShield) {
-        return { result: 'blocked', state: { ...state, animal: null, dogShield: false } };
-    }
-    if (state.animal === 'elephant') {
-        if (kind === 'rock-small' || kind === 'tree') {
-            return { result: 'blocked', state }; // 撞碎小障碍, 继续骑
-        }
-        return { result: 'dismount', state: emptyMount() }; // 大石头: 下马
-    }
-    return { result: 'dead', state };
+export type HitResult = 'blocked' | 'dismount' | 'stumble' | 'dead';
+type HitOutcome =
+    | { result: 'blocked'; by: 'dog' | 'shield' | 'elephant'; state: MountState }
+    | { result: Exclude<HitResult, 'blocked'>; state: MountState };
+
+/** 狗在摩托上先挡撞。骑象的伙伴留在象背，仍按原顺序由摩托护盾、大象承受碰撞。 */
+export function onHitObstacle(state: MountState, kind: ObstacleKind, shield = false): HitOutcome {
+    const onElephant = state.animals.includes('elephant');
+    if (!onElephant && state.dogShield) return { result: 'blocked', by: 'dog', state: dismount(state, 'dog') };
+    if (shield) return { result: 'blocked', by: 'shield', state };
+    if (onElephant && kind !== 'rock-big') return { result: 'blocked', by: 'elephant', state };
+    if (onElephant) return { result: 'dismount', state: dismount(state, 'elephant') };
+    // 裸车真撞时，前篮的猫和收翅的老鹰都会离开。飞行中的骑手不会触发障碍碰撞。
+    return { result: kind === 'rock-big' ? 'dead' : 'stumble', state: emptyMount() };
 }
 
 export function factorsForMount(state: MountState): { speed: number; jump: number } {
-    return mountFactors(state.animal);
+    return mountFactors(state.animals.includes('elephant') ? 'elephant' : null);
 }
 
 export { ANIMALS };

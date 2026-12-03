@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -13 29 21">
+  <defs><linearGradient id="eagle-inner-wing-gold-coverts" x1=".2" y1="0" x2=".63" y2="1"><stop stop-color="#f0c56a"/><stop offset=".57" stop-color="#c49846"/><stop offset="1" stop-color="#92672f"/></linearGradient></defs>
+  <g stroke-linejoin="round">
+    <path d="M2.7 1Q4.2 -3.7 .35 -6.15C-3 -8.8 -9.3 -8.4 -15 -9.35Q-18.6 -10.1 -22 -11.4Q-21.6 -8.65 -16.6 -6.05L-21.7 -7Q-19.4 -3.45 -14.45 -2.7L-18.6 -2.5Q-16.25 -.15 -11.05 -.5L-14.05 1Q-10.5 2.7 -6.6 1.45L-8.9 2.95Q-5.85 4 -3.5 2.7Q-.55 4.6 2.7 1Z" fill="url(#eagle-inner-wing-gold-coverts)" stroke="#71502d" stroke-width=".83"/>
+    <path d="M2.3 -3.8Q-1.8 -7.6 -9.7 -7.7L-17.3 -9.1Q-14.7 -6.5 -10.2 -5.7L-13.2 -6Q-11.6 -4.2 -8.2 -3.8L-10.4 -3.7Q-7.7 -1.7 -4 -2L-5.7 -.8Q-2.05 -.1 2.55 -2.4Z" fill="#d6b062"/>
+    <path d="M1.8 -5Q-.9 -7.9 -7.25 -8.15L-15.6 -8.9Q-11.25 -7 -7.6 -7Q-1.7 -6.8 1.8 -5Z" fill="#ffe4a0"/>
+    <path d="M-14.65 -3.3Q-10.3 -.8 -6.6 -1.8 M-9.8 -.15Q-6.15 1.1 -2.85 -.1" fill="none" stroke="#9f7436" stroke-width=".64" stroke-linecap="round"/>
+  </g>
+</svg>

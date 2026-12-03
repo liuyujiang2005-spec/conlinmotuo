@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -5 64 10">
+  <defs>
+    <radialGradient id="fx-contact-shade">
+      <stop stop-color="#27251c" stop-opacity=".87"/>
+      <stop offset=".32" stop-color="#302a20" stop-opacity=".73"/>
+      <stop offset=".65" stop-color="#393223" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#443b2a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse rx="32" ry="5" fill="url(#fx-contact-shade)"/>
+</svg>

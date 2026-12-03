@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -28 50 32">
+<defs><linearGradient id="eagle-band-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a5c"/><stop offset="0.5" stop-color="#e0302a"/><stop offset="1" stop-color="#9c1616"/></linearGradient></defs>
+<path d="M4.8 -20.4C4.6 -20.8 2.7 -20.9 1.6 -21.4C0.5 -21.9 -0.8 -23 -1.6 -23.4C-2.4 -23.8 -3.4 -23.8 -3.4 -23.8C-3.4 -23.8 -2.5 -22.7 -2.6 -22.2C-2.7 -21.7 -3.8 -20.8 -3.8 -20.8C-3.8 -20.8 -1.7 -20.3 -0.6 -20C0.5 -19.7 2.1 -18.9 3 -19C3.9 -19.1 5 -20 4.8 -20.4Z" fill="url(#eagle-band-r)" stroke="#6e0f0f" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4.6 -19.4C4.3 -19.5 2.9 -18.7 2 -18.2C1.1 -17.7 0 -16.9 -0.8 -16.6C-1.6 -16.3 -2.6 -16.4 -2.6 -16.4C-2.6 -16.4 -1.7 -15.5 -1.6 -15C-1.5 -14.5 -2.2 -13.4 -2.2 -13.4C-2.2 -13.4 -0.4 -13.9 0.6 -14.6C1.6 -15.3 3.1 -16.8 3.8 -17.6C4.5 -18.4 4.9 -19.3 4.6 -19.4Z" fill="url(#eagle-band-r)" stroke="#6e0f0f" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4.4 -20.8C4.7 -21.5 6.2 -22.9 7.4 -23.5C8.6 -24 10.3 -24.2 11.6 -24.1C12.9 -24 14.2 -23.2 15 -22.8C15.8 -22.3 16.3 -21.4 16.3 -21.4C16.3 -21.4 15.8 -20.9 15.4 -20.9C15.1 -20.9 14.8 -21.3 14.2 -21.5C13.6 -21.7 12.6 -22.2 11.6 -22.3C10.6 -22.3 9.4 -22.3 8.4 -21.8C7.4 -21.3 5.6 -19.4 5.6 -19.4C5.6 -19.4 4.1 -20.1 4.4 -20.8Z" fill="url(#eagle-band-r)" stroke="#6e0f0f" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M6.6 -22.2C7 -22.4 8 -23 9 -23.2C10 -23.4 11.5 -23.4 12.4 -23.3C13.3 -23.2 14.2 -22.5 14.6 -22.3" fill="none" stroke="#ffb3a8" stroke-width="0.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<circle cx="9.6" cy="-22.6" r="0.3" fill="#fff"/>
+<circle cx="12.4" cy="-22.8" r="0.3" fill="#fff"/>
+<path d="M3.6 -21.2C4 -21.5 5.2 -21.7 5.6 -21.4C6 -21.1 6.3 -20.1 6.2 -19.6C6.1 -19.1 5.3 -18.4 4.8 -18.4C4.3 -18.4 3.6 -18.9 3.4 -19.4C3.2 -19.9 3.2 -20.9 3.6 -21.2Z" fill="#c42420" stroke="#6e0f0f" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

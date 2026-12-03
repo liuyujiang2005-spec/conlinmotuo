@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-176 -130 352 133">
+  <defs>
+    <linearGradient id="bg-river-bridge-water" x1=".25" y1="0" x2=".6" y2="1">
+      <stop stop-color="#84afa4"/><stop offset=".46" stop-color="#93c6ba"/><stop offset="1" stop-color="#72a99d"/>
+    </linearGradient>
+    <linearGradient id="bg-river-bridge-leaf" x1="0" y1="0" x2=".55" y2="1">
+      <stop stop-color="#a0bc86"/><stop offset="1" stop-color="#759b7d"/>
+    </linearGradient>
+    <linearGradient id="bg-river-bridge-bank" x1="0" y1="0" x2=".15" y2="1">
+      <stop stop-color="#a6b582"/><stop offset="1" stop-color="#807e5c"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-175 -128)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Bamboo and low forest on the farther bank. -->
+    <path d="M168 78Q182 72 191 60Q193 51 201 51Q204 42 211 45Q213 34 222 38Q223 29 231 32Q237 22 245 27Q250 22 258 27Q267 24 271 31Q283 26 287 35Q297 35 298 41Q308 41 307 50Q318 50 320 57Q333 59 335 67L348 75L313 80Z" fill="url(#bg-river-bridge-leaf)"/>
+    <path d="M194 65Q207 55 216 60Q225 49 239 54Q249 46 260 52Q268 46 278 51Q290 47 301 55Q313 53 324 63L337 72L212 76Z" fill="#7fa382"/>
+    <g fill="none" stroke="#718e70">
+      <path d="M238 69Q236 42 221 25M241 69Q248 40 263 25M243 69Q257 50 270 42" stroke-width="1.9"/>
+      <path d="M239 69Q239 39 233 25M240 69Q244 37 252 20" stroke-width="1.45"/>
+    </g>
+    <path d="M230 36Q220 33 215 26Q224 28 230 36ZM225 30Q219 22 222 18Q227 24 225 30ZM234 28Q226 22 226 18Q232 19 234 28ZM246 37Q248 23 254 18Q254 26 246 37ZM254 32Q258 22 266 20Q261 28 254 32ZM261 31Q272 26 277 28Q271 32 261 31ZM254 48Q265 34 273 35Q266 41 254 48Z" fill="#749476"/>
+    <!-- Tight river bend. Curves converge towards the inlet. -->
+    <path d="M1 107Q24 98 53 92Q87 85 127 79Q153 75 184 74Q205 72 222 67Q256 64 299 67Q327 67 346 75Q318 76 300 83Q270 90 254 96Q237 103 210 106Q168 111 146 119Q124 126 94 125Q59 122 38 126Q25 127 14 124Q35 116 47 112Q28 112 1 107Z" fill="url(#bg-river-bridge-water)"/>
+    <path d="M169 80Q196 74 217 66Q233 59 258 60Q274 58 294 62Q311 59 327 65Q338 67 348 74Q322 72 303 78Q274 84 252 82Q221 80 195 81Z" fill="url(#bg-river-bridge-bank)"/>
+    <path d="M191 76Q219 64 237 64Q261 60 279 64M304 65Q322 63 339 71" fill="none" stroke="#c0cb9a" stroke-width="2"/>
+    <path d="M250 85Q272 86 302 79M225 91Q242 88 254 89M59 117Q76 114 94 114M118 108Q139 104 161 101M185 97L197 95M125 117Q139 112 150 112" fill="none" stroke="#c8e0c9" stroke-width="1.9"/>
+    <path d="M54 106Q73 102 82 103M171 94L180 93M265 86L279 84M97 122Q117 121 130 118" fill="none" stroke="#a7d4c5" stroke-width="1.2"/>
+    <!-- Posts and diagonal struts disappear into the water. -->
+    <g fill="none">
+      <path d="M62 87L68 104M69 86L60 105M120 81L122 98M127 81L116 99M174 74L173 92M181 73L168 92M218 66L216 83M224 66L213 83" stroke="#796d53" stroke-width="2.7"/>
+      <path d="M63 88L68 102M121 82L122 96M175 74L174 90M219 67L217 81" stroke="#c7b18a" stroke-width=".9"/>
+      <path d="M55 105Q65 107 73 104M112 100Q121 102 130 99M164 93Q173 96 182 92M211 85L220 83" stroke="#c8deca" stroke-width="1.4"/>
+    </g>
+    <!-- The far handrail, deck and near handrail have separate vanishing lines. -->
+    <path d="M20 75Q83 77 120 69Q175 60 234 44" fill="none" stroke="#857957" stroke-width="2"/>
+    <path d="M25 91Q81 93 124 83Q177 74 239 54L247 57Q178 80 127 89Q66 102 17 98Z" fill="#ad976c" stroke="#796d51" stroke-width="1.6"/>
+    <path d="M25 91Q81 93 124 83Q177 74 239 54L244 56Q177 77 125 87Q70 98 22 96Z" fill="#d5bf88"/>
+    <g fill="none" stroke="#9b865d" stroke-width="1.2">
+      <path d="M32 91L28 96M41 92L37 96M50 92L47 96M59 92L57 96M68 92L67 96M78 91L77 95M89 90L88 94M100 88L101 92M110 86L111 90M120 84L122 88M131 82L133 86M141 80L143 84M151 78L154 82M162 76L165 79M173 73L176 77M185 70L189 74M197 67L201 70M209 63L213 66M220 60L224 63M229 57L234 60"/>
+    </g>
+    <path d="M21 98L22 73M54 98L52 73M89 95L86 71M129 87L125 63M175 77L171 54M217 65L214 44M244 57L241 38" fill="none" stroke="#78694d" stroke-width="2.8"/>
+    <path d="M22 95L23 76M54 96L53 76M89 93L87 74M129 85L126 66M175 75L172 56M217 63L215 47M244 55L242 41" fill="none" stroke="#c2af7f" stroke-width="1"/>
+    <path d="M17 75Q35 78 52 76Q67 78 86 74Q105 72 125 66Q149 64 171 57Q192 54 214 47Q228 45 244 40" fill="none" stroke="#87744e" stroke-width="2.6"/>
+    <path d="M18 74Q36 77 52 75Q67 77 86 73Q105 71 125 65Q149 63 171 56Q192 53 214 46Q228 44 244 39" fill="none" stroke="#d7c396" stroke-width=".9"/>
+    <!-- Reed banks, eroded stones, and their short ripples. -->
+    <path d="M1 105Q10 101 16 95Q28 89 41 93L50 97Q40 100 37 104Q28 108 10 110Z" fill="url(#bg-river-bridge-bank)"/>
+    <path d="M1 105Q14 101 24 95Q34 93 42 95" fill="none" stroke="#bbc79b" stroke-width="1.8"/>
+    <path d="M15 99Q11 86 7 83Q14 86 17 96Q16 82 20 76Q18 88 20 95Q25 81 31 80Q26 86 22 98ZM241 67Q242 58 240 54Q244 57 244 65Q248 56 253 54Q247 61 247 66Z" fill="#86a17b"/>
+    <path d="M286 89Q290 83 298 82Q306 80 311 86Q315 89 311 90Q297 94 286 89ZM258 94Q264 89 272 90L277 94Q268 97 258 94ZM71 111Q76 107 83 108L87 112Q77 114 71 111Z" fill="#859c90"/>
+    <path d="M289 87Q293 83 298 83Q305 82 308 85Q298 84 291 88ZM260 94Q265 91 271 92L266 93Z" fill="#bbc7ac"/>
+    <path d="M284 91Q296 94 312 91M256 96Q264 99 276 95M70 113L81 114" fill="none" stroke="#d2e4d1" stroke-width="1.4"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -28 28 32">
+  <!-- 宋干节花衬衫配饰: 背上斜背一把彩色水枪(泼水节), 枪口朝上、带一个水箱。 -->
+  <g stroke="#2b1b10" stroke-width="0.7" stroke-linejoin="round" transform="translate(-1.2 1.4) scale(1.12)">
+    <path d="M-12.6 -4.6 L-4.2 -24.6 L-2.4 -23.8 L-10.8 -3.8 Z" fill="#ff8a2a"/>
+    <path d="M-11.8 -5.2 L-3.8 -23.6" fill="none" stroke="#ffd0a0" stroke-width="0.5"/>
+    <path d="M-4.6 -25 L-3.6 -27.4 L-2 -26.8 L-3 -24.2 Z" fill="#3dc1d3"/>
+    <ellipse cx="-7.6" cy="-17.4" rx="2.6" ry="3.4" fill="#5fd0ff" fill-opacity="0.9" transform="rotate(22 -7.6 -17.4)"/>
+    <ellipse cx="-8.2" cy="-18.4" rx="0.8" ry="1.4" fill="#ffffff" fill-opacity="0.7" stroke="none" transform="rotate(22 -8.2 -18.4)"/>
+    <path d="M-10.4 -9.6 L-12.8 -8.4 L-12.2 -6.6 L-9.8 -7.8 Z" fill="#ff5fa2"/>
+    <circle cx="-2.6" cy="-27.8" r="0.7" fill="#bfefff" stroke="none"/>
+  </g>
+</svg>

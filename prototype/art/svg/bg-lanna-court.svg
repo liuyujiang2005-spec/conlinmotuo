@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-158 -150 316 156">
+  <defs>
+    <linearGradient id="bg-lanna-court-tile" x2=".2" y2="1"><stop stop-color="#ba8364"/><stop offset=".55" stop-color="#ad7158"/><stop offset="1" stop-color="#945f4e"/></linearGradient>
+    <linearGradient id="bg-lanna-court-stucco" x2=".3" y2="1"><stop stop-color="#ece0bb"/><stop offset="1" stop-color="#cbbb99"/></linearGradient>
+    <linearGradient id="bg-lanna-court-canopy" x2=".8" y2="1"><stop stop-color="#a7b581"/><stop offset=".66" stop-color="#83956f"/><stop offset="1" stop-color="#738568"/></linearGradient>
+  </defs>
+  <g transform="translate(-154 -145)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Distant sasanic chedi with a ringed spire, bell and octagonal plinth. -->
+    <g fill="#ceb48b" stroke="#a28d73" stroke-width="1.1">
+      <path d="M38 121 39 107 44 105 44 100 50 98Q58 92 59 82L63 78 63 72 66 72 66 60 68 50 68 36 69 27 70 49 72 60 72 72 75 72 75 78 79 82Q80 94 87 98L93 100 93 105 99 107 101 122Z"/>
+      <path d="M38 108 68 111 99 107M45 101 68 103 92 101M61 83 69 84 77 83" fill="none"/>
+    </g>
+    <path d="M42 105 49 102 68 104 68 108ZM54 97Q61 93 62 83L67 84Q67 91 64 98ZM67 71 68 50 69 71Z" fill="#ebd5a7"/>
+    <g stroke="#ac9776" fill="none" stroke-width="1.7"><path d="M62 77H76M64 72H74M65 68H73M66 64H72"/></g>
+    <!-- Tree frames, set behind the walls rather than on the run surface. -->
+    <path d="M39 126C39 111 44 104 39 92Q35 84 27 82L28 79 40 87 42 73 45 73 44 87 52 80 54 82Q46 91 45 98L47 126Z" fill="#92856b"/>
+    <path d="M4 89Q1 80 11 76Q9 65 22 64Q22 52 37 51Q49 43 58 56Q75 58 70 70Q81 79 70 87Q62 97 44 93Q30 101 21 94Q8 98 4 89Z" fill="url(#bg-lanna-court-canopy)"/>
+    <path d="M9 74Q11 65 24 65Q22 55 37 54Q50 47 57 58Q45 55 36 63Q22 63 23 70Z" fill="#b1bd8f"/>
+    <path d="M257 130Q259 117 260 100L249 91 236 82 238 78 252 87 259 91Q260 79 255 69L259 67 266 86 276 73 280 74Q272 88 269 97Q266 117 273 130Z" fill="#827b61"/>
+    <path d="M226 68Q216 62 222 54Q219 42 232 36Q229 26 245 21Q254 10 267 17Q278 14 281 24Q296 23 298 36Q311 42 304 54Q304 64 294 66Q290 77 277 76Q267 84 256 76Q242 80 237 74Z" fill="url(#bg-lanna-court-canopy)" stroke="#788768" stroke-width="1"/>
+    <path d="M228 43Q231 34 243 33Q240 26 251 23Q253 17 265 18Q272 17 276 23Q264 21 260 28Q251 28 248 35Q235 34 228 43Z" fill="#b4bf91"/>
+    <path d="M231 63Q245 70 256 61Q263 67 272 62Q287 64 300 50Q296 67 286 66Q277 79 258 74Q244 78 231 70Z" fill="#738969"/>
+    <!-- Low boundary wall behind the main hall. -->
+    <path d="M11 115 51 112 122 114 265 108 295 110 293 122 174 129 50 126 12 125Z" fill="#c6bca2"/>
+    <path d="M8 115 49 111 123 113 265 107 298 109 294 112 265 111 124 117 49 115 11 118Z" fill="#ac9d83"/>
+    <g fill="#cfc4a8"><path d="M20 124V114l2-5 3 5v10ZM34 123v-11l2-5 3 5v11ZM281 119v-10l2-5 3 5v10Z"/></g>
+    <!-- Main viharn: the tiled planes wrap from the gable towards the rear. -->
+    <path d="M78 82 173 73 234 85 231 120 149 132 80 124Z" fill="url(#bg-lanna-court-stucco)" stroke="#958671" stroke-width="1"/>
+    <path d="M153 87 229 85 228 118 153 128Z" fill="#b4a389"/>
+    <g fill="#816d59">
+      <path d="M89 120v-15q5-10 10 0v16ZM109 124V98q8-13 16 0v28ZM137 125v-21q4-10 9-1v21Z"/>
+      <path d="M166 119v-13l7-1v13ZM185 115v-13l7-1v13ZM205 111v-12l7-1v12Z"/>
+    </g>
+    <path d="M79 86 111 40 154 87 150 100 113 65 83 96Z" fill="#a57c59" stroke="#826954"/>
+    <path d="M89 85 112 54 142 86 116 68Z" fill="#d1ac78"/>
+    <path d="M102 76 112 61 126 77 113 69Z" fill="#987958"/>
+    <g stroke="#8b735d" stroke-width="1">
+      <path d="M65 84Q87 79 111 39L181 34Q199 59 220 62L215 67 152 79 111 45Q87 82 71 86Z" fill="url(#bg-lanna-court-tile)"/>
+      <path d="M81 82Q94 75 111 48Q134 72 153 76L217 66Q219 73 228 75L224 80 153 91Q133 85 112 58Q93 83 78 88Z" fill="url(#bg-lanna-court-tile)"/>
+      <path d="M62 95Q85 91 111 61Q134 88 151 91L223 79Q229 83 238 83L246 79Q245 86 238 89L153 105Q134 99 112 73Q87 97 67 101Z" fill="url(#bg-lanna-court-tile)"/>
+    </g>
+    <!-- Turned roof tips, ridge cap and restrained warm tile highlights. -->
+    <g fill="none" stroke="#e5bd80" stroke-width="2">
+      <path d="M64 78Q65 85 70 84Q91 77 111 39Q130 64 152 76L216 65Q220 64 221 59"/>
+      <path d="M76 83Q77 88 81 86Q98 77 111 51Q134 81 152 86L224 76Q228 75 229 70"/>
+      <path d="M61 92Q63 99 67 98Q87 92 111 64Q136 92 153 99L238 85Q244 83 246 78"/>
+      <path d="M112 39 181 34"/>
+    </g>
+    <path d="M111 40Q107 34 110 26Q111 32 117 34L114 39ZM181 35Q177 32 179 25Q181 30 186 30Z" fill="#bb996d"/>
+    <g stroke="#d39c72" fill="none" stroke-width=".85" opacity=".88">
+      <path d="M122 41Q138 60 150 66M135 40Q149 56 164 64M149 39Q162 53 178 60M163 38Q177 52 193 57M177 37Q188 50 207 56"/>
+    </g>
+    <g fill="#c6aa81" stroke="#9f886e" stroke-width=".8">
+      <path d="M76 99 83 96 83 123 77 123Z"/><path d="M146 101 153 103 154 127 147 128Z"/>
+      <path d="M220 92 225 91 225 118 221 119Z"/>
+    </g>
+    <path d="M75 121 151 127 232 115 235 119 152 133 72 126Z" fill="#baa988"/>
+    <path d="M72 126 151 133 235 119 237 123 150 138 68 131Z" fill="#d0bd9b"/>
+    <path d="M99 124 130 127 123 134 87 131Z" fill="#d8caaa"/>
+    <!-- Broken ground contour and low garden plantings. -->
+    <path d="M0 134Q13 127 27 128Q31 120 42 121Q47 117 50 122Q61 122 64 127L82 128 90 132 122 134 144 138 191 130 235 122Q239 115 249 117Q254 110 264 113Q270 106 278 111Q291 111 292 118L306 121Q287 122 278 127Q253 130 244 128Q217 137 196 135Q168 145 142 142Q117 146 100 141Q85 142 67 137Q42 141 30 135Q13 138 0 134Z" fill="#879774"/>
+    <path d="M8 132Q28 132 35 127Q44 125 50 127Q60 124 66 131Q41 131 34 133Z M241 122Q249 114 260 117Q270 110 278 113Q284 114 287 118Q272 116 264 121Z" fill="#acb88c"/>
+  </g>
+</svg>

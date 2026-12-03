@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -44 160 60">
+  <!-- 天上的云(大朵): 底部平、上面三个鼓包, 浅灰蓝底影 + 白色主体 + 左上高光。(0,0) = 云底中心。不描黑边(远景)。 -->
+  <path d="M-70 12 Q-78 0 -64 -6 Q-62 -24 -40 -22 Q-30 -42 -6 -36 Q8 -48 26 -34 Q46 -38 52 -20 Q72 -18 72 0 Q76 12 64 12 Z" fill="#c9dbe8"/>
+  <path d="M-70 8 Q-76 -2 -63 -8 Q-61 -26 -40 -24 Q-30 -44 -6 -38 Q8 -50 26 -36 Q46 -40 52 -22 Q71 -20 71 -3 Q74 8 63 8 Z" fill="#ffffff"/>
+  <path d="M-52 -12 Q-48 -20 -38 -18 M-22 -30 Q-12 -38 -2 -32 M14 -38 Q24 -42 32 -34" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-60 4 Q-20 10 60 4" fill="none" stroke="#dbe8f2" stroke-width="3" stroke-linecap="round"/>
+</svg>

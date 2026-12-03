@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -4 18 21">
+<defs><linearGradient id="elephant-trunk-upper" x2="1" y2=".2"><stop stop-color="#697c7f"/><stop offset=".66" stop-color="#a8aa9f"/><stop offset="1" stop-color="#83928d"/></linearGradient></defs>
+    <path d="M-4.75 -2.1Q-.7 -3.9 5.4 -2.3Q6.3 2.4 5.15 9.3Q4.6 12.2 3.8 14.5Q1.5 16.1 -2.4 15.4Q-4.55 14.6 -4.35 11.3Q-3.45 6 -4.75 -2.1Z" fill="url(#elephant-trunk-upper)"/>
+    <path d="M-4.3 .7Q-3.35 5.8 -4.3 12.2 M5.6 .5Q5.85 6.65 4.2 12.65" fill="none" stroke="#586b6d" stroke-width="1" stroke-linecap="round"/>
+    <path d="M-.5 3.5Q2.5 4.4 5 3.35 M-.7 6Q2.1 6.8 4.8 5.9" fill="none" stroke="#77878b" stroke-width=".7"/>
+</svg>

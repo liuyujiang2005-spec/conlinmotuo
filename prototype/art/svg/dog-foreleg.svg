@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -6 18 24">
+  <defs><linearGradient id="dog-foreleg-fur" x2="60%" y2="100%"><stop stop-color="#d08b50"/><stop offset="1" stop-color="#a36b42"/></linearGradient></defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-3.1-2.6 Q-.4-5.1 2.4-3.4 Q4.2-2.1 2.9 1.9 L2.2 5.9 3.3 11.8 Q3.5 13.8 5 13.8 L7.7 14.3 Q9.2 15.2 8.3 16.6 Q5.3 17.7 2.3 16.5 Q1.2 16 .8 14.6 L-1.6 7.1 Q-3.8 4.9-3.1-2.6Z" fill="url(#dog-foreleg-fur)" stroke="#65452e" stroke-width=".76"/>
+    <path d="M.2 12 Q2 12.4 3.2 11.6 L3.8 13.4 7.4 14.4 Q8.9 15 8.1 16.2 Q5.5 17.1 2.5 16Z" fill="#f7ddad"/>
+  </g>
+</svg>

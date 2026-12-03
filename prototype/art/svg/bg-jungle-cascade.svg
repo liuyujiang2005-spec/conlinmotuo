@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-157 -143 314 149">
+  <defs>
+    <linearGradient id="bg-jungle-cascade-stone" x1=".1" y1="0" x2=".5" y2="1"><stop stop-color="#a1ab8a"/><stop offset=".55" stop-color="#819782"/><stop offset="1" stop-color="#677f72"/></linearGradient>
+    <linearGradient id="bg-jungle-cascade-water" x1="0" y1="0" x2=".16" y2="1"><stop stop-color="#c4e3d8"/><stop offset=".62" stop-color="#9bcbd0"/><stop offset="1" stop-color="#dcece0"/></linearGradient>
+    <linearGradient id="bg-jungle-cascade-pool" x1=".3" y1="0" x2=".7" y2="1"><stop stop-color="#7bada4"/><stop offset=".56" stop-color="#9ac5b8"/><stop offset="1" stop-color="#b4cec1"/></linearGradient>
+  </defs>
+  <g transform="translate(-153 -139)" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ferny treeline behind the head of the falls. -->
+    <path d="M27 92Q31 78 42 75Q42 62 57 57Q58 45 71 47Q80 31 92 35Q101 22 114 31Q123 23 131 30Q140 20 152 31Q163 26 168 40Q184 39 187 56Q202 55 205 71Q221 67 232 83L250 102 51 107Z" fill="#96ad89"/>
+    <path d="M57 65Q65 50 77 52Q79 39 92 40Q96 31 108 33Q94 33 94 45Q81 43 78 57Q67 55 57 65ZM126 41Q132 29 142 32Q151 28 160 36Q144 32 140 40Q132 37 126 41Z" fill="#b5c39c"/>
+    <!-- Broad weathered ledges, capped by softer moss and irregular seams. -->
+    <path d="M15 106 31 93 39 80 54 72 61 58 79 54 90 42 108 38 121 40 136 36 159 40 172 45 181 44 192 55 197 66 211 70 222 80 236 81 241 91 257 99 267 113 250 123 185 124 132 115 104 99 68 106 39 114Z" fill="url(#bg-jungle-cascade-stone)" stroke="#788d77" stroke-width="1.1"/>
+    <path d="M66 70 78 56 87 55 94 46 111 41 124 43 142 39 157 42 165 48 156 51 130 49 119 52 102 50 88 60 80 59 76 68Z" fill="#b1ba93"/>
+    <path d="M92 54 109 48 124 49 140 44 157 47 167 52 150 53 137 59 119 60 105 65 94 63 83 70Z" fill="#718a75"/>
+    <path d="M56 77 70 67 87 65 97 60 109 62 100 69 78 75 63 75Z" fill="#abb298"/>
+    <path d="M168 54 183 54 190 64 184 73 183 66 174 63 165 65Z M182 78 199 72 209 75 199 80 187 82 180 89Z M42 89 57 79 73 76 66 81 55 84 48 94 36 98Z" fill="#718473"/>
+    <path d="M53 88 91 78 106 82 122 78 141 79 156 75 172 78 182 83 174 89 154 93 151 101 131 111 108 107 92 113 71 109 54 115 26 113Z" fill="#7f9180"/>
+    <path d="M47 89 63 82 78 81 85 78 104 79 118 76 132 78 150 75 165 76 177 81 156 85 125 85 105 88 88 87 72 91 57 90 44 94Z" fill="#a8b297"/>
+    <path d="M67 93 91 88 112 90 124 87 139 88 148 85 158 87 149 92 131 93 123 96 98 96 91 99 63 99Z" fill="#697f73"/>
+    <path d="M173 98 183 86 195 83 204 80 220 83 224 90 241 97 246 103 237 108 188 110Z" fill="#9da68c"/>
+    <path d="M193 88 205 84 213 86 217 92 209 92 199 95 194 101 186 101Z" fill="#b7b99b"/>
+    <!-- Vines loop over a shelf and hang away from the running surface. -->
+    <g fill="none" stroke="#68856d">
+      <path d="M50 66Q58 70 63 60Q63 94 75 72Q80 63 81 56M169 48Q171 75 178 65Q182 61 184 53" stroke-width="1.6"/>
+      <path d="M67 76Q67 84 61 86M173 65Q173 79 167 86" stroke-width="1"/>
+    </g>
+    <path d="M64 80Q60 76 59 80Q60 84 64 80ZM62 85Q57 83 57 87Q59 89 62 85ZM174 69Q180 68 177 73Q175 74 174 69ZM170 80Q165 78 164 82Q167 84 170 80Z" fill="#6c8e71"/>
+    <!-- Back runnel slides over the upper shelf into a little collecting basin. -->
+    <path d="M124 44Q134 41 144 44Q153 44 159 42Q154 49 143 50L139 58Q137 70 134 78Q128 82 114 81Q120 73 122 66L125 54Q126 49 118 50L111 51Q116 46 124 44Z" fill="url(#bg-jungle-cascade-water)"/>
+    <path d="M119 48Q130 43 138 45Q142 46 149 45Q143 49 136 48Q131 51 130 61Q129 71 125 76Q126 67 126 60Q129 47 119 48Z" fill="#e1eee1"/>
+    <path d="M142 50C138 58 140 66 137 72M132 55C131 61 133 65 129 71" fill="none" stroke="#a0c7c0" stroke-width="1.1"/>
+    <path d="M94 83Q103 80 115 79Q121 75 125 78Q131 74 136 79Q150 77 159 80Q149 83 133 84L126 88 109 91 92 90 83 91Q84 86 94 83Z" fill="#c1ddd0"/>
+    <!-- Fan waterfall narrows at the rim and separates into overlapping curtains. -->
+    <path d="M87 87Q99 83 111 85Q124 86 132 82Q131 88 122 90Q121 106 117 118L121 122Q109 127 93 126L67 121Q78 117 79 107Q82 99 82 94Q82 89 75 91Z" fill="url(#bg-jungle-cascade-water)"/>
+    <path d="M85 89Q90 86 99 87Q90 92 91 101Q92 112 82 119L76 119Q81 112 82 103Q84 96 83 92ZM108 87Q114 87 120 85Q114 89 112 97C112 106 110 111 106 116Q109 108 108 99Q108 92 112 88Z" fill="#e1efe6"/>
+    <path d="M98 93Q94 99 95 105Q95 112 89 119M103 100Q102 108 99 112M118 93Q117 104 114 111" fill="none" stroke="#92bdbb" stroke-width="1.1"/>
+    <!-- Shallow pool slopes into a winding outflow instead of ending on a square. -->
+    <path d="M14 120Q33 115 50 119Q61 114 79 117Q101 114 127 118Q150 111 172 114Q201 104 219 109Q244 104 257 110Q267 110 272 116Q264 121 242 122Q231 128 207 126Q189 132 166 129Q143 136 119 133Q101 140 73 136Q58 141 42 137Q59 134 60 131Q52 126 36 128Q18 128 5 124Q15 124 23 122Z" fill="url(#bg-jungle-cascade-pool)"/>
+    <path d="M51 120Q63 118 71 119Q71 114 77 115Q81 112 86 117Q90 113 94 117Q103 115 109 119Q113 117 120 119Q126 119 132 121Q118 121 109 123Q95 122 88 124Q74 121 64 122Z" fill="#e4ede0"/>
+    <g fill="none" stroke="#d0e3d6"><path d="M30 124Q44 121 57 124M82 128Q99 125 116 126M137 121Q156 117 173 118M179 124 196 121M217 115Q228 112 239 113" stroke-width="1.3"/><path d="M72 133 91 132M129 129 141 128M153 124 164 123M204 119 210 118" stroke-width=".9"/></g>
+    <!-- Low boulders and leafy margins. -->
+    <path d="M1 120 8 113 20 111 26 105 37 105 43 109 49 110 54 117 39 120 25 119 16 122Z M221 117 227 110 237 107 242 100 253 101 261 106 271 104 282 110 295 111 304 116 292 119 274 118 263 122 244 119Z" fill="#83947c"/>
+    <path d="M7 116 20 111 28 106 36 107 31 111 19 114ZM229 112 241 106 245 101 252 102 256 106 245 106 238 113Z" fill="#b1b89a"/>
+    <g fill="#789579"><path d="M14 116Q11 102 4 96Q14 99 17 108Q16 94 24 89Q20 98 20 108Q27 99 37 99Q27 105 20 116Z M263 112Q261 96 249 87Q261 91 267 100Q266 84 274 78Q271 89 271 102Q277 89 290 87Q282 94 276 106Q286 99 301 101Q287 104 278 113Z"/></g>
+    <path d="M0 124Q10 120 21 121L32 120 41 122 19 124ZM193 128 202 125 213 125 221 127 208 129ZM152 131 156 128 162 129 168 131 158 133Z" fill="#94a48e"/>
+  </g>
+</svg>

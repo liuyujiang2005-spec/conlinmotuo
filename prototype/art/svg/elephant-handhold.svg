@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-11 -13 33 26">
+<!-- A passenger holds the stitched saddle loop, as the blanket rocks. -->
+  <path d="M-6 6Q0 3.6 7 -4.7Q11 -9.9 15.3 -8.1Q20.4 -6.3 19.6 2.4L17.9 8.8" fill="none" stroke="#67462e" stroke-width="2.35" stroke-linecap="round"/>
+  <path d="M-5.4 5.4Q1 2.1 7.5 -5.35Q11 -9.25 14.9 -7.9" fill="none" stroke="#d3af70" stroke-width=".94" stroke-linecap="round"/>
+  <path d="M-7.9 4.3L-4.7 4.6 -5.2 7.6 -8.6 7.05ZM16.7 6.6L19.4 7.35 18.9 10.05 16 9.1Z" fill="#c6a36d" stroke="#7d5a3b" stroke-width=".7"/>
+</svg>
