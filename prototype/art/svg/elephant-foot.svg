@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -9 17 12">
-<defs><linearGradient id="elephant-foot-pad" x2=".8" y2="1"><stop stop-color="#9aa59d"/><stop offset=".54" stop-color="#9aa194"/><stop offset="1" stop-color="#808c84"/></linearGradient></defs>
-    <path d="M-5.8 -6.8Q-4.3 -8 3.1 -7.4Q4.4 -5.8 5.9 -4.3Q8.1 -2.9 7.6 -1.2Q7.1 .7 2.1 .5L-4.7 .3Q-6.9 -.1 -6.2 -2.7Z" fill="url(#elephant-foot-pad)"/>
-    <path d="M-6 -3.8Q-7 .25 -4.5 .3Q-.6 .9 4.4 .36Q7.8 -.05 7.6 -1.9" fill="none" stroke="#505b55" stroke-width=".97" stroke-linecap="round"/>
-    <path d="M-5.8 -4.25Q-4.7 -5.6 -2.8 -4.85Q-1.55 -4.2 .25 -5.1Q2.45 -4.05 3.85 -4.55L5 -3.25Q1 -2.4 -1.95 -2.6Q-4.3 -2.95 -6.1 -2.05Z" fill="#afa08a" opacity=".88"/>
-    <path d="M.6 -.15Q.6 -3 2.1 -3.3Q3.2 -3.5 3.65 -.1 M4.2 -.25Q4.3 -3.4 5.5 -3.4Q6.5 -3.3 7.1 -1.4" fill="#c9bdab" stroke="#737e79" stroke-width=".45"/>
+  <defs>
+    <linearGradient id="elephant-foot-pad" x1="16%" y1="0%" x2="77%" y2="100%"><stop offset="0.0" stop-color="#a79c89"/><stop offset="0.33" stop-color="#b7a58d"/><stop offset="0.67" stop-color="#968773"/><stop offset="1.0" stop-color="#837966"/></linearGradient>
+    <linearGradient id="elephant-foot-nail" x1="16%" y1="0%" x2="77%" y2="100%"><stop offset="0.0" stop-color="#dbcaab"/><stop offset="1.0" stop-color="#b3a58b"/></linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-5.1 -6.45 Q-3.65 -8.4 .05 -7.91 Q3.35 -8 4.5 -5.05 Q5.12 -3.92 6.5 -3.4 Q8.4 -2.2 7.77 -.75 C7.2 .25 3.05 .64 -.55 .46 L-4.65 .21 Q-6.62 .15 -6.35 -1.8Z" fill="url(#elephant-foot-pad)"/>
+    <path d="M-5.78 -3.8 Q-6.74 -.15 -4.7 .16 Q2 .9 6.8 -.02 Q7.63 -.19 7.87 -1.12" fill="none" stroke="#706f60" stroke-width="0.87"/>
+    <path d="M-4.65 -5.5 Q-2.25 -5 1.75 -5.78 Q3.94 -5.4 4.4 -4.2 Q1 -3.3 -1.2 -3.8Z" fill="#baa88d"/>
+    <path d="M-1.05 -.22 Q-1.34 -2.8 -.1 -3.22 Q1.1 -3.77 1.78 -2.12L2.05 -.08Z M2.42 -.16Q2.2 -2.78 3.3 -3.14 Q4.6 -3.4 5.05 -.48L4.91 -.19Z M5.27 -.51Q5.03 -2.57 6.03 -2.72 Q7.08 -2.8 7.17 -1.19L6.85 -.78Z" fill="url(#elephant-foot-nail)" stroke="#897c6a" stroke-width="0.65"/>
+  </g>
 </svg>

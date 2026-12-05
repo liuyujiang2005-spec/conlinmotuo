@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -4 18 21">
-<defs><linearGradient id="elephant-trunk-upper" x2="1" y2=".2"><stop stop-color="#697c7f"/><stop offset=".66" stop-color="#a8aa9f"/><stop offset="1" stop-color="#83928d"/></linearGradient></defs>
-    <path d="M-4.75 -2.1Q-.7 -3.9 5.4 -2.3Q6.3 2.4 5.15 9.3Q4.6 12.2 3.8 14.5Q1.5 16.1 -2.4 15.4Q-4.55 14.6 -4.35 11.3Q-3.45 6 -4.75 -2.1Z" fill="url(#elephant-trunk-upper)"/>
-    <path d="M-4.3 .7Q-3.35 5.8 -4.3 12.2 M5.6 .5Q5.85 6.65 4.2 12.65" fill="none" stroke="#586b6d" stroke-width="1" stroke-linecap="round"/>
-    <path d="M-.5 3.5Q2.5 4.4 5 3.35 M-.7 6Q2.1 6.8 4.8 5.9" fill="none" stroke="#77878b" stroke-width=".7"/>
+  <defs>
+    <linearGradient id="elephant-trunk-hide" x1="0%" y1="55%" x2="100%" y2="35%"><stop offset="0.0" stop-color="#807d73"/><stop offset="0.33" stop-color="#aaa08f"/><stop offset="0.67" stop-color="#b7a58f"/><stop offset="1.0" stop-color="#948778"/></linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-4.9 -2.45Q.15 -4.15 5.35 -2.4 Q6.55 1.05 5.6 6.15 C4.8 9.9 4.55 12.9 3.85 14.65 Q2.25 16.7 -1.4 16.2 Q-4.65 15.6 -4.35 12.7 C-3.7 7.9 -3.9 1.7 -4.9 -2.45Z" fill="url(#elephant-trunk-hide)"/>
+    <path d="M-4.24 1.1Q-3.8 7.4 -4.25 12.9 M5.75 .9Q6.25 5.4 4.67 10.4" fill="none" stroke="#777569" stroke-width="0.81"/>
+    <path d="M-.6 -.1 Q1 -1.1 2.9 -.6 Q4.25 3.6 2.7 7.4L1.45 12.5Q-.4 14.25 -.75 13.35 Q.65 8.5 .6 5.05Z" fill="#c1af97" opacity=".55"/>
+    <path d="M.4 1.8Q2.8 2.3 4.95 1.36 M-1.4 4.4Q2.3 5.38 5.05 4.12 M.55 6.9Q2.53 7.3 4.7 6.12 M-1.1 9.55Q1.65 10.7 3.9 9.45" fill="none" stroke="#948775" stroke-width="0.66"/>
+  </g>
 </svg>

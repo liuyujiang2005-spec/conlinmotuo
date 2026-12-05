@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -28 28 32">
-  <!-- 夜市摊主围裙配饰: 肩上搭一条白底蓝条的毛巾(从背后垂下来)。 -->
-  <g stroke="#2b1b10" stroke-width="0.6" stroke-linejoin="round">
-    <path d="M-1.6 -25 C1.4 -25.6 4 -24.6 4.6 -22.6 L3.4 -21.6 C2.6 -23 0.4 -23.6 -1.8 -23.2 L-7.2 -13.6 L-10.4 -14.8 Z" fill="#ffffff"/>
-    <path d="M-2.6 -22.4 L-8 -13.2 M-4 -23.2 L-9.2 -14.2" fill="none" stroke="#3d7ed6" stroke-width="0.7"/>
-    <path d="M-7.2 -13.6 L-7.8 -12.2 M-8.4 -14 L-9 -12.6 M-9.6 -14.4 L-10.2 -13" fill="none" stroke-width="0.5"/>
+  <defs>
+    <linearGradient id="rider-acc-apron-linen" x1="16%" y1="0%" x2="72%" y2="100%"><stop offset="0.00" stop-color="#fff3d7"/><stop offset="0.50" stop-color="#ded9bd"/><stop offset="1.00" stop-color="#aeb39e"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#rider-acc-apron-linen)" stroke="#838e81" stroke-width="0.78" d="M-1.87-24.09Q.94-25.23 3.14-23.67L4.42-22.46 3.72-21.67Q1.77-23.34.05-22.54Q-.91-21.03-1.59-18.93Q-3.07-15.88-5.48-12.56L-7.68-13.46-9.27-13.69-10.01-14.39Q-7.33-17.54-5.97-20.15Q-4.46-23.31-1.87-24.09Z"/>
+    <path fill="#bec2a8" d="M-4.42-21.59Q-4.23-22.27-3.55-22.74Q-4.87-19.29-7.03-15.64L-8.55-14.18-9.23-14.37Q-5.38-18.95-4.42-21.59Z"/>
+    <path fill="#8a9da2" d="M-7.86-17.34Q-5.72-16.71-4.05-15.55L-4.55-14.69Q-6.06-15.64-8.46-16.57Z"/>
+    <path fill="#597e87" d="M-8.64-16.21Q-6.53-15.28-4.89-14.37L-5.52-13.39Q-7.52-14.53-9.34-15.35Z"/>
+    <path fill="none" stroke="#f2e7c9" stroke-width="0.7" d="M-6.89-18.56Q-4.81-22.55-2.18-23.41"/>
+    <path fill="none" stroke="#c4c6ac" stroke-width="0.7" d="M-5.77-12.72-6.45-11.72 M-7.15-13.22-7.8-12.26 M-8.79-13.69-9.46-12.66"/>
   </g>
 </svg>

@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -22 24 26">
-<defs>
-<linearGradient id="cat-glasses-lens" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#4a4a5a"/><stop offset="0.5" stop-color="#1c1c24"/><stop offset="1" stop-color="#0b0b10"/></linearGradient>
-</defs>
-<g stroke="#2b1b10" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-2,-9.8 Q-5,-10.4 -7.4,-10.6" fill="none" stroke="#14141a" stroke-width="0.9"/>
-<path d="M3.4,-9.8 Q4.1,-10.4 4.8,-9.8" fill="none" stroke="#14141a" stroke-width="0.9"/>
-<path d="M-2.4,-10.4 C-1.2,-11.2 2.2,-11.2 3.4,-10.2 C3.8,-8.4 3,-6.2 0.6,-6 C-1.6,-6 -2.8,-8 -2.4,-10.4 Z" fill="url(#cat-glasses-lens)" stroke-width="0.8"/>
-<path d="M4.8,-10.2 C5.8,-11 7.8,-11 8.6,-10.2 C8.9,-8.6 8.2,-6.6 6.6,-6.4 C5,-6.4 4.4,-8.2 4.8,-10.2 Z" fill="url(#cat-glasses-lens)" stroke-width="0.8"/>
-<path d="M-1.4,-9.6 L0.6,-10.2 M-1.2,-8.2 L1.6,-9.8" fill="none" stroke="#ffffff" stroke-width="0.55" opacity="0.75"/>
-<path d="M5.6,-9.6 L7,-10.1" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.7"/>
-</g>
+  <defs>
+    <linearGradient id="cat-glasses-glass" x1="20%" y1="0%" x2="78%" y2="100%">
+      <stop stop-color="#789298"/><stop offset=".50" stop-color="#334c52"/><stop offset="1" stop-color="#253239"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 0) scale(0.87) translate(0 0)" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="none" stroke="#744f38" stroke-width="0.850" d="M-6.5 -11.45 Q-3.39 -10.4 -.44 -10.54 M4.6 -10.08 Q5.35 -10.85 6.05 -10.19"/>
+    <path fill="url(#cat-glasses-glass)" stroke="#74503c" stroke-width="0.805" d="M5.7 -11 Q6.52 -11.52 7.03 -11.1 Q7.6 -10.38 7.3 -9.13 Q7.01 -8.44 6.32 -8.83 Q5.47 -9.59 5.7 -11Z"/>
+    <path fill="url(#cat-glasses-glass)" stroke="#644736" stroke-width="0.805" d="M-.63 -10.76 C.33 -11.33 3.77 -11.65 4.76 -11.01 Q5.23 -10.06 4.28 -8.71 Q3.46 -7.45 1.78 -7.74 Q.16 -7.95 -.63 -10.76Z"/>
+    <path fill="#c3d5c8" d="M.15 -10.54 Q1.29 -11.03 2.51 -10.94 L.83 -9.55Z M6.09 -10.75 L6.83 -10.87 6.22 -10.2Z"/>
+  </g>
 </svg>

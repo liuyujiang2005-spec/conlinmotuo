@@ -1,8 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -20 32 20">
-  <defs><linearGradient id="cat-body-run-coat" x2=".5" y2="1"><stop stop-color="#ffc477"/><stop offset=".58" stop-color="#ec973f"/><stop offset="1" stop-color="#b96a36"/></linearGradient></defs>
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M-14-11.8 C-14.8-15.1-12.1-18.3-7.4-18.1 C-2.4-18.8 .3-15.7 4-16.1 Q8.5-17.1 10.1-18.3 Q14.5-17.7 14-13.7 Q13.4-10.7 9.6-9.2 L8.6-7.8 Q3.1-9.2.6-10.3 Q-3-11.8-7.1-8.8 Q-11.8-6-14-11.8Z" fill="url(#cat-body-run-coat)" stroke="#6d482f" stroke-width=".84"/>
-    <path d="M3-13.1 Q8-14.6 10.7-17.2 Q14-16.7 13.2-13.9 Q12.9-11.3 8.6-9.1 L8.2-10.3 6.9-9.8Z" fill="#ffe7bd"/>
-    <path d="M-11.9 -15.4 Q-9.4 -15.3 -8.5 -12.4 Q-10.5 -14.2 -12.8 -14.4Z M-9 -16.8 Q-6.7 -16.3 -6.4 -13.1 Q-7.9 -15.1 -10.1 -16.3Z M-5.8 -17.1 Q-3.4 -16.4 -3 -13.6 Q-4.1 -15.4 -6.8 -16.8Z" fill="#a85a31" stroke="none"/>
+  <defs>
+    <linearGradient id="cat-body-run-sun" x1="20%" y1="0%" x2="78%" y2="100%">
+      <stop stop-color="#ffce84"/><stop offset=".50" stop-color="#dc8642"/><stop offset="1" stop-color="#a65d35"/>
+    </linearGradient>
+    <linearGradient id="cat-body-run-cream" x1="20%" y1="0%" x2="78%" y2="100%">
+      <stop stop-color="#fff3d8"/><stop offset=".50" stop-color="#efd3a3"/><stop offset="1" stop-color="#d1a77c"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#cat-body-run-sun)" stroke="#855335" stroke-width="0.83" d="M-14.31 -12.95 Q-14.01 -16.65 -10.1 -17.7 C-6 -19.03 -1.11 -18.06 2.05 -17.21 Q5.95 -17.78 8.18 -18.05 Q11.51 -18.73 12.94 -15.73 Q14.34 -12.6 11.69 -10.43 L9.28 -8.93 Q6.72 -8.19 3.73 -9.51 C.72 -10.6 -2.4 -10.93 -4.71 -10.18 Q-8.78 -7.86 -12.13 -9.16 Q-14.95 -10.33 -14.31 -12.95Z"/>
+    <path fill="#ad6a36" d="M-13.42 -12.85 Q-11.27 -15.34 -8.94 -13.76 Q-7.09 -12.24 -7.97 -10.07 Q-8.73 -11.54 -10.78 -11.45 L-10.18 -12.04 Q-11.66 -12.68 -13.42 -12.05Z"/>
+    <path fill="#f5c588" d="M-6.41 -16.86 Q-1.56 -17.27 1.76 -15.64 Q-2.17 -16.6 -5.07 -15.67Z"/>
+    <path fill="#a76135" d="M-9.76 -17.33 Q-7.17 -16.83 -6.88 -14.01 L-7.74 -14.69 -7.43 -13.58Q-8.66 -15.89 -10.44 -16.78Z M-5.72 -17.51 Q-4.11 -16.48 -3.92 -13.79 Q-5.06 -15.49 -6.59 -16.83Z M-2.23 -17.13 Q-.92 -16.19 -.82 -13.89 Q-1.85 -15.5 -3.08 -16.53Z"/>
+    <path fill="url(#cat-body-run-cream)" d="M-1.9 -11.51 Q1.68 -11.53 5.06 -10.67 Q7.21 -11.45 8.11 -13.04 Q10.71 -13.89 12.33 -14.75 Q13.06 -12.26 11.32 -10.92Q9.09 -8.77 7.02 -9.39 Q1.8 -11.08 -1.9 -10.73Z"/>
+    <path fill="#bd7d48" d="M3.71 -15.26 Q6.26 -17.36 9.28 -16.5 Q7.12 -16.18 5.66 -14.48 L6.51 -14.5 5.02 -13.4Z"/>
   </g>
 </svg>

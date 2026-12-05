@@ -1,25 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -24 28 28">
-<defs>
-  <linearGradient id="rider-cheek" x1="0" y1="0" x2=".85" y2=".88"><stop stop-color="#e7a577"/><stop offset=".45" stop-color="#f2c297"/><stop offset=".78" stop-color="#e5aa7e"/><stop offset="1" stop-color="#c88965"/></linearGradient>
-  <linearGradient id="rider-head-enamel" x2=".65" y2="1">
-    <stop stop-color="#ff9a58"/><stop offset=".46" stop-color="#ec5940"/><stop offset="1" stop-color="#ad3429"/>
-  </linearGradient>
-</defs>
-<g stroke-linejoin="round" stroke-linecap="round">
-  <path d="M-3 -6 Q1 -9 6 -6 L5 1 Q3 3 -2 2 L0 -1Z" fill="#ce916a" stroke="#563b2c" stroke-width="1"/>
-  <path d="M-4 -14 Q3 -20 9 -15 Q11 -14 10.8 -11 L12.7 -8.5 Q13.5 -7.5 11 -7 L10.7 -5 Q11 -2.6 8.5 -2.5 Q4 -2 1 -5 Q-4 -6 -4 -14Z" fill="url(#rider-cheek)" stroke="#51382e" stroke-width="1"/>
-  <path d="M1 -10 Q4 -7 7 -7 Q9 -6 10 -7 Q9 -4 7 -4 Q2 -4 1 -10Z" fill="#db996f"/>
-  <path d="M-3 -12 Q-1 -15 5 -15 L4 -12 Q2 -12 1 -9 L-1 -7Z" fill="#54382c"/>
-  <path d="M5 -11.5 Q8 -13.1 10 -11.5" fill="none" stroke="#56382c" stroke-width="1.15"/>
-  <path d="M5.9 -9.7 Q7.8 -11.5 9.8 -9.7 Q8.1 -8.2 5.9 -9.7Z" fill="#fff1ce"/>
-  <ellipse cx="8.7" cy="-9.9" rx=".9" ry="1.02" fill="#302e29"/>
-  <path d="M7.5 -5.5 Q9 -4.7 10.5 -5.9" fill="none" stroke="#98513c" stroke-width=".68"/>
-  <path d="M-8.4 -6.8 Q-10.9 -11 -8.1 -16.5 Q-5 -22.4 2.2 -22 Q9.5 -22 12.2 -16.2 L13.2 -14.6 Q8 -14.8 2.4 -12.6 Q.3 -11.6 -.8 -6.4 L-3.5 -3.9 Q-6.4 -3.9 -8.4 -6.8Z" fill="url(#rider-head-enamel)" stroke="#44372d" stroke-width="1.15"/>
-  <path d="M-8.9 -12.2 Q-5.8 -18.4 .4 -20.9 Q2.4 -21.4 4.8 -21 Q-1.8 -18.9 -5.5 -13.5Z" fill="#ffe0a1"/>
-  <path d="M-8.4 -9.7 Q-3.2 -12.4 2.5 -13.1 L.3 -11.6 Q-4.6 -10.5 -7.8 -8.8Z" fill="#923b31"/>
-  <path d="M-.7 -12.4 Q4.3 -16.2 11.4 -16.2 L13.3 -14.1 Q7 -14.6 1.3 -11.8Z" fill="#83bbbf" stroke="#3f4341" stroke-width=".8"/>
-  <path d="M1.6 -13.2 Q6 -15.4 8.4 -15.1" fill="none" stroke="#d1eeea" stroke-width=".7"/>
-  <path d="M-3.1 -7.4 Q1.2 -6.8 4.5 -3.6 Q8.6 -2.6 11.6 -4.1 L11.4 -2.8 Q10.3 -.4 6.1 -.8 Q1.1 -1.8 -3.6 -4.6Z" fill="#bf4730" stroke="#49382e" stroke-width=".85"/>
-  <circle cx="-3.5" cy="-7.3" r="1.2" fill="#e4bc7e" stroke="#6e4730" stroke-width=".65"/>
-</g>
+  <defs>
+    <linearGradient id="rider-head-skin" x1="16%" y1="0%" x2="72%" y2="100%"><stop offset="0.00" stop-color="#f5c091"/><stop offset="0.50" stop-color="#d69969"/><stop offset="1.00" stop-color="#af704d"/></linearGradient>
+    <linearGradient id="rider-head-lacquer" x1="16%" y1="0%" x2="72%" y2="100%"><stop offset="0.00" stop-color="#ee8b53"/><stop offset="0.50" stop-color="#cc5534"/><stop offset="1.00" stop-color="#913c30"/></linearGradient>
+    <linearGradient id="rider-head-rim" x1="16%" y1="0%" x2="72%" y2="100%"><stop offset="0.00" stop-color="#5a5d50"/><stop offset="1.00" stop-color="#384340"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#rider-head-skin)" stroke="#825943" stroke-width="0.78" d="M-2.9-8.3C-.8-8.8 2.1-8.1 3.8-5.9L2.8-3.1Q2.2-1.1 3.1.4Q1.3 2.2-1.3 2L-3.7.6Q-1.5-2.4-2.1-4.4Z"/>
+    <path fill="#b67b53" d="M-2.3-6.4Q.3-5.7 3.3-6.4L2.7-3.5Q.3-2.7-1.9-4.2Z"/>
+    <path fill="#393831" d="M-5.1-12C-6.1-9.4-4.8-6.1-4-5L-3.9-6.2-2.7-4.7-2.7-6.7-.6-7.3.9-11.7Z"/>
+    <path fill="url(#rider-head-skin)" stroke="#875b43" stroke-width="0.78" d="M-3.5-13.3C-2.4-16.3 2.6-16.8 5.2-14.3Q6.7-13.1 6.5-10.9L6.6-9.8Q7.3-8.2 8.3-7.6Q8.6-6.9 7-6.7L6.9-5.8 7.1-5.4 6.6-4.9Q6.9-3.7 5.9-3.1Q5.1-2.5 3.6-2.9Q1-3.5-.9-5.6L-2.8-6.9Q-4.9-9.1-3.5-13.3Z"/>
+    <path fill="#c58b60" d="M-1.1-8.4Q.3-7.1 2-7.1Q3.9-7.1 5.4-8Q4.7-6.9 3-6.1L2-5.6Q3.5-3.8 5.8-3.5Q4.7-2.9 3.3-3.5Q.9-4.2-.7-5.9Z"/>
+    <path fill="#f2c69c" d="M2.6-8.4Q3.6-8.6 4.7-8.5L5.7-8.7Q4.7-7.4 2.9-7.5Z"/>
+    <path fill="#3e352c" d="M2.5-11Q4.1-12 5.9-11.7L6-11.1Q4.7-11.2 3-10.4Z"/>
+    <path fill="#573e30" d="M3.6-9.8Q4.8-10.4 6.1-10.1Q5.1-9 3.6-9.8Z"/>
+    <circle cx="5.4" cy="-9.85" r="0.45" fill="#2d302b"/>
+    <path fill="#935b45" d="M6-7Q6.4-7.6 7.1-7.1L7-6.8 6.3-6.7Z M4.7-5.3Q5.5-5.6 6.9-5.6L6.6-5.1Q5.5-4.7 4.7-5.3Z"/>
+    <path fill="#453a2e" d="M-5.8-11.9Q-2.7-13.3.6-12.6L2.4-11.8 1.1-11.6 1.6-11 .3-10.8-.5-8.6-1.8-8.2-4.9-9.2Z"/>
+    <path fill="#dc9c6c" stroke="#855b46" stroke-width="0.7" d="M-2.9-9Q-2.3-10.3-1-9.8Q.1-9.1-.5-7.7Q-.9-6.8-1.5-6.9Q-2.8-7.2-2.9-9Z"/>
+    <path fill="#ad714e" d="M-2.2-8.8Q-1.8-9.6-1.2-9Q-1.7-8.7-1.5-8L-2-7.9Z"/>
+    <path fill="#464432" d="M-3.3-11.7-2.4-11.5-2.9-8.4Q-2.5-6-.2-4.6L2.3-3.8 3.6-3.4 2.3-3Q-1.7-3.7-3.5-6.7Q-4.2-8.7-3.3-11.7Z"/>
+    <path fill="url(#rider-head-lacquer)" stroke="#743e32" stroke-width="0.95" d="M-6.8-9.9C-7.7-12.4-7-15.3-5.4-17.2C-3.6-19.6-.5-20.3 2.1-19.5Q5.7-18.7 7.2-15.5L8.6-14.7 8.7-14Q7-13.5 4.8-13.3Q1.9-13.2-.6-12.3Q-2-12-3.1-10.6L-4.6-8.8Q-6-8.1-6.8-9.9Z"/>
+    <path fill="#ffe0a9" d="M-6.2-14.8Q-4.8-18.4-1.4-19.1Q.2-19.5 1.8-19.1Q-1.8-18.7-4-15.8L-4.9-14.1Z"/>
+    <path fill="#357071" d="M-6.7-12.7Q-3.2-17-.5-18.2Q-3.1-16-5.1-12.5L-6.7-11.3Z"/>
+    <path fill="#963e30" d="M-6.6-10.7Q-3.8-14.1-.4-14.7Q1.5-15.2 5.4-15.1L6.8-14.6 2.8-13.6-1-12.6-4.6-9.1Q-6.2-8.5-6.6-10.7Z"/>
+    <path fill="url(#rider-head-rim)" stroke="#5a4838" stroke-width="0.7" d="M-.7-13.3Q2.8-14.9 6.7-15.1L9.1-14.8Q9.9-14.3 8.9-13.9Q4.8-13.5 1.2-12.8L-.6-12.4Z"/>
+    <circle cx="-4.6" cy="-10.6" r="0.65" fill="#e4b779"/>
+  </g>
 </svg>

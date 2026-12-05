@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -4 17 8">
-<g stroke-linejoin="round" stroke-linecap="round">
-  <path d="M-1.5 -1.8 Q1.1 -2.8 4.1 -1.9 L8 -1.25 8.4 1.4 Q5.1 1.2 1.6 2.15 Q-.7 2.7 -2 1.5Z" fill="#eab084"/>
-  <path d="M-1.3 1.7 Q2.3 1.7 4.6 .6 L7.8 .35 8.2 1.5 Q3.8 1.65 1.1 2.4 Q-.5 2.7 -1.3 1.7Z" fill="#b77d57"/>
-  <path d="M.5 -2.23 Q2.4 -2.45 4.4 -1.85 L7.7 -1.28 M-.2 2.28Q2.1 2.5 4.9 1.65L7.9 1.45" fill="none" stroke="#684832" stroke-width=".7"/>
-  <path d="M6.5 -1.8 Q8.1 -2 9.1 -2.5 Q10.8 -3.45 12.1 -2.1 Q13.4 -1.2 13.25 .15 L12.8 1.48 11.5 1.6 Q10.6 3.4 9.35 2.75 L8.25 1.8 6.65 1.85Z" fill="#51483c" stroke="#352e29" stroke-width=".85"/>
-  <path d="M8.6 -1.9Q11.1 -3.3 12.1 -1.2L10 -1.65 8.6 -.7Z" fill="#a58964"/>
-  <path d="M10.5 .1 Q11.1 .25 11.5 1.6" fill="none" stroke="#2f3029" stroke-width=".7"/>
-</g>
+  <defs>
+    <linearGradient id="rider-forearm-skin" x1="16%" y1="0%" x2="72%" y2="100%"><stop offset="0.00" stop-color="#efb98b"/><stop offset="0.50" stop-color="#d89b6b"/><stop offset="1.00" stop-color="#b97c51"/></linearGradient>
+    <linearGradient id="rider-forearm-glove" x1="16%" y1="0%" x2="72%" y2="100%"><stop offset="0.00" stop-color="#7f775c"/><stop offset="0.50" stop-color="#514d40"/><stop offset="1.00" stop-color="#373b34"/></linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#rider-forearm-skin)" stroke="#875b42" stroke-width="0.72" d="M-2.15-.35Q-2.05-1.9-.4-2.17Q1.3-2.4 3.4-1.95Q5-1.6 7.55-1.26L8.8-1.1 8.65 1.27Q6.05 1.04 4.5 1.51Q1.4 2.62-.5 2.22Q-2.1 1.8-2.15-.35Z"/>
+    <path fill="#be8055" d="M-.55 1.8Q1.4 1.83 3.3.85Q5.05-.05 7.8-.06L7.65.88Q5.5.75 3.95 1.37Q.5 2.65-.55 1.8Z"/>
+    <path fill="#f4c697" d="M-.85-1.4Q.45-2.05 2.2-1.71L4.6-1.1Q1.58-1.32-.4-.8Z"/>
+    <path fill="url(#rider-forearm-glove)" stroke="#3f4036" stroke-width="0.75" d="M7.25-1.72Q8.45-1.53 9.2-2.2L10.35-2.88Q11.23-3.2 11.82-2.37L12.63-1.71Q13.14-1.43 13.17-.71L13.01.53Q12.97 1.25 12.27 1.51L11.6 1.4Q11.1 2.64 10.3 2.63L9.33 2.31 8.52 1.42 7.22 1.54Q6.69.2 7.25-1.72Z"/>
+    <path fill="#9b906c" d="M7.5-1.47Q8.63-1.51 8.92-1.65L8.5 1.22 7.49 1.27Z"/>
+    <path fill="#aca180" d="M9-1.38 10.55-2.39Q11.05-2.57 11.76-1.84L12.58-1.24 11.36-1.42 10.97-.95 10.54-1.43Z"/>
+    <path fill="none" stroke="#48483e" stroke-width="0.7" d="M9.5.36Q10.47.26 11.06 1.05 M11.6-.5 12.53.19"/>
+  </g>
 </svg>

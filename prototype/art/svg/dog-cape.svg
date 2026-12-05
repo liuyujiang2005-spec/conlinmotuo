@@ -1,14 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -28 32 30">
-<defs>
-<linearGradient id="dog-cape-cloth" x1="0.8" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#a065d8"/><stop offset="0.5" stop-color="#7b3fbf"/><stop offset="1" stop-color="#57288f"/></linearGradient>
-<radialGradient id="dog-cape-gold" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#fff2a8"/><stop offset="0.5" stop-color="#f6c945"/><stop offset="1" stop-color="#c58a12"/></radialGradient>
-</defs>
-<g stroke="#2b1b10" stroke-linejoin="round" stroke-linecap="round">
-<path d="M8.6,-21.6 C5,-24.4 -0.4,-23.8 -4.6,-21.2 C-9.2,-18.2 -12.8,-13.8 -14.6,-9 Q-12.6,-8.6 -11.6,-10.2 Q-10,-8.6 -8.2,-10.6 Q-6.2,-9.4 -4.8,-11.6 Q-2.8,-10.8 -1.6,-13.2 C1.6,-14.6 5,-17.4 8.6,-21.6 Z" fill="url(#dog-cape-cloth)" stroke-width="1"/>
-<path d="M-9.6,-15.6 C-6.6,-19.4 -2.4,-22 2.4,-22.4" fill="none" stroke="#c9a2f0" stroke-width="0.8" opacity="0.8"/>
-<path d="M-6.4,-12.6 C-4.2,-15.6 -1.4,-18 2,-19.6 M-10.6,-11.6 C-9,-14 -7.4,-15.6 -5.6,-17" fill="none" stroke="#4a1f7d" stroke-width="0.6" opacity="0.6"/>
-<path d="M-13.4,-9.6 Q-12.4,-9.4 -11.6,-10.6 Q-10,-9.2 -8.2,-11.2 Q-6.2,-10 -4.8,-12.2 Q-2.8,-11.4 -1.8,-13.6" fill="none" stroke="#f6c945" stroke-width="0.6"/>
-<circle cx="8.4" cy="-20.6" r="1.5" fill="url(#dog-cape-gold)" stroke-width="0.75"/>
-<circle cx="8" cy="-21" r="0.4" fill="#fff" opacity="0.85" stroke="none"/>
-</g>
+  <defs>
+    <linearGradient id="dog-cape-silk" x1="20%" y1="0%" x2="78%" y2="100%">
+      <stop stop-color="#b18bac"/><stop offset=".50" stop-color="#826484"/><stop offset="1" stop-color="#5a485f"/>
+    </linearGradient>
+    <linearGradient id="dog-cape-brass" x1="20%" y1="0%" x2="78%" y2="100%">
+      <stop stop-color="#ffdfa2"/><stop offset=".50" stop-color="#c79b5e"/><stop offset="1" stop-color="#8b6c47"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#dog-cape-silk)" stroke="#62495f" stroke-width="0.83" d="M8.21 -21.72 Q5.88 -22.75 3.31 -22.46 Q-1.14 -22.05 -5.75 -19.26 Q-11.28 -16.01 -14.95 -12.83 Q-12.7 -12.61 -11.13 -12.65 L-12.72 -11.03 Q-9.71 -11.03 -6.8 -12.45 Q-5.17 -12.8 -3.56 -12.58 Q-1.91 -12.5 -.38 -14.02 Q1.67 -16.07 3.89 -16.61 Q6.12 -17.59 7.76 -19.5 Q8.41 -20.32 8.21 -21.72Z"/>
+    <path fill="#ab88a3" d="M-11.34 -14.24 Q-7.15 -17.22 -3.27 -19.05 Q.02 -20.59 4.42 -21.33 Q-.47 -19.71 -2.88 -17.73 Q-5.6 -15.84 -8.27 -14.81 L-7.28 -15.83Z"/>
+    <path fill="#695268" d="M-8.42 -12.32 Q-4.93 -14.39 -2.53 -16.6 Q.33 -19.35 5.42 -20.48 Q2.48 -19.64 -.56 -16.86 Q-2.88 -14.71 -4.21 -13.57Z"/>
+    <path fill="#cfb184" d="M-11.86 -11.52 Q-9.25 -11.8 -6.72 -13.06 Q-5.15 -13.56 -3.77 -13.22 Q-2.08 -12.91 -.69 -14.45 Q1.01 -16.15 2.82 -16.68 Q.99 -15.58 -.59 -13.88 Q-2.05 -12.47 -3.92 -12.78 Q-5.38 -13.03 -6.74 -12.58 Q-9.59 -11.25 -11.86 -11.14Z"/>
+    <path fill="url(#dog-cape-brass)" stroke="#8d725b" stroke-width="0.74" d="M6.38 -21.6 Q7.23 -22.6 8.32 -22.14 Q9.33 -21.59 9.12 -20.58 Q8.86 -19.59 7.8 -19.49 Q6.72 -19.54 6.28 -20.37 Q5.98 -20.99 6.38 -21.6Z"/>
+    <path fill="#fae6b6" d="M6.89 -21.39 Q7.36 -21.96 7.9 -21.75 Q7.59 -21.17 6.96 -20.99Z"/>
+  </g>
 </svg>

@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -2 6 18">
-  <path d="M-2.5-1.5Q-2.2 1.1-2.5 3.6Q-2.6 6-1 8.7L-.9 10.9L-2.5 13.1Q-2.9 14.4-1.4 14.4L1.1 14.2Q2.1 13.6 1.8 12L1.2 9.9Q.8 8.3 1.8 6.4Q2.9 4 2.1 1L2-1.5" fill="#634332" stroke="#382922" stroke-width=".8" stroke-linejoin="round"/>
-  <path d="M-1.9.1Q.3.8.6 3.7L-.4 7.1Q-1.4 5.9-1.9 4.3Z" fill="#a06c46"/>
-  <path d="M-.9 10.8Q-.2 11.9 1.5 11.2L1.8 12.6Q2.2 14.3.7 14.4L-1.9 14.7Q-3 14.3-2.4 13.2Z" fill="#352820"/>
-  <path d="M-1.4 13.8L-.6 12.4" fill="none" stroke="#b19a77" stroke-width=".5"/>
+  <defs>
+    <linearGradient id="boar-leg-coat" x1="16%" y1="0%" x2="77%" y2="100%"><stop offset="0.0" stop-color="#a18561"/><stop offset="0.33" stop-color="#8a6b50"/><stop offset="0.67" stop-color="#644f40"/><stop offset="1.0" stop-color="#57483b"/></linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-2.61 -.92 Q-.87 -1.83 1.63 -1.16 Q2.68 .73 2.25 3.38 C2.12 4.85 .92 6.63 .35 7.68 Q-.34 9.14 .35 10.92 L1.29 12.24 Q1.95 13.51 1.03 14.31 L-2.32 14.75 Q-2.91 14.65 -2.67 13.68 L-1.27 11.52 Q-1.57 9.34 -2.38 7.95 Q-2.83 6.85 -2.16 5.57 C-1.3 3.82 -2.06 1.12 -2.61 -.92Z" fill="url(#boar-leg-coat)" stroke="#584a3c" stroke-width="0.73"/>
+    <path d="M-1.58 -.55 Q.58 -.62 1.18 .2 C1.66 2.23 .66 4.86 -.82 6.23 L-1.71 6.24 Q-.38 4.02 -1.4 1.78Z" fill="#b09268"/>
+    <path d="M-1.36 9.72l1.6 .29 .45 1.21 -1.48 -.13 -.56 1.59 -.73 -.22Z" fill="#685444"/>
+    <path d="M-1.42 11.78 Q-.12 12.23 1.19 11.64 L1.87 13.32 Q1.78 14.21 .35 14.46 L-.8 14.52 -.35 13.32 -1.48 14.6 -2.62 14.8 Q-2.86 13.92 -2.02 12.91Z" fill="#494238" stroke="#5c5143" stroke-width="0.7"/>
+    <path d="M-2.03 13.51l.75 -.79 M.21 13.23l.52 -.62" fill="none" stroke="#a39273" stroke-width="0.66"/>
+  </g>
 </svg>

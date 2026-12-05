@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -6 18 24">
-  <defs><linearGradient id="dog-foreleg-fur" x2="60%" y2="100%"><stop stop-color="#d08b50"/><stop offset="1" stop-color="#a36b42"/></linearGradient></defs>
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M-3.1-2.6 Q-.4-5.1 2.4-3.4 Q4.2-2.1 2.9 1.9 L2.2 5.9 3.3 11.8 Q3.5 13.8 5 13.8 L7.7 14.3 Q9.2 15.2 8.3 16.6 Q5.3 17.7 2.3 16.5 Q1.2 16 .8 14.6 L-1.6 7.1 Q-3.8 4.9-3.1-2.6Z" fill="url(#dog-foreleg-fur)" stroke="#65452e" stroke-width=".76"/>
-    <path d="M.2 12 Q2 12.4 3.2 11.6 L3.8 13.4 7.4 14.4 Q8.9 15 8.1 16.2 Q5.5 17.1 2.5 16Z" fill="#f7ddad"/>
+  <defs>
+    <linearGradient id="dog-foreleg-hide" x1="20%" y1="0%" x2="78%" y2="100%">
+      <stop stop-color="#deab75"/><stop offset=".50" stop-color="#b37b4e"/><stop offset="1" stop-color="#896144"/>
+    </linearGradient>
+    <linearGradient id="dog-foreleg-buff" x1="20%" y1="0%" x2="78%" y2="100%">
+      <stop stop-color="#fae7be"/><stop offset=".50" stop-color="#e3c49b"/><stop offset="1" stop-color="#c09874"/>
+    </linearGradient>
+  </defs>
+  <g transform="matrix(1 0 0.215 1 0 0)" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#dog-foreleg-hide)" stroke="#78533e" stroke-width="0.73" d="M-2.56 -1.9 C-1.42 -3.39 1.15 -2.97 2.03 -1.38 Q2.99 .52 1.82 3.46 Q.96 5.89 .61 8.14 L-.01 12.42 Q-.27 14.3 .81 14.98 Q1.45 15.28 3.02 15.42 Q4.19 15.55 4.25 16.25 Q4.04 16.96 2.99 16.91 L.39 16.95 Q-1.33 16.74 -1.67 15.77 L-2.33 13.08 Q-1.94 10.06 -2.22 8.28 L-2.62 5.99 Q-3.18 5.39 -3.18 4.56 Q-3.05 2.44 -2.95 .77 Q-3.13 -.82 -2.56 -1.9Z"/>
+    <path fill="#c09266" d="M-2.4 -.72 Q-.71 -2.22 .68 -.94 Q-.58 1.33 -1.12 3.99 Q-1.69 2.29 -2.09 1.61Z"/>
+    <path fill="#a57c59" d="M-2.69 5.07 Q-1.62 4.46 -.64 4.66 Q-1.46 5.48 -1.84 6.23Z"/>
+    <path fill="url(#dog-foreleg-buff)" d="M-1.68 11.64 L-.93 12.15 -.46 11.84 Q-1.22 14.68 .69 15.35 Q1.42 15.65 3.02 15.74 Q3.83 15.88 3.88 16.38 Q3.3 16.72 1.87 16.55 Q.23 16.69 -.57 16.23 Q-1.13 15.98 -1.28 15.3 L-1.85 13.14Z"/>
+    <path fill="#8b6e55" d="M1.3 16.61 Q1.11 15.98 1.62 15.77 Q1.47 16.23 1.88 16.61Z M2.47 16.62 Q2.36 16.08 2.87 15.92 Q2.74 16.23 3.05 16.55Z"/>
   </g>
 </svg>

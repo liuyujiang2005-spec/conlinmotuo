@@ -1,18 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -14 27 33">
   <defs>
-    <linearGradient id="elephant-ear-rim" x1=".1" y1=".04" x2=".74" y2=".93"><stop stop-color="#c1bcaa"/><stop offset=".42" stop-color="#a7a99f"/><stop offset=".72" stop-color="#999e99"/><stop offset="1" stop-color="#788b8c"/></linearGradient>
-    <linearGradient id="elephant-ear-membrane" x1=".66" y1=".01" x2=".22" y2=".92"><stop stop-color="#8d9694"/><stop offset=".39" stop-color="#a79a94"/><stop offset=".71" stop-color="#b79487"/><stop offset="1" stop-color="#c2a492"/></linearGradient>
-    <linearGradient id="elephant-ear-curl" x1="0" y1=".8" x2="1" y2="0"><stop stop-color="#82908c"/><stop offset=".65" stop-color="#647a7e"/><stop offset="1" stop-color="#969f98"/></linearGradient>
+    <linearGradient id="elephant-ear-skin" x1="16%" y1="0%" x2="77%" y2="100%"><stop offset="0.0" stop-color="#bbb19d"/><stop offset="0.33" stop-color="#afa18f"/><stop offset="0.67" stop-color="#a39487"/><stop offset="1.0" stop-color="#817d74"/></linearGradient>
+    <linearGradient id="elephant-ear-inside" x1="16%" y1="0%" x2="77%" y2="100%"><stop offset="0.0" stop-color="#bbab96"/><stop offset="0.5" stop-color="#b59a86"/><stop offset="1.0" stop-color="#988077"/></linearGradient>
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2.3 -7.0C-2 -12.8 -11.15 -12.85 -17.2 -9.2Q-21.1 -6.6 -19.25 -1.35L-19.8 .85Q-18.95 4.1 -16.7 6.25L-16.8 7.7Q-14.25 9.55 -13.2 10.1Q-10.2 12.05 -8.9 15.2Q-7.85 17.3 -6.25 16.6C-2.95 15.1 -4.05 10.95 -2.75 7.2Q-1.65 4.55 1.0 1.25Q4.3 -2.1 2.3 -7Z" fill="#5f7377" opacity=".68" transform="translate(.65 1.1)"/>
-    <path d="M2.15 -7C-1.55 -11.85 -10.25 -13.2 -16.75 -9.65Q-20.6 -7.3 -19.4 -2.8Q-19.15 -1.05 -18.75 .05L-19.5 1.05Q-18.7 4.15 -16.55 5.9L-16.95 7.15Q-15.1 9.0 -12.8 10.0C-10.4 11.3 -9.85 13.95 -8.75 15.45Q-7.2 17.65 -5.65 15.6C-3.75 13.3 -3.85 10.2 -2.7 7.1Q-1.7 4.5 1.35 .55Q4.35 -2.9 2.15 -7Z" fill="url(#elephant-ear-rim)" stroke="#536467" stroke-width="1.02"/>
-    <path d="M-17.95 -5.7Q-16.1 -10.6 -9.75 -10.55Q-3.8 -11.05 .8 -6.45Q-4.2 -9.1 -8.65 -8.3Q-14.65 -8.75 -17.95 -5.7Z" fill="#cec1a9"/>
-    <path d="M-17.2 -4.3Q-12.35 -8.35 -6.3 -6.7Q-2.9 -6.0 -.65 -3.35Q-4.55 -1.35 -5.9 2.65C-8.6 5.6 -8.1 9.15 -8.9 13.3Q-10.7 9.85 -13.7 8.2Q-16.1 6.8 -16.1 4.1L-17.35 3.45Q-18.2 1.95 -17.5 .65L-18.0 -.6Z" fill="url(#elephant-ear-membrane)"/>
-    <path d="M1.15 -3.4Q.45 .05 -2.45 3.55C-5.9 7.35 -5.05 12.25 -7.45 15.25Q-6.05 12 -6.9 8.65Q-7.1 5.35 -4.6 2.1Q-2.5 -.35 1.15 -3.4Z" fill="url(#elephant-ear-curl)"/>
-    <path d="M-15.85 -.75Q-14.25 -3.0 -11.75 -2.75L-10.35 -2.1Q-9.35 -1.8 -8.1 -2.55Q-8.3 -.2 -10.8 1.45Q-12.7 3.0 -12.85 5.6Q-15.85 4.1 -16.25 1.65Z" fill="#bb9d8c"/>
-    <path d="M-15.0 1.2Q-13.9 .3 -12.8 .9Q-12.4 2.15 -13.55 2.8Q-14.7 2.65 -15 1.2Z M-12.75 4.05Q-12.05 3.4 -11.15 4.15L-11.5 5.5 -12.75 5.0Z M-15.4 -2.1Q-14.1 -2.65 -13.55 -1.8L-14.3 -.95 -15.35 -1.2Z" fill="#d0af99" opacity=".95"/>
-    <path d="M-6.3 -5.9Q-3.65 -5.4 -2.55 -4.25 M-4.55 1.25Q-6.85 3.2 -7.8 6.05" fill="none" stroke="#7f8884" stroke-width=".72"/>
-    <path d="M-16.35 -6.05Q-14.7 -7.85 -11.2 -8.35" fill="none" stroke="#d7c6ac" stroke-width=".71"/>
+    <path d="M2.2 -7.4 Q-1.4 -11.4 -7.9 -11.6 C-12.4 -11.7 -17.9 -10.6 -18.8 -6.1 Q-19.3 -2.8 -17.7 -.45 L-17.9 1.4 Q-17.2 3.2 -15.4 4.8 L-15.5 6 Q-14.7 7.8 -12.7 8.9 C-10.4 10.5 -9.4 13.6 -6.7 14.8 Q-4.4 15.7 -3.9 11.6 C-3.6 6.1 -1.4 3.3 1.4 .8 Q4.1 -2.6 2.2 -7.4Z" fill="url(#elephant-ear-skin)" stroke="#716e62" stroke-width="0.86"/>
+    <path d="M-16.9 -7.7 Q-13.2 -10.7 -7.4 -10.1 Q-3.4 -10 -.7 -7.9 C-7.8 -10.2 -12.7 -7.9 -16.1 -5.5Z" fill="#d2c2a4"/>
+    <path d="M-16.7 -4.6 C-13.4 -8.2 -7.3 -8.4 -2.4 -5.1 C-6.8 -4.5 -8.5 .5 -9.1 3.4 Q-10.4 7.6 -7.8 12 Q-11.3 9.3 -12.7 7.1 Q-16 5.2 -16.1 2.9 Q-15.5 1.8 -16.5 .7 Q-17.3 -2.1 -16.7 -4.6Z" fill="url(#elephant-ear-inside)"/>
+    <path d="M1.9 -5.3 C.9 1.2 -6 2.4 -5.8 10.2 Q-5.7 12.9 -6.4 14.3 Q-8.3 11 -7.7 7.4 C-7.3 1.4 -2.7 -.2 1.9 -5.3Z" fill="#8a8479"/>
+    <path d="M-15.1 -2.2 Q-12 -5.2 -7.9 -5.2 M-12.1 1.7 Q-11 -.7 -8.6 -1.9 M-4.8 -7.15 Q-2.5 -6.7 -1.3 -5.8" fill="none" stroke="#a18c7a" stroke-width="0.72"/>
+    <path d="M-16.2 -.3l1.6 -.4 .6 .43 -.9 .77 -1.07 .12Z M-14.3 2.1l1.1 -.23 .62 .55 -.74 .68 -.94 -.24Z M-13.7 4.2q1.9 -.23 1.3 1.05 -.85 .5 -1.3 -1.05Z" fill="#ccae93"/>
+    <path d="M-15.25 -4.42q2.5 -2.4 5.68 -2.6 M-14.35 -3.01q1.65 -1.5 3.42 -2.01 M-12.16 3.85q.95 -2.47 2.25 -3.8 M-9.88 8.79q-.43 -2.25 .37 -3.58" fill="none" stroke="#9a8977" stroke-width="0.59" opacity=".83"/>
   </g>
 </svg>
