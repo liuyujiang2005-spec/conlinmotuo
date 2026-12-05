@@ -910,7 +910,7 @@ await checkAsync('an interrupted, rejected, duplicated or stale ad cannot spend 
 registerDailyChecks(check, rideArt);
 await registerDailyPersistenceChecks(checkAsync, rideArt);
 registerCourseFeelChecks(check, core, config, simMod, botStep, rideArt);
-registerRideAudioChecks(check, root);
+await registerRideAudioChecks(check, root, checkAsync);
 
 check('Cocos preview: palette changes reuse canvases and keep the visible working set', () => {
     const fixture = path.join(outDir, 'tint-check.cjs');

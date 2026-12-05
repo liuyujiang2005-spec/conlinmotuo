@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { renderMusic, sampleRate } from '../tools/ride-music.mjs';
-import { effectSampleRate } from '../tools/ride-effects.mjs';
+import { effectSampleRate, effectNames, renderEffect } from '../tools/ride-effects.mjs';
 
 function captureMix(RideAudio, store) {
     const music = [], engine = [], cues = [], stopped = [];
@@ -17,49 +19,71 @@ function captureMix(RideAudio, store) {
     return {mix, music, engine, cues, stopped};
 }
 
-export function registerRideAudioChecks(check, root) {
+export async function registerRideAudioChecks(check, root, checkAsync) {
     const context = vm.createContext({ window: {} });
     vm.runInContext(readFileSync(path.join(root, 'prototype/sim.js'), 'utf8'), context);
     const { RideAudio, RideHaptics, WebRideAudio, MUSIC_VOLUME } = context.JMSim;
 
-    check('the shipped soundtrack matches the original score and loops at a quiet boundary', () => {
-        const dir = path.join(root, 'assets/resources/sound');
-        const wav = readFileSync(path.join(dir, 'trail-music.wav'));
-        assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
-        assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
-        assert.equal(wav.readUInt16LE(20), 1);
-        assert.equal(wav.readUInt16LE(22), 1);
-        assert.equal(wav.readUInt32LE(24), sampleRate);
-        assert.equal(wav.readUInt16LE(34), 16);
-        const score = renderMusic();
-        assert.equal(wav.readUInt32LE(40), score.length * 2);
-        assert.equal(wav.length, 44 + score.length * 2);
-        const pcm = Buffer.alloc(score.length * 2);
-        let peak = 0;
-        for (let i = 0; i < score.length; i++) {
-            pcm.writeInt16LE(score[i], i * 2);
-            peak = Math.max(peak, Math.abs(score[i]));
+    const soundDir = path.join(root, 'assets/resources/sound');
+    const tracks = ['trail-music', ...effectNames];
+    const original = id => id === 'trail-music' ? renderMusic() : renderEffect(id);
+    const rate = id => id === 'trail-music' ? sampleRate : effectSampleRate;
+
+    check('all eleven AAC assets declare their playable sample range and match the offline effect bank', () => {
+        vm.runInContext(readFileSync(path.join(root, 'prototype/ride-effects.js'), 'utf8'), context);
+        vm.runInContext(readFileSync(path.join(root, 'prototype/ride-music.js'), 'utf8'), context);
+        const bank = context.window.JMRideEffects;
+        assert.deepEqual(Object.keys(bank).sort(), [...effectNames].sort());
+        assert.deepEqual(readdirSync(soundDir).filter(n => !n.startsWith('.') && !n.endsWith('.meta')).sort(),
+            tracks.map(n => n + '.m4a').sort());
+        let compressed = 0, raw = 0;
+        for (const id of tracks) {
+            const encoded = readFileSync(path.join(soundDir, id + '.m4a'));
+            const frames = original(id).length;
+            assert.equal(encoded.toString('ascii', 4, 8), 'ftyp', id);
+            assert.ok(encoded.includes('mp4a') && encoded.includes('esds'), id + ' AAC track');
+            const edit = encoded.indexOf('elst'), movie = encoded.indexOf('mvhd');
+            assert.ok(edit > 0 && movie > 0, id + ' missing trim metadata');
+            assert.equal(encoded.readUInt8(edit + 4), 0, id + ' edit version');
+            assert.equal(encoded.readUInt32BE(edit + 8), 1, id + ' one playable segment');
+            assert.ok(encoded.readInt32BE(edit + 16) > 0, id + ' leading encoder delay excluded');
+            const length = encoded.readUInt32BE(edit + 12) / encoded.readUInt32BE(movie + 16);
+            assert.ok(Math.abs(length * rate(id) - frames) < 1, id + ' trim must retain the original length');
+            const offline = id === 'trail-music' ? context.window.JMRideMusic : bank[id];
+            assert.deepEqual(Buffer.from(offline, 'base64'), encoded);
+            compressed += encoded.length;
+            raw += 44 + frames * 2;
         }
-        assert.deepEqual(wav.subarray(44), pcm);
-        assert.ok(peak > 0 && peak < 32767);
-        assert.ok(Math.abs(score[0] - score.at(-1)) < peak / 100, 'click at the loop seam');
+        assert.ok(compressed < .3 * raw, 'compressed audio package should be below 30% of PCM');
     });
 
-    check('offline and native releases include exactly the same engine, four calls, contacts and coins', () => {
-        const dir = path.join(root, 'assets/resources/sound');
-        const ids = ['engine','cat','dog','eagle','elephant','impact','block','crush','coin','coin-high'];
-        vm.runInContext(readFileSync(path.join(root, 'prototype/ride-effects.js'), 'utf8'), context);
-        const packed = context.window.JMRideEffects;
-        assert.deepEqual(Object.keys(packed).sort(), [...ids].sort());
-        assert.deepEqual(readdirSync(dir).filter(name => name.endsWith('.wav')).sort(),
-            [...ids, 'trail-music'].map(id => id + '.wav').sort());
-        for (const id of ids) {
-            const wav = readFileSync(path.join(dir, id + '.wav'));
-            assert.equal(wav.readUInt32LE(24), effectSampleRate);
-            assert.equal(wav.readUInt16LE(22), 1);
-            assert.equal(wav.readUInt16LE(34), 16);
-            assert.deepEqual(Buffer.from(packed[id], 'base64'), wav.subarray(44));
-        }
+    if (process.platform === 'darwin') check('Core Audio preserves clip timing and loudness, including both loop boundaries', () => {
+        const temp = mkdtempSync(path.join(tmpdir(), 'jungle-loop-'));
+        try {
+            for (const id of tracks) {
+                const wav = path.join(temp, id + '.wav');
+                execFileSync('/usr/bin/afconvert', ['-f','WAVE','-d','LEI16',path.join(soundDir, id + '.m4a'),wav]);
+                const bytes = readFileSync(wav);
+                let pos = 12;
+                while (pos + 8 <= bytes.length && bytes.toString('ascii', pos, pos + 4) !== 'data') {
+                    const size = bytes.readUInt32LE(pos + 4);
+                    pos += 8 + size + size % 2;
+                }
+                const ref = original(id);
+                assert.equal(bytes.readUInt32LE(pos + 4), ref.length * 2, id + ' no leading or trailing frames');
+                const pcm = i => bytes.readInt16LE(pos + 8 + i * 2);
+                let dot = 0, signal = 0, decoded = 0;
+                for (let i = 0; i < ref.length; i++) {
+                    const a = ref[i], b = pcm(i);
+                    dot += a * b; signal += a * a; decoded += b * b;
+                }
+                assert.ok(dot / Math.sqrt(signal * decoded) > .97, id + ' phase alignment and sound');
+                assert.ok(Math.abs(10 * Math.log10(decoded / signal)) < 1, id + ' loudness');
+                if (id === 'trail-music' || id === 'engine') {
+                    assert.ok(Math.abs((pcm(0) - pcm(ref.length - 1)) - (ref[0] - ref.at(-1))) < 2000, id + ' seam');
+                }
+            }
+        } finally { rmSync(temp, {recursive: true, force: true}); }
     });
 
     check('a saved mute, pause or hidden page silences both loops and any playing cues', () => {
@@ -173,33 +197,41 @@ export function registerRideAudioChecks(check, root) {
         assert.deepEqual(stopped, ['stop']);
     });
 
-    check('the web player keeps its position when paused and ignores a late play resolution', () => {
-        let onPlay, plays = 0;
-        const track = {
-            paused: true, currentTime: 0,
-            play() {
-                plays++;
-                this.paused = false;
-                return {then(fn) { onPlay = fn; return Promise.resolve(); }};
+    await checkAsync('the web score resumes from the same sample position and paused decodes stay silent', async () => {
+        const starts = [], stops = [], gains = [];
+        let finish, readCount = 0, disposed = 0;
+        const tick = () => new Promise(resolve => setImmediate(resolve));
+        const audioContext = {
+            state: 'running', currentTime: 0, addEventListener() {}, removeEventListener() {},
+            decodeAudioData() { return Promise.resolve({duration: 57.6}); },
+            createGain() {
+                const node = {gain: {}, connect() {}, disconnect() {}};
+                gains.push(node);
+                return node;
             },
-            pause() { this.paused = true; }, removeAttribute() {}, load() {},
+            createBufferSource() {
+                return {connect(node) { return node; }, disconnect() {}, start(_when, offset) {
+                    assert.equal(this.loop, true); starts.push(offset);
+                }, stop() { stops.push(true); }};
+            },
         };
-        const player = new WebRideAudio(track);
-        assert.equal(track.loop, true);
-        assert.equal(track.volume, MUSIC_VOLUME);
+        const player = new WebRideAudio({unlock: () => audioContext, dispose: () => disposed++}, () => {
+            readCount++;
+            return new Promise(resolve => { finish = resolve; });
+        });
+        player.setPlaying(true); player.retry(); player.setPlaying(false);
+        finish(new ArrayBuffer(4)); await tick();
+        assert.deepEqual(starts, []);
+        player.setPlaying(true); player.retry();
+        assert.deepEqual(starts, [0]);
+        assert.equal(gains[0].gain.value, MUSIC_VOLUME);
+        audioContext.currentTime = 65.6;
+        player.setPlaying(false); audioContext.currentTime = 100;
         player.setPlaying(true);
-        player.retry();
-        assert.equal(plays, 1);
-        track.currentTime = 8;
-        player.setPlaying(false);
-        onPlay();
-        player.retry();
-        assert.equal(track.paused, true);
-        player.setPlaying(true);
-        assert.equal(track.currentTime, 8);
-        assert.equal(plays, 2);
-        player.dispose();
-        assert.equal(track.paused, true);
+        assert.ok(Math.abs(starts[1] - 8) < 1e-10);
+        assert.equal(readCount, 1);
+        player.dispose(); player.dispose(); player.retry();
+        assert.equal(stops.length, 2); assert.equal(disposed, 1);
     });
 
     check('tactile impact and boarding feedback stays independent of the music source', () => {

@@ -4,6 +4,8 @@
 // 不是真引擎: 渲染细节 / 平台 API 以真机为准。
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { PreviewAudioLoop } from './audio-loop';
+
 type Handler = { cb: (...a: any[]) => void; target?: any };
 
 export const _decorator = {
@@ -199,6 +201,7 @@ export class AudioClip { name = ''; url = ''; }
 export class AudioSource extends Component {
     private track: AudioClip | null = null;
     private media: HTMLAudioElement | null = null;
+    private bufferLoop?: PreviewAudioLoop;
     private gain = 1;
     loop = false;
     playOnAwake = false;
@@ -207,19 +210,25 @@ export class AudioSource extends Component {
     set volume(value: number) {
         this.gain = value;
         if (this.media) this.media.volume = value;
+        this.bufferLoop?.setVolume(value);
     }
 
     get clip(): AudioClip | null { return this.track; }
     set clip(track: AudioClip | null) {
         if (this.track === track) return;
+        if (this.media || this.bufferLoop) this.pause();
+        this.bufferLoop = undefined;
         if (this.media) {
-            this.pause();
             this.media.removeAttribute('src');
             this.media.load();
         }
         this.track = track;
         this.media = null;
         if (track && typeof Audio !== 'undefined') {
+            if (this.loop && typeof AudioContext !== 'undefined') {
+                this.bufferLoop = new PreviewAudioLoop(track.name, track.url, this.gain);
+                return;
+            }
             const media = new Audio();
             media.preload = track.name === 'trail-music' ? 'none' : 'auto';
             media.loop = this.loop;
@@ -231,26 +240,29 @@ export class AudioSource extends Component {
 
     play(): void {
         const media = this.media;
-        if (!media) return;
+        if (!media && !this.bufferLoop) return;
         if (this.loop) {
             wantedLoops.add(this);
             this.retryLoop();
-        } else if (media.readyState >= 2) {
+        } else if (media && media.readyState >= 2) {
             void media.play().catch(() => {});
         }
     }
 
     retryLoop(): void {
-        if (this.media?.paused) void this.media.play().catch(() => {});
+        if (this.bufferLoop) void this.bufferLoop.play();
+        else if (this.media?.paused) void this.media.play().catch(() => {});
     }
 
     pause(): void {
         wantedLoops.delete(this);
         this.media?.pause();
+        this.bufferLoop?.pause();
     }
 
     stop(): void {
         this.pause();
+        this.bufferLoop?.pause(true);
         if (this.media?.readyState) this.media.currentTime = 0;
     }
 }
@@ -268,7 +280,7 @@ export const resources = {
     load<T>(path: string, type: new () => T, cb: (err: Error | null, asset: T) => void): void {
         if (type !== AudioClip) throw new Error('Unsupported single resource ' + path);
         const name = path.split('/').pop()!;
-        cb(null, Object.assign(new AudioClip(), { name, url: '../../assets/resources/' + path + '.wav' }) as T);
+        cb(null, Object.assign(new AudioClip(), { name, url: '../../assets/resources/' + path + '.m4a' }) as T);
     },
     loadDir<T>(dir: string, type: new () => T, cb: (err: Error | null, assets: T[]) => void): void {
         if (typeof Image === 'undefined') { cb(null, []); return; }

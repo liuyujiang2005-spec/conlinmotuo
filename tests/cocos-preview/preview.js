@@ -11,6 +11,351 @@
     return result;
   };
 
+  // assets/scripts/config.ts
+  var BASE_SPEED = 500;
+  var GAP_WIDTH_PX = 150;
+  var PX_PER_METER = 50;
+  var START_X = 210;
+  var SPEED_TIERS = [
+    { minDistance: 0, multiplier: 1 },
+    { minDistance: 500, multiplier: 1.2 },
+    // +20%
+    { minDistance: 1500, multiplier: 1.44 },
+    // 再 +20%
+    { minDistance: 3e3, multiplier: 1.7 }
+    // 最快
+  ];
+  function speedTierForDistance(distanceM) {
+    let tier = SPEED_TIERS[0];
+    for (const t2 of SPEED_TIERS) {
+      if (distanceM >= t2.minDistance) tier = t2;
+    }
+    return tier;
+  }
+  function speedForDistance(distanceM) {
+    return BASE_SPEED * speedTierForDistance(distanceM).multiplier;
+  }
+  var SPEED_RAMP_M = 150;
+  function targetSpeedForDistance(distanceM) {
+    for (let i = 1; i < SPEED_TIERS.length; i++) {
+      const b = SPEED_TIERS[i].minDistance;
+      if (distanceM >= b - SPEED_RAMP_M && distanceM < b) {
+        const t2 = (distanceM - (b - SPEED_RAMP_M)) / SPEED_RAMP_M;
+        const m0 = SPEED_TIERS[i - 1].multiplier, m1 = SPEED_TIERS[i].multiplier;
+        return BASE_SPEED * (m0 + (m1 - m0) * t2);
+      }
+    }
+    return speedForDistance(distanceM);
+  }
+  var HITBOX_SCALE = 0.7;
+  var JUMP_VELOCITY = 820;
+  var GRAVITY = 2600;
+  var FLIP_HOLD_SEC = 0.12;
+  var FLIP_DEG_PER_SEC = 720;
+  var FLIP_SAFE_DEG = 40;
+  var TRIP_SLOW_SEC = 0.5;
+  var TRIP_SLOW_FACTOR = 0.55;
+  var JUMP_BUFFER_SEC = 0.15;
+  var COYOTE_SEC = 0.1;
+  var REVIVE_GRACE_SEC = 1.5;
+  var CHASER_START_DISTANCE = 320;
+  var CHASER_MAX_DISTANCE = 320;
+  var CHASER_CATCH_DISTANCE = 0;
+  var CHASER_STRIKE_DISTANCE = 130;
+  var CHASER_CLOSE_ON_SLOW = 45;
+  var CHASER_RECOVER_DELAY_SEC = 2;
+  var CHASER_RECOVER_FULL_SEC = 9;
+  var ANIMALS = [
+    { id: "cat", emoji: "\u{1F431}", durationSec: 0 },
+    { id: "dog", emoji: "\u{1F436}", durationSec: 0 },
+    { id: "eagle", emoji: "\u{1F985}", durationSec: 5 },
+    { id: "elephant", emoji: "\u{1F418}", durationSec: 0 }
+  ];
+  var ELEPHANT_SPEED_FACTOR = 0.85;
+  var ELEPHANT_JUMP_FACTOR = 0.7;
+  var BIKES = [
+    { id: "starter", price: 0, color: "#8a8a8a", jumpBonus: 0, startShield: false, magnetRadius: 0 },
+    { id: "jungle", price: 500, color: "#2e9e4f", jumpBonus: 0.12, startShield: false, magnetRadius: 0 },
+    { id: "thai", price: 1500, color: "#e8a020", jumpBonus: 0, startShield: true, magnetRadius: 0 },
+    { id: "gold", price: 3e3, color: "#ffd700", jumpBonus: 0, startShield: false, magnetRadius: 130 },
+    // 终极: 三样都有, 但每样都比单买的弱一点, 不直接无敌。
+    { id: "blackgold", price: 8e3, color: "#1a1a1a", jumpBonus: 0.08, startShield: true, magnetRadius: 90 }
+  ];
+  var COSMETICS = [
+    { id: "rider-floral", target: "rider", price: 300 },
+    { id: "rider-explorer", target: "rider", price: 500 },
+    { id: "rider-apron", target: "rider", price: 400 },
+    { id: "rider-songkran", target: "rider", price: 600 },
+    { id: "cat-bandana", target: "cat", price: 200 },
+    { id: "cat-vest", target: "cat", price: 250 },
+    { id: "cat-glasses", target: "cat", price: 300 },
+    { id: "dog-bandana", target: "dog", price: 200 },
+    { id: "dog-cape", target: "dog", price: 300 },
+    { id: "dog-collar", target: "dog", price: 150 },
+    { id: "eagle-gold", target: "eagle", price: 400 },
+    { id: "eagle-band", target: "eagle", price: 250 },
+    { id: "elephant-blanket", target: "elephant", price: 500 },
+    { id: "elephant-headdress", target: "elephant", price: 500 }
+  ];
+  var DAILY_LOGIN_BONUS = 50;
+  var REVIVES_PER_RUN = 1;
+  var FLIP_CLEAN_BONUS_COINS = 1;
+
+  // assets/scripts/rideAudio.ts
+  var MUSIC_VOLUME = 0.65;
+  var cueLanes = {
+    cat: "animal",
+    dog: "animal",
+    eagle: "animal",
+    elephant: "animal",
+    impact: "contact",
+    block: "contact",
+    crush: "contact",
+    coin: "coin",
+    "coin-high": "coin"
+  };
+  var cueVolume = {
+    cat: 0.23,
+    dog: 0.32,
+    eagle: 0.24,
+    elephant: 0.31,
+    impact: 0.32,
+    block: 0.27,
+    crush: 0.32,
+    coin: 0.17,
+    "coin-high": 0.17
+  };
+  var RideAudio = class {
+    constructor(out, store) {
+      this.out = out;
+      this.store = store;
+      this.muted = false;
+      this.phase = "idle";
+      this.hidden = false;
+      this.playing = false;
+      this.effectsOpen = false;
+      this.engineVolume = 0;
+      this.lastCoinAt = -Infinity;
+      this.highCoin = false;
+      this.crushed = false;
+      this.disposed = false;
+      try {
+        this.muted = (store == null ? void 0 : store.getItem("jungle-moto-muted")) === "true";
+      } catch {
+      }
+    }
+    get enabled() {
+      return !this.muted && !this.hidden && !this.disposed;
+    }
+    setActive(active) {
+      this.phase = active ? "riding" : "idle";
+      this.crushed = false;
+      this.sync();
+    }
+    setDying() {
+      this.phase = "dying";
+      this.sync();
+    }
+    setHidden(hidden) {
+      this.hidden = hidden;
+      this.sync();
+    }
+    setMuted(muted) {
+      var _a3;
+      this.muted = muted;
+      try {
+        (_a3 = this.store) == null ? void 0 : _a3.setItem("jungle-moto-muted", String(muted));
+      } catch {
+      }
+      this.sync();
+    }
+    sync() {
+      const playing = this.phase === "riding" && this.enabled;
+      if (this.playing !== playing) {
+        this.playing = playing;
+        this.out.setPlaying(playing);
+      }
+      if (!playing) {
+        this.setEngine(0);
+        this.lastCoinAt = -Infinity;
+      }
+      const effectsOpen = this.phase !== "idle" && this.enabled;
+      if (this.effectsOpen && !effectsOpen) this.out.stopEffects();
+      this.effectsOpen = effectsOpen;
+    }
+    setEngine(volume) {
+      if (this.engineVolume === volume) return;
+      this.engineVolume = volume;
+      this.out.setEngine(volume);
+    }
+    updateEngine(sim) {
+      if (!this.playing || sim.state !== "running" || sim.flying || sim.falling || sim.ridingElephant) {
+        this.setEngine(0);
+        return;
+      }
+      const speed = Math.max(0, Math.min(1, (sim.speedNow / BASE_SPEED - 0.55) / 1.15));
+      const volume = (0.054 + 0.036 * speed) * (sim.grounded ? 1 : 0.65);
+      this.setEngine(Math.round(volume * 1e3) / 1e3);
+    }
+    play(cue) {
+      this.out.playCue(cue, cueVolume[cue]);
+    }
+    events(events, now) {
+      if (!this.playing || !events.length) return;
+      let contact;
+      let coin = false;
+      for (const event of events) {
+        if (event.type === "mount") this.play(event.animal);
+        else if (event.type === "coin") coin = true;
+        else if (event.type === "crash" || event.type === "die" && event.cause === "obstacle") contact = "impact";
+        else if (event.type === "blocked" && !contact) contact = "block";
+      }
+      if (contact) {
+        this.play(contact);
+      } else if (coin && now - this.lastCoinAt >= 0.085) {
+        this.highCoin = now - this.lastCoinAt < 0.48 && !this.highCoin;
+        this.lastCoinAt = now;
+        this.play(this.highCoin ? "coin-high" : "coin");
+      }
+    }
+    crush() {
+      if (this.phase !== "dying" || !this.effectsOpen || this.crushed) return;
+      this.crushed = true;
+      this.play("crush");
+    }
+    dispose() {
+      var _a3, _b;
+      if (this.disposed) return;
+      this.disposed = true;
+      this.sync();
+      (_b = (_a3 = this.out).dispose) == null ? void 0 : _b.call(_a3);
+    }
+  };
+  function devicePulse(intensity) {
+    var _a3, _b;
+    const env = globalThis;
+    try {
+      if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if ((_b = (_a3 = env.TTMinis) == null ? void 0 : _a3.game) == null ? void 0 : _b.vibrateShort) env.TTMinis.game.vibrateShort({ type: intensity });
+      else if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(intensity === "heavy" ? 26 : intensity === "medium" ? 16 : 9);
+    } catch {
+    }
+  }
+  var RideHaptics = class {
+    constructor(enabled, pulse = devicePulse, now = () => Date.now() / 1e3) {
+      this.enabled = enabled;
+      this.pulse = pulse;
+      this.now = now;
+      this.lastPulse = -Infinity;
+    }
+    vibrate(kind) {
+      if (!this.enabled()) return;
+      const time = this.now();
+      if (time - this.lastPulse < 0.2) return;
+      this.lastPulse = time;
+      this.pulse(kind);
+    }
+    crush() {
+      this.vibrate("heavy");
+    }
+    events(events) {
+      if (!events.length || !this.enabled()) return;
+      const hardLanding = !events.some((e) => e.type === "flip" || e.type === "crash" || e.type === "blocked" || e.type === "mud");
+      for (const e of events) {
+        if (e.type === "crash" || e.type === "die" && e.cause === "obstacle") this.vibrate("medium");
+        else if (e.type === "blocked" || e.type === "mount" || e.type === "land" && e.impact > 1350 && hardLanding) this.vibrate("light");
+      }
+    }
+  };
+
+  // assets/scripts/webRideAudio.ts
+  function audioBytes(encoded) {
+    const bytes = atob(encoded);
+    const data = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) data[i] = bytes.charCodeAt(i);
+    return data.buffer;
+  }
+
+  // tests/cocos-preview/audio-loop.ts
+  var context;
+  var offlinePacks = /* @__PURE__ */ new Map();
+  async function localClip(name) {
+    var _a3;
+    const music = name === "trail-music";
+    const file = music ? "ride-music.js" : "ride-effects.js";
+    if (!offlinePacks.has(file)) {
+      const request = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error(file));
+        script.src = "../../prototype/" + file;
+        document.head.appendChild(script);
+      });
+      offlinePacks.set(file, request);
+      request.catch(() => offlinePacks.delete(file));
+    }
+    await offlinePacks.get(file);
+    const env = window;
+    const encoded = music ? env.JMRideMusic : (_a3 = env.JMRideEffects) == null ? void 0 : _a3[name];
+    if (!encoded) throw new Error(name);
+    return audioBytes(encoded);
+  }
+  var PreviewAudioLoop = class {
+    constructor(name, url, level) {
+      this.name = name;
+      this.url = url;
+      this.level = level;
+      this.duration = 0;
+      this.elapsed = 0;
+      this.began = 0;
+      this.wanted = false;
+    }
+    setVolume(level) {
+      this.level = level;
+      if (this.gain && context) this.gain.gain.setTargetAtTime(level, context.currentTime, 0.02);
+    }
+    async play() {
+      this.wanted = true;
+      try {
+        const ctx2 = context != null ? context : context = new AudioContext();
+        const ready = ctx2.state === "running" ? Promise.resolve() : ctx2.resume();
+        if (!this.buffer) {
+          const bytes = location.protocol === "file:" ? localClip(this.name) : fetch(this.url).then((response) => {
+            if (!response.ok) throw new Error(this.url);
+            return response.arrayBuffer();
+          });
+          this.buffer = bytes.then((data) => ctx2.decodeAudioData(data));
+        }
+        const [buffer] = await Promise.all([this.buffer, ready]);
+        if (!this.wanted || this.source) return;
+        this.duration = buffer.duration;
+        const source = this.source = ctx2.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        const gain = this.gain = ctx2.createGain();
+        gain.gain.value = this.level;
+        source.connect(gain).connect(ctx2.destination);
+        this.began = ctx2.currentTime;
+        source.start(0, this.elapsed);
+      } catch {
+        this.buffer = void 0;
+      }
+    }
+    pause(rewind = false) {
+      var _a3;
+      this.wanted = false;
+      if (this.source && context) {
+        this.elapsed = (this.elapsed + context.currentTime - this.began) % this.duration;
+        this.source.stop();
+        this.source.disconnect();
+        (_a3 = this.gain) == null ? void 0 : _a3.disconnect();
+        this.source = void 0;
+        this.gain = void 0;
+      }
+      if (rewind) this.elapsed = 0;
+    }
+  };
+
   // assets/scripts/artParts.ts
   var ART_PARTS = {
     "bg-bamboo-arch": {
@@ -1819,22 +2164,29 @@
       return this.gain;
     }
     set volume(value) {
+      var _a3;
       this.gain = value;
       if (this.media) this.media.volume = value;
+      (_a3 = this.bufferLoop) == null ? void 0 : _a3.setVolume(value);
     }
     get clip() {
       return this.track;
     }
     set clip(track) {
       if (this.track === track) return;
+      if (this.media || this.bufferLoop) this.pause();
+      this.bufferLoop = void 0;
       if (this.media) {
-        this.pause();
         this.media.removeAttribute("src");
         this.media.load();
       }
       this.track = track;
       this.media = null;
       if (track && typeof Audio !== "undefined") {
+        if (this.loop && typeof AudioContext !== "undefined") {
+          this.bufferLoop = new PreviewAudioLoop(track.name, track.url, this.gain);
+          return;
+        }
         const media = new Audio();
         media.preload = track.name === "trail-music" ? "none" : "auto";
         media.loop = this.loop;
@@ -1845,29 +2197,32 @@
     }
     play() {
       const media = this.media;
-      if (!media) return;
+      if (!media && !this.bufferLoop) return;
       if (this.loop) {
         wantedLoops.add(this);
         this.retryLoop();
-      } else if (media.readyState >= 2) {
+      } else if (media && media.readyState >= 2) {
         void media.play().catch(() => {
         });
       }
     }
     retryLoop() {
       var _a3;
-      if ((_a3 = this.media) == null ? void 0 : _a3.paused) void this.media.play().catch(() => {
+      if (this.bufferLoop) void this.bufferLoop.play();
+      else if ((_a3 = this.media) == null ? void 0 : _a3.paused) void this.media.play().catch(() => {
       });
     }
     pause() {
-      var _a3;
+      var _a3, _b;
       wantedLoops.delete(this);
       (_a3 = this.media) == null ? void 0 : _a3.pause();
+      (_b = this.bufferLoop) == null ? void 0 : _b.pause();
     }
     stop() {
-      var _a3;
+      var _a3, _b;
       this.pause();
-      if ((_a3 = this.media) == null ? void 0 : _a3.readyState) this.media.currentTime = 0;
+      (_a3 = this.bufferLoop) == null ? void 0 : _a3.pause(true);
+      if ((_b = this.media) == null ? void 0 : _b.readyState) this.media.currentTime = 0;
     }
   };
   var SpriteSizeMode = /* @__PURE__ */ ((SpriteSizeMode2) => {
@@ -1890,7 +2245,7 @@
     load(path, type, cb) {
       if (type !== AudioClip) throw new Error("Unsupported single resource " + path);
       const name = path.split("/").pop();
-      cb(null, Object.assign(new AudioClip(), { name, url: "../../assets/resources/" + path + ".wav" }));
+      cb(null, Object.assign(new AudioClip(), { name, url: "../../assets/resources/" + path + ".m4a" }));
     },
     loadDir(dir, type, cb) {
       if (typeof Image === "undefined") {
@@ -2125,96 +2480,6 @@
     retryPreviewLoops();
     input.emit(kind === "down" ? Input.EventType.KEY_DOWN : Input.EventType.KEY_UP, new EventKeyboard(code));
   }
-
-  // assets/scripts/config.ts
-  var BASE_SPEED = 500;
-  var GAP_WIDTH_PX = 150;
-  var PX_PER_METER = 50;
-  var START_X = 210;
-  var SPEED_TIERS = [
-    { minDistance: 0, multiplier: 1 },
-    { minDistance: 500, multiplier: 1.2 },
-    // +20%
-    { minDistance: 1500, multiplier: 1.44 },
-    // 再 +20%
-    { minDistance: 3e3, multiplier: 1.7 }
-    // 最快
-  ];
-  function speedTierForDistance(distanceM) {
-    let tier = SPEED_TIERS[0];
-    for (const t2 of SPEED_TIERS) {
-      if (distanceM >= t2.minDistance) tier = t2;
-    }
-    return tier;
-  }
-  function speedForDistance(distanceM) {
-    return BASE_SPEED * speedTierForDistance(distanceM).multiplier;
-  }
-  var SPEED_RAMP_M = 150;
-  function targetSpeedForDistance(distanceM) {
-    for (let i = 1; i < SPEED_TIERS.length; i++) {
-      const b = SPEED_TIERS[i].minDistance;
-      if (distanceM >= b - SPEED_RAMP_M && distanceM < b) {
-        const t2 = (distanceM - (b - SPEED_RAMP_M)) / SPEED_RAMP_M;
-        const m0 = SPEED_TIERS[i - 1].multiplier, m1 = SPEED_TIERS[i].multiplier;
-        return BASE_SPEED * (m0 + (m1 - m0) * t2);
-      }
-    }
-    return speedForDistance(distanceM);
-  }
-  var HITBOX_SCALE = 0.7;
-  var JUMP_VELOCITY = 820;
-  var GRAVITY = 2600;
-  var FLIP_HOLD_SEC = 0.12;
-  var FLIP_DEG_PER_SEC = 720;
-  var FLIP_SAFE_DEG = 40;
-  var TRIP_SLOW_SEC = 0.5;
-  var TRIP_SLOW_FACTOR = 0.55;
-  var JUMP_BUFFER_SEC = 0.15;
-  var COYOTE_SEC = 0.1;
-  var REVIVE_GRACE_SEC = 1.5;
-  var CHASER_START_DISTANCE = 320;
-  var CHASER_MAX_DISTANCE = 320;
-  var CHASER_CATCH_DISTANCE = 0;
-  var CHASER_STRIKE_DISTANCE = 130;
-  var CHASER_CLOSE_ON_SLOW = 45;
-  var CHASER_RECOVER_DELAY_SEC = 2;
-  var CHASER_RECOVER_FULL_SEC = 9;
-  var ANIMALS = [
-    { id: "cat", emoji: "\u{1F431}", durationSec: 0 },
-    { id: "dog", emoji: "\u{1F436}", durationSec: 0 },
-    { id: "eagle", emoji: "\u{1F985}", durationSec: 5 },
-    { id: "elephant", emoji: "\u{1F418}", durationSec: 0 }
-  ];
-  var ELEPHANT_SPEED_FACTOR = 0.85;
-  var ELEPHANT_JUMP_FACTOR = 0.7;
-  var BIKES = [
-    { id: "starter", price: 0, color: "#8a8a8a", jumpBonus: 0, startShield: false, magnetRadius: 0 },
-    { id: "jungle", price: 500, color: "#2e9e4f", jumpBonus: 0.12, startShield: false, magnetRadius: 0 },
-    { id: "thai", price: 1500, color: "#e8a020", jumpBonus: 0, startShield: true, magnetRadius: 0 },
-    { id: "gold", price: 3e3, color: "#ffd700", jumpBonus: 0, startShield: false, magnetRadius: 130 },
-    // 终极: 三样都有, 但每样都比单买的弱一点, 不直接无敌。
-    { id: "blackgold", price: 8e3, color: "#1a1a1a", jumpBonus: 0.08, startShield: true, magnetRadius: 90 }
-  ];
-  var COSMETICS = [
-    { id: "rider-floral", target: "rider", price: 300 },
-    { id: "rider-explorer", target: "rider", price: 500 },
-    { id: "rider-apron", target: "rider", price: 400 },
-    { id: "rider-songkran", target: "rider", price: 600 },
-    { id: "cat-bandana", target: "cat", price: 200 },
-    { id: "cat-vest", target: "cat", price: 250 },
-    { id: "cat-glasses", target: "cat", price: 300 },
-    { id: "dog-bandana", target: "dog", price: 200 },
-    { id: "dog-cape", target: "dog", price: 300 },
-    { id: "dog-collar", target: "dog", price: 150 },
-    { id: "eagle-gold", target: "eagle", price: 400 },
-    { id: "eagle-band", target: "eagle", price: 250 },
-    { id: "elephant-blanket", target: "elephant", price: 500 },
-    { id: "elephant-headdress", target: "elephant", price: 500 }
-  ];
-  var DAILY_LOGIN_BONUS = 50;
-  var REVIVES_PER_RUN = 1;
-  var FLIP_CLEAN_BONUS_COINS = 1;
 
   // assets/scripts/core.ts
   var OBSTACLES = {
@@ -3757,173 +4022,6 @@
       const events = this.events;
       this.events = [];
       return events;
-    }
-  };
-
-  // assets/scripts/rideAudio.ts
-  var MUSIC_VOLUME = 0.65;
-  var cueLanes = {
-    cat: "animal",
-    dog: "animal",
-    eagle: "animal",
-    elephant: "animal",
-    impact: "contact",
-    block: "contact",
-    crush: "contact",
-    coin: "coin",
-    "coin-high": "coin"
-  };
-  var cueVolume = {
-    cat: 0.23,
-    dog: 0.32,
-    eagle: 0.24,
-    elephant: 0.31,
-    impact: 0.32,
-    block: 0.27,
-    crush: 0.32,
-    coin: 0.17,
-    "coin-high": 0.17
-  };
-  var RideAudio = class {
-    constructor(out, store) {
-      this.out = out;
-      this.store = store;
-      this.muted = false;
-      this.phase = "idle";
-      this.hidden = false;
-      this.playing = false;
-      this.effectsOpen = false;
-      this.engineVolume = 0;
-      this.lastCoinAt = -Infinity;
-      this.highCoin = false;
-      this.crushed = false;
-      this.disposed = false;
-      try {
-        this.muted = (store == null ? void 0 : store.getItem("jungle-moto-muted")) === "true";
-      } catch {
-      }
-    }
-    get enabled() {
-      return !this.muted && !this.hidden && !this.disposed;
-    }
-    setActive(active) {
-      this.phase = active ? "riding" : "idle";
-      this.crushed = false;
-      this.sync();
-    }
-    setDying() {
-      this.phase = "dying";
-      this.sync();
-    }
-    setHidden(hidden) {
-      this.hidden = hidden;
-      this.sync();
-    }
-    setMuted(muted) {
-      var _a3;
-      this.muted = muted;
-      try {
-        (_a3 = this.store) == null ? void 0 : _a3.setItem("jungle-moto-muted", String(muted));
-      } catch {
-      }
-      this.sync();
-    }
-    sync() {
-      const playing = this.phase === "riding" && this.enabled;
-      if (this.playing !== playing) {
-        this.playing = playing;
-        this.out.setPlaying(playing);
-      }
-      if (!playing) {
-        this.setEngine(0);
-        this.lastCoinAt = -Infinity;
-      }
-      const effectsOpen = this.phase !== "idle" && this.enabled;
-      if (this.effectsOpen && !effectsOpen) this.out.stopEffects();
-      this.effectsOpen = effectsOpen;
-    }
-    setEngine(volume) {
-      if (this.engineVolume === volume) return;
-      this.engineVolume = volume;
-      this.out.setEngine(volume);
-    }
-    updateEngine(sim) {
-      if (!this.playing || sim.state !== "running" || sim.flying || sim.falling || sim.ridingElephant) {
-        this.setEngine(0);
-        return;
-      }
-      const speed = Math.max(0, Math.min(1, (sim.speedNow / BASE_SPEED - 0.55) / 1.15));
-      const volume = (0.054 + 0.036 * speed) * (sim.grounded ? 1 : 0.65);
-      this.setEngine(Math.round(volume * 1e3) / 1e3);
-    }
-    play(cue) {
-      this.out.playCue(cue, cueVolume[cue]);
-    }
-    events(events, now) {
-      if (!this.playing || !events.length) return;
-      let contact;
-      let coin = false;
-      for (const event of events) {
-        if (event.type === "mount") this.play(event.animal);
-        else if (event.type === "coin") coin = true;
-        else if (event.type === "crash" || event.type === "die" && event.cause === "obstacle") contact = "impact";
-        else if (event.type === "blocked" && !contact) contact = "block";
-      }
-      if (contact) {
-        this.play(contact);
-      } else if (coin && now - this.lastCoinAt >= 0.085) {
-        this.highCoin = now - this.lastCoinAt < 0.48 && !this.highCoin;
-        this.lastCoinAt = now;
-        this.play(this.highCoin ? "coin-high" : "coin");
-      }
-    }
-    crush() {
-      if (this.phase !== "dying" || !this.effectsOpen || this.crushed) return;
-      this.crushed = true;
-      this.play("crush");
-    }
-    dispose() {
-      var _a3, _b;
-      if (this.disposed) return;
-      this.disposed = true;
-      this.sync();
-      (_b = (_a3 = this.out).dispose) == null ? void 0 : _b.call(_a3);
-    }
-  };
-  function devicePulse(intensity) {
-    var _a3, _b;
-    const env = globalThis;
-    try {
-      if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if ((_b = (_a3 = env.TTMinis) == null ? void 0 : _a3.game) == null ? void 0 : _b.vibrateShort) env.TTMinis.game.vibrateShort({ type: intensity });
-      else if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(intensity === "heavy" ? 26 : intensity === "medium" ? 16 : 9);
-    } catch {
-    }
-  }
-  var RideHaptics = class {
-    constructor(enabled, pulse = devicePulse, now = () => Date.now() / 1e3) {
-      this.enabled = enabled;
-      this.pulse = pulse;
-      this.now = now;
-      this.lastPulse = -Infinity;
-    }
-    vibrate(kind) {
-      if (!this.enabled()) return;
-      const time = this.now();
-      if (time - this.lastPulse < 0.2) return;
-      this.lastPulse = time;
-      this.pulse(kind);
-    }
-    crush() {
-      this.vibrate("heavy");
-    }
-    events(events) {
-      if (!events.length || !this.enabled()) return;
-      const hardLanding = !events.some((e) => e.type === "flip" || e.type === "crash" || e.type === "blocked" || e.type === "mud");
-      for (const e of events) {
-        if (e.type === "crash" || e.type === "die" && e.cause === "obstacle") this.vibrate("medium");
-        else if (e.type === "blocked" || e.type === "mount" || e.type === "land" && e.impact > 1350 && hardLanding) this.vibrate("light");
-      }
     }
   };
 

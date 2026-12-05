@@ -126,7 +126,7 @@ tests/
 ## 美术与配乐
 
 - 美术使用五幅泰北山谷远景和按区域分布的近景植物。远景缓慢横移，在区域交界渐变，昼夜光照保留画面层次。角色、动物、摩托和换装通过 SVG 零件和关节动画绘制，土坡剖面按赛道实际起伏和断崖边缘生成。[五区实机预览](prototype/art/map-preview.webp) · [骑手与动物预览](prototype/art/animals-preview.webp)
-- 网页和 Cocos 共用骑行配乐、发动机、动物叫声、碰撞和拾币音色。修改乐谱或音色后运行 `node tools/build-audio.mjs` 即可为两端重新生成声音素材。[骑行配乐](assets/resources/sound/trail-music.wav)
+- 网页和 Cocos 共用骑行配乐、发动机、动物叫声、碰撞和拾币音色。声音使用单声道 AAC-LC，M4A 的编辑列表指定实际起点和长度。修改乐谱或音色后，在 macOS 运行 `node tools/build-audio.mjs`，即可用系统自带的 afconvert 为两端生成素材。[骑行配乐](assets/resources/sound/trail-music.m4a) · [Cocos 支持的音频格式](https://docs.cocos.com/creator/3.8/manual/en/asset/audio.html)
 - 起点可直接出发或进入车库。路面上的提示随障碍出现，屏幕下方显示同伴状态。结算显示本局成绩和失误原因，并可重跑同一路线。
 
 ## 待验证与发布准备

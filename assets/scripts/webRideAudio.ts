@@ -5,46 +5,58 @@ type Samples = Partial<Record<Clip, string>>;
 type Voice = { source: AudioBufferSourceNode; level: GainNode };
 type Lane = (typeof cueLanes)[RideCue];
 
-/** Short clips use the same PCM as the native game, with no file:// fetch or media-element latency. */
+export function audioBytes(encoded: string): ArrayBuffer {
+    const bytes = atob(encoded);
+    const data = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) data[i] = bytes.charCodeAt(i);
+    return data.buffer;
+}
+
+/** Short cues are decoded before use, so a late decoder cannot replay an old collision. */
 export class WebRideEffects {
     private context?: AudioContext;
     private buffers = new Map<Clip, AudioBuffer>();
+    private loading = new Set<Clip>();
+    private disposed = false;
     private voices = new Map<Lane, Voice>();
     private engine?: Voice;
     private engineVolume = 0;
 
     constructor(private samples: () => Samples | undefined, private unlockContext: () => AudioContext | undefined) {}
 
-    unlock(): void {
+    unlock(): AudioContext | undefined {
+        if (this.disposed) return;
         const context = this.unlockContext();
         if (!context) return;
         if (this.context !== context) {
             this.context = context;
             context.addEventListener('statechange', this.syncEngine);
         }
-        this.syncEngine();
+        this.prepare();
+        return context;
     }
 
-    private buffer(id: Clip, context: AudioContext): AudioBuffer | undefined {
-        const cached = this.buffers.get(id);
-        if (cached) return cached;
-        const encoded = this.samples()?.[id];
-        if (!encoded) return;
-        const bytes = atob(encoded);
-        const buffer = context.createBuffer(1, bytes.length / 2, 22050);
-        const samples = buffer.getChannelData(0);
-        for (let i = 0; i < samples.length; i++) {
-            const word = bytes.charCodeAt(i * 2) | (bytes.charCodeAt(i * 2 + 1) << 8);
-            samples[i] = (word >= 32768 ? word - 65536 : word) / 32768;
+    readonly prepare = (): void => {
+        const context = this.context, bank = this.samples();
+        if (!context || !bank || this.disposed) return;
+        for (const id of Object.keys(bank) as Clip[]) {
+            const bytes = bank[id];
+            if (!bytes || this.buffers.has(id) || this.loading.has(id)) continue;
+            this.loading.add(id);
+            void context.decodeAudioData(audioBytes(bytes)).then(buffer => {
+                if (this.disposed || context !== this.context) return;
+                this.buffers.set(id, buffer);
+                if (id === 'engine') this.syncEngine();
+            }).catch(() => { /* Retry a failed decode on the next gesture. */ })
+                .finally(() => this.loading.delete(id));
         }
-        this.buffers.set(id, buffer);
-        return buffer;
-    }
+        this.syncEngine();
+    };
 
     private start(id: Clip, volume: number, ended?: () => void): Voice | undefined {
         const context = this.context;
         if (context?.state !== 'running') return;
-        const buffer = this.buffer(id, context);
+        const buffer = this.buffers.get(id);
         if (!buffer) return;
         const source = context.createBufferSource();
         const level = context.createGain();
@@ -93,6 +105,7 @@ export class WebRideEffects {
     }
 
     dispose(): void {
+        this.disposed = true;
         this.setEngine(0);
         this.stopEffects();
         this.context?.removeEventListener('statechange', this.syncEngine);
@@ -101,43 +114,77 @@ export class WebRideEffects {
     }
 }
 
-/** One native media element streams the same looping track on file:// and hosted pages. */
+/** Loop in audio sample time. A media element seeks on each repeat and can insert silence. */
 export class WebRideAudio implements RideAudioOutput {
-    private readonly track: HTMLAudioElement;
+    private context?: AudioContext;
+    private buffer?: AudioBuffer;
+    private loading = false;
+    private voice?: Voice;
+    private offset = 0;
+    private startedAt = 0;
     private wanted = false;
+    private disposed = false;
 
-    constructor(track: HTMLAudioElement | string, private effects?: WebRideEffects) {
-        this.track = typeof track === 'string' ? document.createElement('audio') : track;
-        this.track.preload = 'none';
-        this.track.loop = true;
-        this.track.volume = MUSIC_VOLUME;
-        if (typeof track === 'string') this.track.src = track;
-    }
+    constructor(private effects: WebRideEffects, private readMusic: () => Promise<ArrayBuffer>) {}
 
     setPlaying(playing: boolean): void {
+        if (this.disposed) return;
         this.wanted = playing;
         if (playing) this.retry();
-        else this.track.pause();
+        else this.pause();
     }
 
-    /** Some mobile browsers wait for a fresh gesture after an interruption. */
+    private pause(): void {
+        if (!this.voice || !this.context || !this.buffer) return;
+        this.offset = (this.offset + this.context.currentTime - this.startedAt) % this.buffer.duration;
+        this.voice.source.stop();
+        this.voice = undefined;
+    }
+
+    private readonly playIfReady = (): void => {
+        const ctx = this.context;
+        if (this.disposed || !this.wanted || !this.buffer || this.voice || ctx?.state !== 'running') return;
+        const source = ctx.createBufferSource(), level = ctx.createGain();
+        source.buffer = this.buffer;
+        source.loop = true;
+        level.gain.value = MUSIC_VOLUME;
+        source.connect(level).connect(ctx.destination);
+        source.onended = () => { source.disconnect(); level.disconnect(); };
+        this.startedAt = ctx.currentTime;
+        source.start(0, this.offset);
+        this.voice = { source, level };
+    };
+
+    /** Use the next rider gesture to resume an interrupted device or retry a failed load. */
     retry(): void {
-        if (!this.wanted) return;
-        this.effects?.unlock();
-        if (!this.track.paused) return;
-        void this.track.play().then(() => {
-            if (!this.wanted) this.track.pause();
-        }).catch(() => { /* The next rider gesture can resume this same element. */ });
+        if (!this.wanted || this.disposed) return;
+        const ctx = this.effects.unlock();
+        if (!ctx) return;
+        if (ctx !== this.context) {
+            this.context = ctx;
+            ctx.addEventListener('statechange', this.playIfReady);
+        }
+        if (!this.buffer && !this.loading) {
+            this.loading = true;
+            void this.readMusic().then(bytes => ctx.decodeAudioData(bytes)).then(buffer => {
+                if (this.disposed || ctx !== this.context) return;
+                this.buffer = buffer;
+                this.playIfReady();
+            }).catch(() => { /* A later ride gesture can retry. */ })
+                .finally(() => { this.loading = false; });
+        } else this.playIfReady();
     }
 
-    setEngine(volume: number): void { this.effects?.setEngine(volume); }
-    playCue(cue: RideCue, volume: number): void { this.effects?.playCue(cue, volume); }
-    stopEffects(): void { this.effects?.stopEffects(); }
+    setEngine(volume: number): void { this.effects.setEngine(volume); }
+    playCue(cue: RideCue, volume: number): void { this.effects.playCue(cue, volume); }
+    stopEffects(): void { this.effects.stopEffects(); }
 
     dispose(): void {
-        this.setPlaying(false);
-        this.effects?.dispose();
-        this.track.removeAttribute('src');
-        this.track.load();
+        if (this.disposed) return;
+        this.disposed = true;
+        this.pause();
+        this.context?.removeEventListener('statechange', this.playIfReady);
+        this.effects.dispose();
+        this.buffer = undefined;
     }
 }

@@ -91,6 +91,8 @@ function sourceNamed(root: Node, name: string): AudioSource {
             pending.clear();
             const app = new Node('LateAudio');
             const audio = new CocosRideAudio(app);
+            assert.equal(pending.size, 11);
+            assert.ok([...pending.keys()].every(path => /^sound\/[a-z-]+$/.test(path)), 'Creator resolves AudioClip resources by extensionless path');
             const music = sourceNamed(app, 'trail-music');
             const engine = sourceNamed(app, 'engine');
             const cat = sourceNamed(app, 'cat');
@@ -111,6 +113,9 @@ function sourceNamed(root: Node, name: string): AudioSource {
             for (const finish of pending.values()) finish();
             assert.deepEqual(calls.filter(call => call.startsWith('play')), state === 'running' ? ['play trail-music', 'play engine'] : []);
             if (state !== 'disposed') {
+                for (const node of app.children) {
+                    assert.equal(node.getComponent<AudioSource>(AudioSource)!.clip!.url, '../../assets/resources/sound/' + node.name + '.m4a');
+                }
                 assert.equal(music.clip?.name, 'trail-music'); assert.equal(music.loop, true);
                 assert.equal(music.volume, MUSIC_VOLUME);
                 assert.equal(engine.loop, true); assert.equal(cat.loop, false);

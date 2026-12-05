@@ -325,7 +325,6 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
   <div id="rotateTip" data-i18n="proto.rotate"></div>
 </div>
 
-<audio id="rideMusic" src="../assets/resources/sound/trail-music.wav" preload="none" loop></audio>
 <script>
 let earlyMenuChoice = null;
 let keyboardHints = !matchMedia('(pointer: coarse)').matches;
@@ -333,7 +332,6 @@ let keyboardHints = !matchMedia('(pointer: coarse)').matches;
 document.addEventListener('click', e => {
   if (e.isTrusted && e.target.closest?.('#startBtn,#garageStart,#restartBtn,#resSeed')) keyboardHints = e.detail === 0;
 }, true);
-const rideMusicElement = document.getElementById('rideMusic');
 let rideEffectsContext;
 function unlockRideEffectsContext() {
   const Audio = window.AudioContext || window.webkitAudioContext;
@@ -349,9 +347,6 @@ function prepareQueuedMusic() {
   if (document.hidden) return;
   try { if (localStorage.getItem('jungle-moto-muted') === 'true') return; } catch { /* storage unavailable */ }
   unlockRideEffectsContext();
-  const pending = rideMusicElement.play();
-  rideMusicElement.pause();
-  pending.catch(() => { /* A later ride gesture can retry. */ });
 }
 function selectTitleLanguage(language) {
   document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;
@@ -440,9 +435,20 @@ function loadSettings(key, defaults) {
 }
 function saveJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
 
+// Local pages cannot fetch an adjacent binary in Chrome. Only the offline page
+// loads the script wrapper. Hosted pages fetch the same AAC asset as Creator.
+async function readRideMusic() {
+  if (location.protocol === 'file:') {
+    if (!window.JMRideMusic) await loadArtScript('ride-music.js');
+    return S.audioBytes(window.JMRideMusic);
+  }
+  const response = await fetch('../assets/resources/sound/trail-music.m4a');
+  if (!response.ok) throw new Error(String(response.status));
+  return response.arrayBuffer();
+}
 const rideEffects = new S.WebRideEffects(() => window.JMRideEffects, unlockRideEffectsContext);
-document.getElementById('rideEffectsPack').addEventListener('load', rideEffects.syncEngine);
-const musicOutput = new S.WebRideAudio(rideMusicElement, rideEffects);
+document.getElementById('rideEffectsPack').addEventListener('load', rideEffects.prepare);
+const musicOutput = new S.WebRideAudio(rideEffects, readRideMusic);
 const music = new S.RideAudio(musicOutput, gameStorage);
 music.setHidden(document.hidden);
 const haptics = new S.RideHaptics(() => music.enabled);
