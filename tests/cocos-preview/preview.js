@@ -2804,6 +2804,53 @@
   function animalById(id) {
     return ANIMALS.find((a) => a.id === id);
   }
+  function goal(id, target, reward) {
+    return { id, key: "dailyTasks." + id, target, reward };
+  }
+  var dailyPools = [
+    [goal("distance", 300, 25), goal("coins", 35, 20)],
+    [goal("flips", 2, 30), goal("perfect", 2, 35), goal("gaps", 3, 30)],
+    [goal("cat", 1, 20), goal("dog", 1, 20), goal("eagle", 1, 25), goal("elephant", 1, 25)]
+  ];
+  function dailySelection(day) {
+    const rng = mulberry32(Number(day.replace(/-/g, "")));
+    return dailyPools.map((pool) => pool[Math.floor(rng() * pool.length)]);
+  }
+  function restoreDaily(day, raw) {
+    var _a3;
+    const state = { day, progress: {}, claimed: [] };
+    if (!raw || typeof raw !== "object") return state;
+    const record = raw;
+    if (record.day !== day) return state;
+    for (const { id, target } of dailySelection(day)) {
+      const value = (_a3 = record.progress) == null ? void 0 : _a3[id];
+      if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+        state.progress[id] = Math.min(target, Math.floor(value));
+      }
+      if (Array.isArray(record.claimed) && record.claimed.includes(id)) {
+        state.claimed.push(id);
+        state.progress[id] = target;
+      }
+    }
+    return state;
+  }
+  function advanceDaily(state, goals, events, meters, flips) {
+    let next = state;
+    for (const { id, target } of goals) {
+      const old = state.progress[id] || 0;
+      if (old >= target) continue;
+      let value = old;
+      if (id === "distance") value = Math.max(old, Math.floor(meters));
+      else if (id === "flips") value = Math.max(old, flips);
+      else for (const event of events) {
+        if (id === "coins" && event.type === "coin" || id === "perfect" && event.type === "flip" && event.perfect || id === "gaps" && event.type === "gap-clear" || event.type === "mount" && id === event.animal) value++;
+      }
+      if (value <= old) continue;
+      if (next === state) next = { ...state, progress: { ...state.progress } };
+      next.progress[id] = Math.min(target, value);
+    }
+    return next;
+  }
   function newWallet() {
     return {
       coins: 0,
@@ -2822,6 +2869,12 @@
     const coins = typeof saved.coins === "string" && /^\d+$/.test(saved.coins) ? Number(saved.coins) : saved.coins;
     if (typeof coins === "number" && Number.isSafeInteger(coins) && coins >= 0) wallet.coins = coins;
     if (typeof saved.lastLoginDay === "string") wallet.lastLoginDay = saved.lastLoginDay;
+    const dailyRewardTotal = saved.dailyRewardTotal;
+    if (typeof dailyRewardTotal === "number" && Number.isSafeInteger(dailyRewardTotal) && dailyRewardTotal > 0) wallet.dailyRewardTotal = dailyRewardTotal;
+    const daily = saved.dailyChallenges;
+    if (daily && typeof daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daily.day)) {
+      wallet.dailyChallenges = restoreDaily(daily.day, daily);
+    }
     const bikeList = Array.isArray(saved.ownedBikes) ? saved.ownedBikes : [saved.equippedBike];
     for (const bike of BIKES) if (bike.id !== "starter" && bikeList.includes(bike.id)) wallet.ownedBikes.push(bike.id);
     wallet.equippedBike = (_a3 = wallet.ownedBikes.find((id) => id === saved.equippedBike)) != null ? _a3 : "starter";
@@ -2871,38 +2924,131 @@
     return flips >= 1 ? { result: "clean", flips } : { result: "none" };
   }
 
-  // assets/scripts/bikeTrials.ts
-  var TRIAL_KEY = "jungle-moto-bike-trials-v1";
-  async function coordinateTabs(grant) {
+  // assets/scripts/dailyChallenges.ts
+  var DailyChallenges = class {
+    constructor(wallet, save, localDay = todayString, persistence) {
+      this.wallet = wallet;
+      this.save = save;
+      this.localDay = localDay;
+      this.persistence = persistence;
+      this.lastMeters = 0;
+      this.startMeters = 0;
+      this.flips = 0;
+      this.dirty = false;
+      this.savedMeters = 0;
+      const day = localDay();
+      this.state = restoreDaily(day, wallet.dailyChallenges);
+      this.goals = dailySelection(day);
+      this.baseline = { ...this.state.progress };
+    }
+    refresh() {
+      var _a3;
+      const day = this.localDay();
+      if (day === this.state.day) {
+        if (!this.dirty && ((_a3 = this.wallet.dailyChallenges) == null ? void 0 : _a3.day) === day) this.state = this.wallet.dailyChallenges;
+        return;
+      }
+      this.state = restoreDaily(day, void 0);
+      this.wallet.dailyChallenges = this.state;
+      this.goals = dailySelection(day);
+      this.baseline = {};
+      this.flips = 0;
+      this.startMeters = this.lastMeters;
+      this.dirty = true;
+    }
+    card(goal2) {
+      return { ...goal2, value: this.state.progress[goal2.id] || 0, claimed: this.state.claimed.includes(goal2.id) };
+    }
+    cards() {
+      this.refresh();
+      return this.goals.map((goal2) => this.card(goal2));
+    }
+    startRun() {
+      this.flush();
+      this.baseline = { ...this.state.progress };
+      this.flips = 0;
+      this.lastMeters = this.startMeters = this.savedMeters = 0;
+    }
+    advance(events, distanceM) {
+      this.refresh();
+      const meters = Math.floor(distanceM);
+      if (meters === this.lastMeters && !events.length) return [];
+      this.lastMeters = meters;
+      for (const event of events) if (event.type === "flip") this.flips += event.flips;
+      const old = this.state;
+      this.state = advanceDaily(old, this.goals, events, Math.max(0, meters - this.startMeters), this.flips);
+      if (this.state === old) return [];
+      this.wallet.dailyChallenges = this.state;
+      this.dirty = true;
+      const completed = this.goals.filter((g) => this.state.progress[g.id] === g.target && old.progress[g.id] !== g.target);
+      if (completed.length || events.length || meters - this.savedMeters >= 10) this.flush();
+      return completed.map((g) => this.card(g));
+    }
+    changes() {
+      return this.cards().map((card) => ({ card, delta: card.value - (this.baseline[card.id] || 0) })).filter((row) => row.delta > 0);
+    }
+    async claimOnce(id) {
+      if (!this.persistence) return this.claim(id);
+      this.flush();
+      const paid = await this.persistence.claim(this.wallet, this.state.day, id, this.localDay);
+      this.refresh();
+      return paid;
+    }
+    claim(id) {
+      const card = this.cards().find((g) => g.id === id);
+      if (!card || card.claimed || card.value < card.target) return 0;
+      this.state = { ...this.state, claimed: [...this.state.claimed, id] };
+      this.wallet.dailyChallenges = this.state;
+      this.wallet.coins += card.reward;
+      this.dirty = true;
+      this.flush();
+      return card.reward;
+    }
+    flush() {
+      this.refresh();
+      if (!this.dirty) return;
+      this.wallet.dailyChallenges = this.state;
+      this.save(this.wallet);
+      this.state = this.wallet.dailyChallenges || this.state;
+      this.savedMeters = this.lastMeters;
+      this.dirty = false;
+    }
+  };
+
+  // assets/scripts/storageTurn.ts
+  async function coordinateTabs(key2, update) {
     let database;
     let granted;
     try {
-      if (!globalThis.indexedDB) return !!grant();
+      if (!globalThis.indexedDB) return !!update();
       database = await new Promise((resolve, reject) => {
-        const open = indexedDB.open(TRIAL_KEY, 1);
+        const open = indexedDB.open(key2, 1);
         open.onupgradeneeded = () => open.result.createObjectStore("handoff");
         open.onsuccess = () => resolve(open.result);
         open.onerror = () => reject(open.error);
       });
       const transaction = database.transaction("handoff", "readwrite");
       const store = transaction.objectStore("handoff");
-      const read = store.get(TRIAL_KEY);
+      const read = store.get(key2);
       await new Promise((resolve, reject) => {
         transaction.oncomplete = () => resolve();
         transaction.onabort = () => reject(transaction.error);
         read.onsuccess = () => {
           const last2 = read.result;
-          granted = grant((last2 == null ? void 0 : last2.until) > Date.now() ? last2.entry : void 0);
-          if (granted) store.put({ entry: granted, until: Date.now() + 6e4 }, TRIAL_KEY);
+          granted = update((last2 == null ? void 0 : last2.until) > Date.now() ? last2.entry : void 0);
+          if (granted) store.put({ entry: granted, until: Date.now() + 6e4 }, key2);
         };
       });
       return !!granted;
     } catch {
-      return !!(granted || grant());
+      return !!(granted || update());
     } finally {
       database == null ? void 0 : database.close();
     }
   }
+
+  // assets/scripts/bikeTrials.ts
+  var TRIAL_KEY = "jungle-moto-bike-trials-v1";
   var BikeTrials = class {
     constructor(store, localDay = todayString) {
       this.store = store;
@@ -2944,7 +3090,7 @@
           }
           return this.session;
         };
-        return this.store ? await coordinateTabs(grant) : !!grant();
+        return this.store ? await coordinateTabs(TRIAL_KEY, grant) : !!grant();
       } catch {
         return false;
       } finally {
@@ -3134,6 +3280,7 @@
       this.stumbleT = 0;
       this.mudT = 0;
       this.graceT = 0;
+      this.jumpFromX = null;
       this.events = [];
       this.stepRemainder = 0;
       this.nextZoneX = START_X + ZONES[0].lengthM * PX_PER_METER;
@@ -3197,6 +3344,7 @@
       const jv = JUMP_VELOCITY * factorsForMount(this.mount).jump * (1 + this.bike.jumpBonus);
       const coyote = !this.grounded && !this.jumped && this.airT < COYOTE_SEC;
       if (this.grounded || coyote) {
+        this.jumpFromX = this.x;
         this.vy = Math.min(0, this.vy) - jv;
         this.grounded = false;
         this.jumped = true;
@@ -3373,6 +3521,7 @@
     }
     resetPose() {
       this.stepRemainder = 0;
+      this.jumpFromX = null;
       this.y = this.groundY(this.x);
       this.vy = this.groundSlope(this.x) * (this.speedNow || targetSpeedForDistance(this.distanceM));
       this.grounded = true;
@@ -3396,6 +3545,7 @@
     pickAnimal(id) {
       const firstAnimal = this.mount.animals.length === 0;
       this.mount = mountAnimal(this.mount, id);
+      if (this.flying) this.jumpFromX = null;
       if (firstAnimal || id === "elephant" || this.flying) this.flipAngle = 0;
       this.emit({ type: "mount", animal: id });
     }
@@ -3419,6 +3569,12 @@
       const flipDeg = this.flipAngle;
       const landing = judgeFlipLanding(flipDeg, FLIP_SAFE_DEG);
       this.flipAngle = 0;
+      if (this.jumpFromX !== null && landing.result !== "crash") {
+        for (const lip of this.map.gaps) {
+          if (this.jumpFromX <= lip && this.x >= lip + GAP_WIDTH_PX) this.emit({ type: "gap-clear" });
+        }
+      }
+      this.jumpFromX = null;
       if (landing.result === "crash") {
         this.crash("flip");
       } else if (landing.result === "clean") {
@@ -8425,6 +8581,20 @@
     "over.doubled": "\u2714 \u91D1\u5E01\u5DF2\u7FFB\u500D",
     "over.again": "\u21BB \u518D\u8DD1\u4E00\u6B21",
     "over.garage": "\u56DE\u8F66\u5E93",
+    "dailyTasks.title": "\u6BCF\u65E5\u4EFB\u52A1",
+    "dailyTasks.claim": "\u9886\u53D6",
+    "dailyTasks.claimed": "\u5DF2\u9886\u53D6",
+    "dailyTasks.complete": "\u4EFB\u52A1\u5B8C\u6210\uFF1A{name}",
+    "dailyTasks.runTitle": "\u672C\u5C40\u4EFB\u52A1\u8FDB\u5EA6",
+    "dailyTasks.flips": "\u4E00\u5C40\u7FFB {n} \u4E2A\u8DDF\u5934",
+    "dailyTasks.distance": "\u4E00\u5C40\u8DD1 {n} \u7C73",
+    "dailyTasks.coins": "\u6361 {n} \u679A\u91D1\u5E01",
+    "dailyTasks.cat": "\u8F7D\u4E0A\u732B",
+    "dailyTasks.dog": "\u8F7D\u4E0A\u72D7",
+    "dailyTasks.eagle": "\u8F7D\u4E0A\u8001\u9E70",
+    "dailyTasks.elephant": "\u9A91\u4E0A\u5927\u8C61",
+    "dailyTasks.perfect": "\u5B8C\u7F8E\u843D\u5730 {n} \u6B21",
+    "dailyTasks.gaps": "\u8DF3\u8FC7 {n} \u9053\u65AD\u5D16",
     "trial.watch": "\u770B\u5E7F\u544A\u8BD5\u9A91\u4E00\u5C40",
     "trial.used": "\u4ECA\u65E5\u5DF2\u8BD5\u9A91",
     "trial.adPlaying": "\u8BD5\u9A91\u5E7F\u544A\u64AD\u653E\u4E2D\uFF08\u6A21\u62DF\uFF09\u2026",
@@ -8650,6 +8820,20 @@
     "over.doubled": "\u0E23\u0E31\u0E1A\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E2A\u0E2D\u0E07\u0E40\u0E17\u0E48\u0E32\u0E41\u0E25\u0E49\u0E27",
     "over.again": "\u21BB \u0E40\u0E25\u0E48\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07",
     "over.garage": "\u0E01\u0E25\u0E31\u0E1A\u0E42\u0E23\u0E07\u0E23\u0E16",
+    "dailyTasks.title": "\u0E20\u0E32\u0E23\u0E01\u0E34\u0E08\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49",
+    "dailyTasks.claim": "\u0E23\u0E31\u0E1A\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25",
+    "dailyTasks.claimed": "\u0E23\u0E31\u0E1A\u0E41\u0E25\u0E49\u0E27",
+    "dailyTasks.complete": "\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \xB7 {name}",
+    "dailyTasks.runTitle": "\u0E1C\u0E25\u0E07\u0E32\u0E19\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49",
+    "dailyTasks.flips": "\u0E15\u0E35\u0E25\u0E31\u0E07\u0E01\u0E32 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E43\u0E19\u0E23\u0E2D\u0E1A\u0E40\u0E14\u0E35\u0E22\u0E27",
+    "dailyTasks.distance": "\u0E02\u0E35\u0E48 {n} \u0E21. \u0E43\u0E19\u0E23\u0E2D\u0E1A\u0E40\u0E14\u0E35\u0E22\u0E27",
+    "dailyTasks.coins": "\u0E40\u0E01\u0E47\u0E1A {n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D",
+    "dailyTasks.cat": "\u0E23\u0E31\u0E1A\u0E41\u0E21\u0E27\u0E02\u0E36\u0E49\u0E19\u0E23\u0E16",
+    "dailyTasks.dog": "\u0E23\u0E31\u0E1A\u0E2A\u0E38\u0E19\u0E31\u0E02\u0E02\u0E36\u0E49\u0E19\u0E23\u0E16",
+    "dailyTasks.eagle": "\u0E23\u0E31\u0E1A\u0E2D\u0E34\u0E19\u0E17\u0E23\u0E35\u0E23\u0E48\u0E27\u0E21\u0E17\u0E32\u0E07",
+    "dailyTasks.elephant": "\u0E02\u0E36\u0E49\u0E19\u0E02\u0E35\u0E48\u0E0A\u0E49\u0E32\u0E07",
+    "dailyTasks.perfect": "\u0E25\u0E07\u0E1E\u0E37\u0E49\u0E19\u0E2A\u0E27\u0E22 \u0E46 {n} \u0E04\u0E23\u0E31\u0E49\u0E07",
+    "dailyTasks.gaps": "\u0E42\u0E14\u0E14\u0E02\u0E49\u0E32\u0E21\u0E40\u0E2B\u0E27 {n} \u0E41\u0E2B\u0E48\u0E07",
     "trial.watch": "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32 \u0E25\u0E2D\u0E07\u0E02\u0E35\u0E48 1 \u0E23\u0E2D\u0E1A",
     "trial.used": "\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E25\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27",
     "trial.adPlaying": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E25\u0E48\u0E19\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E33\u0E25\u0E2D\u0E07\u2026",
@@ -8804,6 +8988,20 @@
     "over.doubled": "\u2713 Coins doubled",
     "over.again": "\u21BB Ride again",
     "over.garage": "Garage",
+    "dailyTasks.title": "Daily challenges",
+    "dailyTasks.claim": "Claim",
+    "dailyTasks.claimed": "Claimed",
+    "dailyTasks.complete": "Challenge complete \xB7 {name}",
+    "dailyTasks.runTitle": "This ride\u2019s progress",
+    "dailyTasks.flips": "Land {n} flips in one ride",
+    "dailyTasks.distance": "Ride {n} m in one go",
+    "dailyTasks.coins": "Collect {n} coins",
+    "dailyTasks.cat": "Pick up a cat",
+    "dailyTasks.dog": "Pick up a dog",
+    "dailyTasks.eagle": "Pick up an eagle",
+    "dailyTasks.elephant": "Ride an elephant",
+    "dailyTasks.perfect": "Make {n} perfect landings",
+    "dailyTasks.gaps": "Jump {n} gaps",
     "trial.watch": "Watch ad \xB7 1 ride",
     "trial.used": "Tried today",
     "trial.adPlaying": "Playing a test ad\u2026",
@@ -10824,23 +11022,144 @@
     }
   }
 
-  // assets/scripts/SaveData.ts
+  // assets/scripts/walletPersistence.ts
   var KEY = "jungle-moto-save-v1";
-  var SaveData = class _SaveData {
-    static load() {
+  var RECEIPTS = "jungle-moto-daily-rewards-v1";
+  function mergeProgress(current2, local, base) {
+    if (!current2 || local && local.day > current2.day) return local;
+    if (!local || current2.day > local.day) return current2;
+    const merged = restoreDaily(current2.day, current2);
+    for (const { id, target } of dailySelection(current2.day)) {
+      const previous = (base == null ? void 0 : base.day) === current2.day ? base.progress[id] || 0 : 0;
+      const fromRide = local.progress[id] || 0, saved = merged.progress[id] || 0;
+      const value = id === "distance" || id === "flips" ? Math.max(saved, fromRide) : Math.min(target, saved + Math.max(0, fromRide - previous));
+      if (value) merged.progress[id] = value;
+      if (local.claimed.includes(id) && !merged.claimed.includes(id)) merged.claimed.push(id);
+    }
+    return merged;
+  }
+  function applyReceipt(wallet, receipt) {
+    if (!receipt) return;
+    const paid = wallet.dailyRewardTotal || 0;
+    if (receipt.total > paid) {
+      wallet.coins += receipt.total - paid;
+      wallet.dailyRewardTotal = receipt.total;
+    }
+    if (!wallet.dailyChallenges || receipt.day > wallet.dailyChallenges.day) {
+      wallet.dailyChallenges = restoreDaily(receipt.day, void 0);
+    }
+    const daily = wallet.dailyChallenges;
+    if (daily.day === receipt.day) {
+      daily.claimed = [.../* @__PURE__ */ new Set([...daily.claimed, ...receipt.claimed])];
+      wallet.dailyChallenges = restoreDaily(daily.day, daily);
+    }
+  }
+  var WalletPersistence = class {
+    constructor(store) {
+      this.store = store;
+      this.base = /* @__PURE__ */ new WeakMap();
+    }
+    read(key2) {
+      var _a3;
       try {
-        const raw = sys.localStorage.getItem(KEY);
-        if (!raw) return newWallet();
-        return restoreWallet(JSON.parse(raw));
+        return JSON.parse(((_a3 = this.store) == null ? void 0 : _a3.getItem(key2)) || "null") || void 0;
       } catch {
-        return newWallet();
+        return void 0;
       }
     }
-    static save(wallet) {
+    write(key2, value) {
+      var _a3;
       try {
-        sys.localStorage.setItem(KEY, JSON.stringify(wallet));
+        (_a3 = this.store) == null ? void 0 : _a3.setItem(key2, JSON.stringify(value));
       } catch {
       }
+    }
+    receipt(recent) {
+      const raw = this.read(RECEIPTS);
+      const saved = raw && Number.isSafeInteger(raw.total) && raw.total >= 0 && typeof raw.day === "string" && Array.isArray(raw.claimed) ? raw : void 0;
+      return recent && recent.total > ((saved == null ? void 0 : saved.total) || 0) ? recent : saved;
+    }
+    load() {
+      const wallet = restoreWallet(this.read(KEY));
+      applyReceipt(wallet, this.receipt());
+      this.base.set(wallet, restoreWallet(wallet));
+      return wallet;
+    }
+    merged(wallet) {
+      const base = this.base.get(wallet), raw = this.read(KEY);
+      if (!base || !raw) return restoreWallet(wallet);
+      const next = restoreWallet(raw);
+      next.coins = Math.max(0, next.coins + wallet.coins - base.coins);
+      if (wallet.lastLoginDay !== base.lastLoginDay && next.lastLoginDay === wallet.lastLoginDay) {
+        next.coins = Math.max(0, next.coins - DAILY_LOGIN_BONUS);
+      }
+      if (wallet.lastLoginDay > next.lastLoginDay) next.lastLoginDay = wallet.lastLoginDay;
+      next.ownedBikes = [.../* @__PURE__ */ new Set([...next.ownedBikes, ...wallet.ownedBikes])];
+      next.ownedCosmetics = [.../* @__PURE__ */ new Set([...next.ownedCosmetics, ...wallet.ownedCosmetics])];
+      if (wallet.equippedBike !== base.equippedBike) next.equippedBike = wallet.equippedBike;
+      for (const target of /* @__PURE__ */ new Set([...Object.keys(wallet.equippedCosmetics), ...Object.keys(base.equippedCosmetics)])) {
+        const item = wallet.equippedCosmetics[target];
+        if (item === base.equippedCosmetics[target]) continue;
+        if (item) next.equippedCosmetics[target] = item;
+        else delete next.equippedCosmetics[target];
+      }
+      const daily = mergeProgress(next.dailyChallenges, wallet.dailyChallenges, base.dailyChallenges);
+      if (daily) next.dailyChallenges = daily;
+      return next;
+    }
+    publish(wallet, merged) {
+      this.write(KEY, merged);
+      Object.assign(wallet, merged);
+      this.base.set(wallet, restoreWallet(wallet));
+    }
+    sync(wallet) {
+      if (!this.read(KEY)) return;
+      const base = this.base.get(wallet);
+      if (base && JSON.stringify(restoreWallet(wallet)) !== JSON.stringify(base)) {
+        this.save(wallet);
+        return;
+      }
+      const latest = this.load();
+      Object.assign(wallet, latest);
+      this.base.set(wallet, restoreWallet(latest));
+    }
+    save(wallet) {
+      const merged = this.merged(wallet);
+      applyReceipt(merged, this.receipt());
+      this.publish(wallet, merged);
+    }
+    async claim(wallet, day, id, currentDay) {
+      let amount = 0;
+      const commit = (recent) => {
+        const merged = this.merged(wallet);
+        const last2 = this.receipt(recent);
+        applyReceipt(merged, last2);
+        const daily = merged.dailyChallenges;
+        const goal2 = dailySelection(day).find((task) => task.id === id);
+        if (day !== currentDay() || !goal2 || (daily == null ? void 0 : daily.day) !== day || daily.claimed.includes(id) || (daily.progress[id] || 0) < goal2.target) {
+          this.publish(wallet, merged);
+          return;
+        }
+        const receipt = { day, claimed: [...daily.claimed, id], total: (merged.dailyRewardTotal || 0) + goal2.reward };
+        this.write(RECEIPTS, receipt);
+        applyReceipt(merged, receipt);
+        this.publish(wallet, merged);
+        amount = goal2.reward;
+        return receipt;
+      };
+      if (this.store) await coordinateTabs(RECEIPTS, commit);
+      else commit();
+      return amount;
+    }
+  };
+
+  // assets/scripts/SaveData.ts
+  var _SaveData = class _SaveData {
+    static load() {
+      return this.persistence.load();
+    }
+    static save(wallet) {
+      this.persistence.save(wallet);
     }
     /** 进游戏时调用: 每天登录送 DAILY_LOGIN_BONUS 金币, 同一天只领一次。 */
     static claimDaily(wallet) {
@@ -10849,6 +11168,8 @@
       return got;
     }
   };
+  _SaveData.persistence = new WalletPersistence(sys.localStorage);
+  var SaveData = _SaveData;
 
   // assets/scripts/TikTokMinis.ts
   var host = globalThis;
@@ -10938,6 +11259,11 @@
       this.downKeys = /* @__PURE__ */ new Set();
       this.state = "menu";
       this.haptics = new RideHaptics(() => this.sounds.enabled);
+      this.dailyNotices = [];
+      this.dailyNoticeTime = 0;
+      this.dailyVersion = "";
+      this.resultsDay = "";
+      this.menuFlights = [];
       this.trialRequest = 0;
       this.shopTrialState = "";
       this.shopDateCheck = 0;
@@ -10963,7 +11289,6 @@
       this.countT = 99;
       this.countTarget = 0;
       this.bestPassed = false;
-      this.confettiPen = null;
       this.menuCoinIcon = null;
       this.flyCoins = [];
       this.confettiBits = [];
@@ -10998,6 +11323,7 @@
       setLang(resolveLanguage(sys.languageCode, this.languageOverride));
       this.wallet = SaveData.load();
       this.trials = new BikeTrials(sys.localStorage);
+      this.daily = new DailyChallenges(this.wallet, (wallet) => SaveData.save(wallet), void 0, SaveData.persistence);
       this.root = makeNode("Game", this.node);
       this.sounds = new RideAudio(new CocosRideAudio(this.root), sys.localStorage);
       const panoramaLayer = makeNode("PaintedValley", this.root);
@@ -11047,6 +11373,7 @@
       this.hud.best = this.label(hudNode, "", 14, 0, 29, "#e5dac0", "left");
       this.hud.chaser = this.label(hudNode, "", 14, 18, this.H - 31, "#fff3d6", "left");
       this.hud.companion = this.label(hudNode, "", 14, 201, this.H - 21, "#ffefd0", "left");
+      this.dailyMessage = this.label(hudNode, "", 13, this.W / 2, this.H - 64, "#d8edbc");
       this.bannerLabel = this.label(hudNode, "", 18, this.W / 2, 28, "#ffe6ae");
       this.controlGuard = makeNode("ControlGutter", hudNode, 130, 66);
       this.controlGuard.setPosition(this.W / 2 - 65, this.H / 2 - 33, 0);
@@ -11064,6 +11391,9 @@
       this.buildOver();
       this.buildPause();
       this.buildConfirm();
+      this.rewardLayer = makeNode("RewardCoins", this.controls);
+      this.confettiPen = new Pen(this.rewardLayer.addComponent(Graphics));
+      this.confettiArt = new PenArt(this.confettiPen);
       const toastNode = makeNode("Toast", this.controls);
       this.toastPen = new Pen(toastNode.addComponent(Graphics));
       this.toastPen.W = this.W;
@@ -11136,17 +11466,19 @@
         this.trailhead.destroyAllChildren();
         this.previewNode = null;
         this.menuCoinIcon = null;
-        this.confettiPen = null;
+        this.dailyVersion = "";
         this.buildMenu(this.menuPanel);
         this.buildTrailhead(this.trailhead);
         this.trailRecord.string = this.best ? t("menu.record", { n: this.best }) : "";
         if (this.menuPanel.active) this.refreshShop();
+        if (this.state === "menu") this.refreshDailyBoard();
         if (this.toastLabel.string) this.drawToast();
       } else this.updateCover();
       if (Math.abs(worldW - oldWorldW) > 0.05 && (this.state === "paused" || this.state === "over")) this.view.draw(this.sim, []);
     }
     onDestroy() {
       var _a3;
+      this.daily.flush();
       this.trialRequest++;
       this.rewardFor = null;
       this.sounds.dispose();
@@ -11162,12 +11494,13 @@
       const frameMs = rideClockMs();
       const dt = Math.max(0, Math.min(0.1, rawDt));
       if (this.state === "menu") {
+        this.shopDateCheck -= dt;
+        if (this.shopDateCheck <= 0) {
+          this.shopDateCheck = 1;
+          this.refreshDailyBoard();
+          if (this.menuPanel.active) this.refreshTrialAvailability();
+        }
         if (this.menuPanel.active) {
-          this.shopDateCheck -= dt;
-          if (this.shopDateCheck <= 0) {
-            this.shopDateCheck = 1;
-            this.refreshTrialAvailability();
-          }
           this.menuT += dt;
           this.tryT -= dt;
           if (this.tryT <= 0) {
@@ -11176,13 +11509,18 @@
             this.tryPet = null;
           }
           this.drawMenuPreview(this.menuT);
-          this.drawConfetti(dt);
         }
+        this.drawConfetti(dt);
         this.stepToast(dt);
         return;
       }
       if (this.state === "paused") return;
       if (this.state === "over") {
+        this.shopDateCheck -= dt;
+        if (this.shopDateCheck <= 0) {
+          this.shopDateCheck = 1;
+          if (this.resultsDay !== todayString()) this.drawDailyResults();
+        }
         if (this.countT < 0.9) {
           this.countT = Math.min(0.9, this.countT + dt);
           const k = this.countT / 0.9;
@@ -11238,6 +11576,7 @@
       if (this.state === "running" && this.ridePointer === null && !this.downKeys.has(32 /* SPACE */) && !this.downKeys.has(38 /* ARROW_UP */)) this.rideInput.setHeld(this.sim, false);
     }
     onHide() {
+      this.daily.flush();
       this.ridePointer = null;
       this.downKeys.clear();
       this.sounds.setHidden(true);
@@ -11245,6 +11584,8 @@
     }
     onShow() {
       this.sounds.setHidden(false);
+      if (this.state === "menu") this.refreshDailyBoard();
+      if (this.state === "over" && this.resultsDay !== todayString()) this.drawDailyResults();
       if (this.menuPanel.active) this.refreshTrialAvailability();
     }
     // ------------------------------------------------------------ 流程
@@ -11268,6 +11609,9 @@
       v.rings = [];
       v.trail = [];
       v.runaways = [];
+      this.dailyNotices = [];
+      this.dailyNoticeTime = 0;
+      this.dailyMessage.string = "";
       this.flyCoins = [];
       this.bannerT = 99;
       this.bannerLabel.string = "";
@@ -11280,6 +11624,10 @@
       this.trialRequest++;
       this.pendingTrial = void 0;
       this.trialBike = trialBike;
+      this.daily.startRun();
+      this.rewardLayer.active = false;
+      this.confettiBits = [];
+      this.menuFlights = [];
       const bikeId = trialBike != null ? trialBike : this.wallet.ownedBikes.includes(this.wallet.equippedBike) ? this.wallet.equippedBike : "starter";
       const seed = (_a3 = replaySeed != null ? replaySeed : this.selectedSeed) != null ? _a3 : this.fixedSeed || Math.random() * 1e9 >>> 0;
       this.ridePointer = null;
@@ -11315,6 +11663,7 @@
       this.lastRunX = this.sim.x;
       this.sounds.updateEngine(this.sim);
       this.sounds.events(events, this.sim.time);
+      this.dailyNotices.push(...this.daily.advance(events, this.sim.distanceM));
       this.haptics.events(events);
       for (const e of events) this.onSimEvent(e);
       const s = this.sim;
@@ -11403,6 +11752,7 @@
       if (this.dieT > 1.8) this.showOver();
     }
     showOver() {
+      this.daily.flush();
       const entering = this.state !== "over";
       this.state = "over";
       this.sounds.setActive(false);
@@ -11436,6 +11786,7 @@
       this.overGoal.string = !next ? t("over.allBikes") : this.wallet.coins >= next.price ? tPlain("over.goalReady", { name: bikeName(next.id) }) : tPlain("over.goalNeed", { name: bikeName(next.id), n: next.price - this.wallet.coins });
       if (this.trialBike && next) this.overGoal.string = t(this.wallet.coins >= next.price ? "trial.ready" : "trial.goal", { name: bikeName(next.id), n: Math.max(0, next.price - this.wallet.coins) });
       this.resultGarage.string = t(this.trialBike ? "trial.garage" : "over.garage");
+      this.drawDailyResults();
       this.drawOverCard(next ? Math.min(1, this.wallet.coins / next.price) : 1);
       if (entering) this.drawArrivalPostcard();
       this.refreshRewardButtons();
@@ -11506,12 +11857,16 @@
       this.pausePanel.active = false;
       this.menuPanel.active = garage;
       this.trailhead.active = !garage;
+      this.rewardLayer.active = true;
+      this.dailyVersion = "";
+      this.refreshDailyBoard();
       this.trailRecord.string = this.best ? t("menu.record", { n: this.best }) : "";
       this.view.squashed = false;
       if (garage) this.refreshShop();
     }
     setPaused(p) {
       if (p && this.state === "running") {
+        this.daily.flush();
         this.rideInput.pause(this.sim);
         this.ridePointer = null;
         this.downKeys.clear();
@@ -11621,6 +11976,16 @@
         const width = this.labelWidth(this.tutLabel) + 26;
         plate(17, this.H - 111, width, 32);
       }
+      this.dailyNoticeTime -= dt;
+      if (this.dailyNoticeTime <= 0) {
+        const done = this.dailyNotices.shift();
+        this.dailyMessage.string = done ? t("dailyTasks.complete", { name: t(done.key, { n: done.target }) }) : "";
+        if (done) this.dailyNoticeTime = 2.2;
+      }
+      if (this.dailyMessage.string) {
+        const w = Math.min(this.W - 48, this.labelWidth(this.dailyMessage) + 24);
+        plate((this.W - w) / 2, this.H - 78, w, 28);
+      }
       this.bannerT += dt;
       const lab = this.bannerLabel;
       lab.node.active = !!lab.string && this.bannerT < 2.4;
@@ -11644,7 +12009,7 @@
       p.clear();
       if (!this.toastLabel.string) return;
       const low = this.state === "menu" || this.state === "over";
-      const y = low ? this.H - 34 : 70;
+      const y = this.trailhead.active ? 70 : low ? this.H - 34 : 70;
       const w = this.labelWidth(this.toastLabel) + 32;
       p.fill = low ? "rgba(30,20,0,.88)" : "rgba(16,40,26,.8)";
       p.roundRect(this.W / 2 - w / 2, y - 15, w, 30, 15);
@@ -11659,14 +12024,21 @@
     }
     /** 买到东西: 卡片上撒一把彩纸(画在菜单面板最上层)。 */
     drawConfetti(dt) {
-      if (!this.confettiPen) {
-        const n = makeNode("Confetti", this.menuPanel);
-        this.confettiPen = new Pen(n.addComponent(Graphics));
-        this.confettiPen.W = this.W;
-        this.confettiPen.H = this.H;
-      }
       const p = this.confettiPen;
+      p.W = this.W;
+      p.H = this.H;
       p.clear();
+      for (const coin of this.menuFlights) {
+        coin.time += dt;
+        if (coin.time < 0) continue;
+        const k = Math.min(1, coin.time / 0.64);
+        p.save();
+        p.translate(coin.x + (coin.dx - coin.x) * k, coin.y + (coin.dy - coin.y) * k - Math.sin(k * Math.PI) * 55);
+        p.scale(0.62, 0.62);
+        drawCoinArt(this.confettiArt, k, coin.x);
+        p.restore();
+      }
+      this.menuFlights = this.menuFlights.filter((c) => c.time < 0.64);
       for (const q of this.confettiBits) {
         q.x += q.vx * dt;
         q.y += q.vy * dt;
@@ -11764,6 +12136,72 @@
       this.button(m, t("menu.start"), left, 157, 178, 49, "#f6bf60", "#302919", () => this.startRun());
       this.menuCoins = this.label(m, "", 16, left, 209, "#ffedc7");
       this.shopRow = makeNode("Shop", m);
+      this.dailyShop = makeNode("GarageTasks", m);
+    }
+    refreshDailyBoard() {
+      const garage = this.menuPanel.active, cards = this.daily.cards();
+      const version = [garage, this.W, this.wallet.coins, ...cards.map((c) => [c.id, c.target, c.value, c.claimed].join("/"))].join("|");
+      if (version === this.dailyVersion) return;
+      this.dailyVersion = version;
+      const parent = garage ? this.dailyShop : this.dailyHome;
+      parent.destroyAllChildren();
+      const x = garage ? this.W * 0.7 : Math.max(16, this.W * 0.035);
+      const y = garage ? 14 : 428;
+      const width = garage ? this.W * 0.285 : this.W - x * 2;
+      const panel = new Pen(makeNode("TaskPanel", parent).addComponent(Graphics));
+      panel.W = this.W;
+      panel.H = this.H;
+      panel.fill = garage ? "#203e33" : "rgba(19,44,36,.94)";
+      panel.roundRect(x, y, width, garage ? 210 : 102, 8);
+      panel.doFill();
+      this.label(parent, t("dailyTasks.title"), garage ? 16 : 14, x + 12, y + 16, "#f7d99b", "left");
+      if (!garage) this.label(parent, t("menu.myCoins", { n: this.wallet.coins }), 13, x + width - 12, y + 16, "#ffe3a0", "right");
+      const column = garage ? width : width / 3;
+      cards.forEach((card, i) => {
+        const left = x + (garage ? 0 : i * column) + 12;
+        const top = y + 32 + (garage ? i * 57 : 0);
+        const name = this.label(parent, t(card.key, { n: card.target }), 15, left, top + 11, "#f3ebcf", "left");
+        this.fitLabel(name, column - 24);
+        const progress = this.label(parent, card.value + "/" + card.target + "  \xB7  " + t("shop.price", { n: card.reward }), 13, left, top + 33, "#d3d9ad", "left");
+        const complete = card.value >= card.target;
+        this.fitLabel(progress, column - (complete ? 98 : 24));
+        if (complete) {
+          const cx = left + column - 58, cy = top + 33;
+          if (card.claimed) {
+            this.fitLabel(this.label(parent, t("dailyTasks.claimed"), 13, cx, cy, "#b1c5a7"), 72);
+          } else {
+            const button = this.button(parent, t("dailyTasks.claim"), cx, cy, 74, 29, "#e7bb72", "#302919", async () => {
+              const reward = await this.daily.claimOnce(card.id);
+              if (this.state !== "menu" || !this.rewardLayer.activeInHierarchy) return;
+              this.refreshDailyBoard();
+              if (this.menuPanel.active) this.refreshShop();
+              if (!reward || parent !== (this.menuPanel.active ? this.dailyShop : this.dailyHome)) return;
+              this.confetti(cx, cy);
+              const dx = garage ? this.W / 2 + this.menuCoinIcon.position.x : x + width - 28;
+              const dy = garage ? 209 : y + 16;
+              for (let j = 0; j < 5; j++) this.menuFlights.push({ x: cx, y: cy, dx, dy, time: -j * 0.055 });
+            });
+            button.fontSize = 13;
+          }
+        }
+        if (i < 2) {
+          if (garage) panel.line(left, top + 53, x + width - 12, top + 53, "#3c5748", 1);
+          else panel.line(left + column - 12, top + 2, left + column - 12, top + 48, "#3c5748", 1);
+        }
+      });
+    }
+    drawDailyResults() {
+      this.resultsDay = todayString();
+      const changes = this.daily.changes(), cx = this.W / 2;
+      this.dailyResult.destroyAllChildren();
+      if (!changes.length) return;
+      this.label(this.dailyResult, t("dailyTasks.runTitle"), 12, cx, 239, "#d8d3a7");
+      const width = 462 / changes.length;
+      changes.forEach(({ card, delta }, i) => {
+        const text = t(card.key, { n: card.target }) + "  +" + delta;
+        const label = this.label(this.dailyResult, text, 13, cx - 231 + (i + 0.5) * width, 260, "#dcf1be");
+        this.fitLabel(label, width - 8);
+      });
     }
     buildTrailhead(panel = this.panel("Trailhead")) {
       this.trailhead = panel;
@@ -11779,7 +12217,8 @@
       this.button(panel, "\u25B6  " + t("menu.ride"), x + 75, 343, 150, 54, "#f6bf60", "#302919", () => this.startRun());
       this.button(panel, t("menu.garage"), x + 215, 343, 104, 54, "#345246", "#fff2d4", () => this.showMenu(true));
       this.label(panel, t(this.keyboardHints ? "menu.keys" : "menu.controls"), 15, x, 396, "#f0e8d1", "left");
-      this.trailRecord = this.label(panel, "", 14, x, 502, "#efd298", "left");
+      this.trailRecord = this.label(panel, "", 14, x, 102, "#efd298", "left");
+      this.dailyHome = makeNode("TrailheadTasks", panel);
     }
     updateCover() {
       if (!this.cover) return;
@@ -12014,9 +12453,9 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
     drawMenuPreview(time) {
       var _a3, _b, _c, _d;
       if (!this.previewNode) {
-        const width = Math.min(356, this.W * 0.39);
+        const width = Math.min(306, this.W * 0.247);
         this.previewNode = makeNode("GarageOverlook", this.menuPanel);
-        this.previewNode.setPosition(Math.min(this.W * 0.075, 74), this.H / 2 - 18, 0);
+        this.previewNode.setPosition(-this.W * 0.062, this.H / 2 - 56, 0);
         this.previewNode.setScale(width / 260, width / 260, 1);
         const clip = makeNode("GarageWindow", this.previewNode, 260, 150);
         const mask = clip.addComponent(Mask);
@@ -12126,8 +12565,8 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       this.overPen.H = this.H;
       this.overTitle = this.label(o, "", 18, cx, 68, "#efd19b");
       this.overBig = this.label(o, "", 53, cx + 15, 123, "#fff1d2");
-      this.overText = this.label(o, "", 14, cx, 184, "#f3dfb8");
-      this.overGoal = this.label(o, "", 13, cx, 225, "#f0d4a1");
+      this.overText = this.label(o, "", 14, cx, 173, "#f3dfb8");
+      this.overGoal = this.label(o, "", 13, cx, 202, "#f0d4a1");
       this.fitLabel(this.overBig, 222);
       for (const label of [this.overText, this.overGoal]) this.fitLabel(label, 470);
       this.reviveBtn = this.button(o, t("over.revive"), cx - 120, 312, 220, 50, "#f5bf65", "#302919", () => void this.watchReward("revive"));
@@ -12137,6 +12576,7 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
         if (this.trialBike) this.shopTab = "bike";
         this.showMenu(true);
       });
+      this.dailyResult = makeNode("RunTasks", o);
       this.seedButton = this.button(o, t("over.sameTrail", { seed: 0 }), cx, 444, 306, 40, "#254238", "#f3dfad", () => this.startRun(this.sim.seed));
     }
     /** 结算卡背景(每次结算重画: 进度条长度跟着钱包变)。 */
@@ -12154,7 +12594,7 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       p.roundRect(cx - w / 2, 40, w, 437, 14);
       p.doStroke();
       p.line(cx - 215, 158, cx + 215, 158, "#526b58", 1);
-      const bx = cx - 145, by = 253, bw = 290;
+      const bx = cx - 145, by = 220, bw = 290;
       p.fill = "#142e28";
       p.roundRect(bx, by, bw, 6, 3);
       p.doFill();

@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { registerCourseFeelChecks } from './course-feel.mjs';
 import { registerRideActorChecks } from './ride-actors.mjs';
 import { registerCanvasResolutionChecks } from './canvas-resolution.mjs';
+import { registerDailyChecks, registerDailyPersistenceChecks } from './daily-challenges.mjs';
 import { registerRideAudioChecks } from './ride-audio.mjs';
 const require = createRequire(import.meta.url);
 
@@ -906,6 +907,8 @@ await checkAsync('an interrupted, rejected, duplicated or stale ad cannot spend 
     assert.equal(trials.available(wallet, 'gold'), true);
 });
 
+registerDailyChecks(check, rideArt);
+await registerDailyPersistenceChecks(checkAsync, rideArt);
 registerCourseFeelChecks(check, core, config, simMod, botStep, rideArt);
 registerRideAudioChecks(check, root);
 

@@ -1,43 +1,10 @@
+import { coordinateTabs } from './storageTurn';
 import { BIKES, type BikeId } from './config';
 import { todayString, type Wallet } from './core';
 
 type TrialStore = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 type TrialDay = { day: string; bikes: BikeId[] };
 export const TRIAL_KEY = 'jungle-moto-bike-trials-v1';
-
-// Browsers cache localStorage per renderer. Hand the latest write between concurrent
-// tabs in one read/write transaction while the lasting daily record stays in localStorage.
-async function coordinateTabs(grant: (recent?: TrialDay) => TrialDay | undefined): Promise<boolean> {
-    let database: IDBDatabase | undefined;
-    let granted: TrialDay | undefined;
-    try {
-        if (!globalThis.indexedDB) return !!grant();
-        database = await new Promise<IDBDatabase>((resolve, reject) => {
-            const open = indexedDB.open(TRIAL_KEY, 1);
-            open.onupgradeneeded = () => open.result.createObjectStore('handoff');
-            open.onsuccess = () => resolve(open.result);
-            open.onerror = () => reject(open.error);
-        });
-        const transaction = database.transaction('handoff', 'readwrite');
-        const store = transaction.objectStore('handoff');
-        const read = store.get(TRIAL_KEY);
-        await new Promise<void>((resolve, reject) => {
-            transaction.oncomplete = () => resolve();
-            transaction.onabort = () => reject(transaction.error);
-            read.onsuccess = () => {
-                const last = read.result;
-                granted = grant(last?.until > Date.now() ? last.entry : undefined);
-                if (granted) store.put({entry: granted, until: Date.now() + 60_000}, TRIAL_KEY);
-            };
-        });
-        return !!granted;
-    } catch {
-        // A denied database still permits the regular single-instance storage path.
-        return !!(granted || grant());
-    } finally {
-        database?.close();
-    }
-}
 
 /** A finished ad grants a single run. The permanent inventory is read only. */
 export class BikeTrials {
@@ -78,7 +45,7 @@ export class BikeTrials {
                 try { this.store?.setItem(TRIAL_KEY, JSON.stringify(this.session)); } catch { /* Keep this session's grant. */ }
                 return this.session;
             };
-            return this.store ? await coordinateTabs(grant) : !!grant();
+            return this.store ? await coordinateTabs(TRIAL_KEY, grant) : !!grant();
         } catch {
             return false;
         } finally {

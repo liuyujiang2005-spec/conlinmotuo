@@ -5,11 +5,11 @@ import { CocosRideAudio } from '../../assets/scripts/cocosRideAudio';
 import { MUSIC_VOLUME } from '../../assets/scripts/rideAudio';
 import { GameManager } from '../../assets/scripts/GameManager';
 import { TikTokMinis } from '../../assets/scripts/TikTokMinis';
-import { BIKES } from '../../assets/scripts/config';
+import { BIKES, type AnimalId } from '../../assets/scripts/config';
 import { checkLandscapeLayout } from './layout-test';
 import { Pen } from '../../assets/scripts/Pen';
 import { mountAnimal } from '../../assets/scripts/Animals';
-import { mapEnsure } from '../../assets/scripts/core';
+import { dailySelection, todayString, mapEnsure } from '../../assets/scripts/core';
 import { t } from '../../assets/scripts/i18n';
 
 // Simulate only when no TikTok host exists. A partial SDK must never grant a paid trial.
@@ -329,6 +329,40 @@ gm.onDestroy(); gm2.onDestroy();
         assert.deepEqual(permanent.ownedBikes, after.ownedBikes);
         assert.equal(permanent.equippedBike, after.equippedBike);
     } finally { TikTokMinis.showRewardedVideoAd = original; run.onDestroy(); }
+}
+
+
+// A boarding event completes today's companion objective, from actual pickup to wallet credit.
+{
+    const app = new Node('DailyRide'), run = app.addComponent(GameManager);
+    const initial = JSON.parse(localStorage.getItem('jungle-moto-save-v1')!);
+    delete initial.dailyChallenges;
+    localStorage.setItem('jungle-moto-save-v1', JSON.stringify(initial));
+    run.fixedSeed = 12; run.onLoad();
+    try {
+        const target = dailySelection(todayString())[2];
+        const name = t(target.key, {n: target.target});
+        const visible = (n: Node): Node[] => n.activeInHierarchy ? [n, ...n.children.flatMap(visible)] : [];
+        const shows = (text: string): boolean => visible(app).some(n => n.getComponent<Label>(Label)?.string === text);
+        const press = (x: number, y: number): void => { touch('down',x*k,y*k,app); touch('up',x*k,y*k,app); };
+        assert.ok(shows(name), 'the trailhead presents today’s actual companion');
+        press(W*.069+75, 343);
+        const sim = run.currentSim;
+        sim.map.animals = [{k:target.id as AnimalId,x:sim.x+8,taken:false}];
+        for (let i=0; i<6; i++) run.update(1/60);
+        assert.ok(shows(t('dailyTasks.complete', {name})));
+        press(W-32,33); press(W/2,306);
+        assert.equal(run.currentState, 'over'); assert.ok(shows(name+'  +1'));
+        press(W/2+120,376);
+        assert.ok(shows(name) && shows(t('dailyTasks.claim')));
+        const paid = JSON.parse(localStorage.getItem('jungle-moto-save-v1')!).coins;
+        const button = visible(app).find(n=>n.name==='btn' && n.children[0].getComponent<Label>(Label)?.string===t('dailyTasks.claim'))!;
+        const [, , , , x,y]=button.worldMatrix();
+        for (let i=0;i<2;i++){ touch('down',mockScreen.width/2+x,mockScreen.height/2-y,app); touch('up',mockScreen.width/2+x,mockScreen.height/2-y,app); }
+        await new Promise(resolve => setTimeout(resolve, 0));
+        assert.equal(JSON.parse(localStorage.getItem('jungle-moto-save-v1')!).coins, paid+target.reward);
+        assert.ok(shows(t('dailyTasks.claimed')));
+    } finally { run.onDestroy(); }
 }
 
 // The same wall-clock finger release must grade the same landing on a 30Hz

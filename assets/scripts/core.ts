@@ -7,6 +7,7 @@
 //  - 动物/摩托不加速度, 大象不无敌。
 // ============================================================================
 
+import type { SimEvent } from './sim';
 import {
     ANIMALS,
     BIKES,
@@ -651,7 +652,70 @@ export function animalById(id: AnimalId): AnimalDef {
 }
 
 // --- 金币钱包 ------------------------------------------------------------------
+export type DailyId = 'coins' | 'distance' | 'flips' | 'perfect' | 'gaps' | AnimalId;
+export interface DailyGoal { id: DailyId; key: string; target: number; reward: number }
+export interface DailySave { day: string; progress: Partial<Record<DailyId, number>>; claimed: DailyId[] }
+
+function goal(id: DailyId, target: number, reward: number): DailyGoal {
+    return { id, key: 'dailyTasks.' + id, target, reward };
+}
+
+// One route, one riding skill and one companion keep the three objectives distinct.
+const dailyPools = [
+    [goal('distance', 300, 25), goal('coins', 35, 20)],
+    [goal('flips', 2, 30), goal('perfect', 2, 35), goal('gaps', 3, 30)],
+    [goal('cat', 1, 20), goal('dog', 1, 20), goal('eagle', 1, 25), goal('elephant', 1, 25)],
+];
+
+export function dailySelection(day: string): DailyGoal[] {
+    const rng = mulberry32(Number(day.replace(/-/g, '')));
+    return dailyPools.map(pool => pool[Math.floor(rng() * pool.length)]);
+}
+
+export function restoreDaily(day: string, raw: unknown): DailySave {
+    const state: DailySave = { day, progress: {}, claimed: [] };
+    if (!raw || typeof raw !== 'object') return state;
+    const record = raw as Partial<DailySave>;
+    if (record.day !== day) return state;
+    for (const {id, target} of dailySelection(day)) {
+        const value = record.progress?.[id];
+        if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+            state.progress[id] = Math.min(target, Math.floor(value));
+        }
+        if (Array.isArray(record.claimed) && record.claimed.includes(id)) {
+            state.claimed.push(id);
+            state.progress[id] = target;
+        }
+    }
+    return state;
+}
+
+/** Reduce one frame of real simulation feedback. Distance and flips use the best single run. */
+export function advanceDaily(state: DailySave, goals: DailyGoal[], events: readonly SimEvent[], meters: number, flips: number): DailySave {
+    let next = state;
+    for (const {id, target} of goals) {
+        const old = state.progress[id] || 0;
+        if (old >= target) continue;
+        let value = old;
+        if (id === 'distance') value = Math.max(old, Math.floor(meters));
+        else if (id === 'flips') value = Math.max(old, flips);
+        else for (const event of events) {
+            if ((id === 'coins' && event.type === 'coin') ||
+                (id === 'perfect' && event.type === 'flip' && event.perfect) ||
+                (id === 'gaps' && event.type === 'gap-clear') ||
+                (event.type === 'mount' && id === event.animal)) value++;
+        }
+        if (value <= old) continue;
+        if (next === state) next = {...state, progress: {...state.progress}};
+        next.progress[id] = Math.min(target, value);
+    }
+    return next;
+}
+
 export interface Wallet {
+    dailyChallenges?: DailySave;
+    /** Total daily challenge coins already included in this balance, including coins since spent. */
+    dailyRewardTotal?: number;
     coins: number;
     ownedBikes: BikeId[];
     equippedBike: BikeId;
@@ -679,6 +743,13 @@ export function restoreWallet(value: unknown): Wallet {
     const coins = typeof saved.coins === 'string' && /^\d+$/.test(saved.coins) ? Number(saved.coins) : saved.coins;
     if (typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0) wallet.coins = coins;
     if (typeof saved.lastLoginDay === 'string') wallet.lastLoginDay = saved.lastLoginDay;
+
+    const dailyRewardTotal = saved.dailyRewardTotal;
+    if (typeof dailyRewardTotal === 'number' && Number.isSafeInteger(dailyRewardTotal) && dailyRewardTotal > 0) wallet.dailyRewardTotal = dailyRewardTotal;
+    const daily = saved.dailyChallenges as Partial<DailySave> | null;
+    if (daily && typeof daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(daily.day)) {
+        wallet.dailyChallenges = restoreDaily(daily.day, daily);
+    }
 
     const bikeList = Array.isArray(saved.ownedBikes) ? saved.ownedBikes : [saved.equippedBike];
     for (const bike of BIKES) if (bike.id !== 'starter' && bikeList.includes(bike.id)) wallet.ownedBikes.push(bike.id);

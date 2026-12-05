@@ -49,3 +49,6 @@ export {
 export { CanvasResolution } from './resolution';
 
 export { BikeTrials, TRIAL_KEY } from '../assets/scripts/bikeTrials';
+export * from '../assets/scripts/dailyChallenges';
+
+export { WalletPersistence } from '../assets/scripts/walletPersistence';

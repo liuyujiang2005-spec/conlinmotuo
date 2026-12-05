@@ -3,6 +3,7 @@
 //
 // 规则全在 sim.ts(GameSim, 跟浏览器原型同一份); 画面在 GameView.ts; 这里只管:
 // 流程(菜单 → 跑 → 碾过 → 结算 → 复活/翻倍/再来)、输入、HUD、存档、TikTok 广告。
+import { DailyChallenges, type DailyCard } from './dailyChallenges';
 import { BikeTrials } from './bikeTrials';
 import { RideInputClock, rideClockMs } from './rideInput';
 import { _decorator, Color, Component, Game, game, Graphics, input, Input, KeyCode, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, UITransform, view, type EventKeyboard, type EventTouch } from 'cc';
@@ -23,7 +24,7 @@ import { drawBike as artBike, drawCat, drawCoinArt, drawDog, drawEagle, drawElep
 import { SaveData } from './SaveData';
 import { TikTokMinis } from './TikTokMinis';
 import { BIKES, COSMETICS, type AnimalId, type BikeId } from './config';
-import { OBSTACLES, ZONES, buyBike, buyCosmetic, tierIndexForDistance, type Wallet } from './core';
+import { OBSTACLES, ZONES, buyBike, buyCosmetic, tierIndexForDistance, todayString, type Wallet } from './core';
 
 const { ccclass, property } = _decorator;
 
@@ -62,6 +63,17 @@ export class GameManager extends Component {
     /** 存档在 onLoad 里读(字段初始化在编辑器里也会跑, 不在这读 localStorage)。 */
     private wallet!: Wallet;
     private trials!: BikeTrials;
+    private daily!: DailyChallenges;
+    private dailyHome!: Node;
+    private dailyShop!: Node;
+    private dailyResult!: Node;
+    private dailyMessage!: Label;
+    private dailyNotices: DailyCard[] = [];
+    private dailyNoticeTime = 0;
+    private dailyVersion = '';
+    private resultsDay = '';
+    private menuFlights: { x: number; y: number; dx: number; dy: number; time: number }[] = [];
+    private rewardLayer!: Node;
     private trialBike?: BikeId;
     private pendingTrial?: BikeId;
     private trialRequest = 0;
@@ -97,7 +109,8 @@ export class GameManager extends Component {
     private countT = 99;
     private countTarget = 0;
     private bestPassed = false;
-    private confettiPen: Pen | null = null;
+    private confettiPen!: Pen;
+    private confettiArt!: PenArt;
     private menuCoinIcon: Node | null = null;
     private flyCoins: { x0: number; y0: number; t: number }[] = [];
     private confettiBits: { x: number; y: number; vx: number; vy: number; r: number; vr: number; c: string; life: number }[] = [];
@@ -159,6 +172,7 @@ export class GameManager extends Component {
         setLang(resolveLanguage(sys.languageCode, this.languageOverride));
         this.wallet = SaveData.load();
         this.trials = new BikeTrials(sys.localStorage);
+        this.daily = new DailyChallenges(this.wallet, wallet => SaveData.save(wallet), undefined, SaveData.persistence);
         this.root = makeNode('Game', this.node);
         this.sounds = new RideAudio(new CocosRideAudio(this.root), sys.localStorage);
 
@@ -207,6 +221,7 @@ export class GameManager extends Component {
         this.hud.best = this.label(hudNode, '', 14, 0, 29, '#e5dac0', 'left');
         this.hud.chaser = this.label(hudNode, '', 14, 18, this.H - 31, '#fff3d6', 'left');
         this.hud.companion = this.label(hudNode, '', 14, 201, this.H - 21, '#ffefd0', 'left');
+        this.dailyMessage = this.label(hudNode, '', 13, this.W / 2, this.H - 64, '#d8edbc');
         this.bannerLabel = this.label(hudNode, '', 18, this.W / 2, 28, '#ffe6ae');
         // Swallow touches in the small gutter between the two HUD controls.
         this.controlGuard = makeNode('ControlGutter', hudNode, 130, 66);
@@ -226,6 +241,9 @@ export class GameManager extends Component {
         this.buildOver();
         this.buildPause();
         this.buildConfirm();
+        this.rewardLayer = makeNode('RewardCoins', this.controls);
+        this.confettiPen = new Pen(this.rewardLayer.addComponent(Graphics));
+        this.confettiArt = new PenArt(this.confettiPen);
         // 提示条放在最上层(菜单 / 结算面板也盖不住, 比如车库里的“金币不够”)
         const toastNode = makeNode('Toast', this.controls);
         this.toastPen = new Pen(toastNode.addComponent(Graphics)); this.toastPen.W = this.W; this.toastPen.H = this.H;
@@ -288,16 +306,18 @@ export class GameManager extends Component {
             move(this.pauseButton.node.parent!, shift); move(this.controlGuard, shift);
             this.hudPen.W = this.toastPen.W = this.overPen.W = this.W;
             this.menuPanel.destroyAllChildren(); this.trailhead.destroyAllChildren();
-            this.previewNode = null; this.menuCoinIcon = null; this.confettiPen = null;
+            this.previewNode = null; this.menuCoinIcon = null; this.dailyVersion = '';
             this.buildMenu(this.menuPanel); this.buildTrailhead(this.trailhead);
             this.trailRecord.string = this.best ? t('menu.record', { n: this.best }) : '';
             if (this.menuPanel.active) this.refreshShop();
+            if (this.state === 'menu') this.refreshDailyBoard();
             if (this.toastLabel.string) this.drawToast();
         } else this.updateCover();
         if (Math.abs(worldW - oldWorldW) > 0.05 && (this.state === 'paused' || this.state === 'over')) this.view.draw(this.sim, []);
     }
 
     onDestroy(): void {
+        this.daily.flush();
         this.trialRequest++;
         this.rewardFor = null;
         this.sounds.dispose();
@@ -314,23 +334,29 @@ export class GameManager extends Component {
         const frameMs = rideClockMs();
         const dt = Math.max(0, Math.min(0.1, rawDt));
         if (this.state === 'menu') {
+            this.shopDateCheck -= dt;
+            if (this.shopDateCheck <= 0) {
+                this.shopDateCheck = 1;
+                this.refreshDailyBoard();
+                if (this.menuPanel.active) this.refreshTrialAvailability();
+            }
             if (this.menuPanel.active) {
-                this.shopDateCheck -= dt;
-                if (this.shopDateCheck <= 0) {
-                    this.shopDateCheck = 1;
-                    this.refreshTrialAvailability();
-                }
                 this.menuT += dt;
                 this.tryT -= dt;
                 if (this.tryT <= 0) { this.tryBike = null; this.tryOutfit = null; this.tryPet = null; }
                 this.drawMenuPreview(this.menuT);
-                this.drawConfetti(dt);
             }
+            this.drawConfetti(dt);
             this.stepToast(dt);
             return;
         }
         if (this.state === 'paused') return;
         if (this.state === 'over') {
+            this.shopDateCheck -= dt;
+            if (this.shopDateCheck <= 0) {
+                this.shopDateCheck = 1;
+                if (this.resultsDay !== todayString()) this.drawDailyResults();
+            }
             if (this.countT < .9) {
                 this.countT = Math.min(.9, this.countT + dt);
                 const k = this.countT / .9;
@@ -390,12 +416,15 @@ export class GameManager extends Component {
     }
 
     private onHide(): void {
+        this.daily.flush();
         this.ridePointer = null; this.downKeys.clear();
         this.sounds.setHidden(true);
         this.setPaused(true); // App 退到后台: 自动暂停
     }
     private onShow(): void {
         this.sounds.setHidden(false);
+        if (this.state === 'menu') this.refreshDailyBoard();
+        if (this.state === 'over' && this.resultsDay !== todayString()) this.drawDailyResults();
         if (this.menuPanel.active) this.refreshTrialAvailability();
     }
 
@@ -412,6 +441,7 @@ export class GameManager extends Component {
         v.squashed = false; v.wreck = null; v.hopIn = null;
         v.rideRotation = {}; v.pickup = v.seatSample = v.eagleLanding = v.elephantPilot = undefined;
         v.particles = []; v.floaters = []; v.rings = []; v.trail = []; v.runaways = [];
+        this.dailyNotices = []; this.dailyNoticeTime = 0; this.dailyMessage.string = '';
         this.flyCoins = []; this.bannerT = 99; this.bannerLabel.string = '';
         this.toastT = 0; this.toastLabel.string = ''; this.drawToast();
     }
@@ -420,6 +450,9 @@ export class GameManager extends Component {
         this.trialRequest++;
         this.pendingTrial = undefined;
         this.trialBike = trialBike;
+        this.daily.startRun();
+        this.rewardLayer.active = false;
+        this.confettiBits = []; this.menuFlights = [];
         const bikeId = trialBike ?? (this.wallet.ownedBikes.includes(this.wallet.equippedBike) ? this.wallet.equippedBike : 'starter');
         const seed = replaySeed ?? this.selectedSeed ?? (this.fixedSeed || ((Math.random() * 1e9) >>> 0));
         this.ridePointer = null; this.downKeys.clear();
@@ -448,6 +481,7 @@ export class GameManager extends Component {
         this.lastRunX = this.sim.x;
         this.sounds.updateEngine(this.sim);
         this.sounds.events(events, this.sim.time);
+        this.dailyNotices.push(...this.daily.advance(events, this.sim.distanceM));
         this.haptics.events(events);
         for (const e of events) this.onSimEvent(e);
         // 车轮贴着障碍越过时只留下火花。
@@ -521,6 +555,7 @@ export class GameManager extends Component {
     }
 
     private showOver(): void {
+        this.daily.flush();
         const entering = this.state !== 'over';
         this.state = 'over'; this.sounds.setActive(false); this.hudLayer.active = false;
         if (entering) { this.toastT = 0; this.toastLabel.string = ''; this.drawToast(); }
@@ -539,6 +574,7 @@ export class GameManager extends Component {
         this.overGoal.string = !next ? t('over.allBikes') : this.wallet.coins >= next.price ? tPlain('over.goalReady', { name: bikeName(next.id) }) : tPlain('over.goalNeed', { name: bikeName(next.id), n: next.price - this.wallet.coins });
         if (this.trialBike && next) this.overGoal.string = t(this.wallet.coins >= next.price ? 'trial.ready' : 'trial.goal', { name: bikeName(next.id), n: Math.max(0, next.price - this.wallet.coins) });
         this.resultGarage.string = t(this.trialBike ? 'trial.garage' : 'over.garage');
+        this.drawDailyResults();
         this.drawOverCard(next ? Math.min(1, this.wallet.coins / next.price) : 1);
         if (entering) this.drawArrivalPostcard();
         this.refreshRewardButtons();
@@ -599,6 +635,8 @@ export class GameManager extends Component {
         this.state = 'menu'; this.hudLayer.active = false;
         this.overPanel.active = false; this.pausePanel.active = false;
         this.menuPanel.active = garage; this.trailhead.active = !garage;
+        this.rewardLayer.active = true;
+        this.dailyVersion = ''; this.refreshDailyBoard();
         this.trailRecord.string = this.best ? t('menu.record', { n: this.best }) : '';
         this.view.squashed = false;
         if (garage) this.refreshShop();
@@ -606,6 +644,7 @@ export class GameManager extends Component {
 
     private setPaused(p: boolean): void {
         if (p && this.state === 'running') {
+            this.daily.flush();
             this.rideInput.pause(this.sim);
             this.ridePointer = null;
             this.downKeys.clear();
@@ -698,6 +737,16 @@ export class GameManager extends Component {
             const width = this.labelWidth(this.tutLabel) + 26;
             plate(17, this.H - 111, width, 32);
         }
+        this.dailyNoticeTime -= dt;
+        if (this.dailyNoticeTime <= 0) {
+            const done = this.dailyNotices.shift();
+            this.dailyMessage.string = done ? t('dailyTasks.complete', { name: t(done.key, { n: done.target }) }) : '';
+            if (done) this.dailyNoticeTime = 2.2;
+        }
+        if (this.dailyMessage.string) {
+            const w = Math.min(this.W - 48, this.labelWidth(this.dailyMessage) + 24);
+            plate((this.W - w) / 2, this.H - 78, w, 28);
+        }
         this.bannerT += dt;
         const lab = this.bannerLabel;
         lab.node.active = !!lab.string && this.bannerT < 2.4;
@@ -720,7 +769,7 @@ export class GameManager extends Component {
         p.clear();
         if (!this.toastLabel.string) return;
         const low = this.state === 'menu' || this.state === 'over';
-        const y = low ? this.H - 34 : 70;
+        const y = this.trailhead.active ? 70 : low ? this.H - 34 : 70;
         const w = this.labelWidth(this.toastLabel) + 32;
         p.fill = low ? 'rgba(30,20,0,.88)' : 'rgba(16,40,26,.8)';
         p.roundRect(this.W / 2 - w / 2, y - 15, w, 30, 15); p.doFill();
@@ -730,12 +779,17 @@ export class GameManager extends Component {
 
     /** 买到东西: 卡片上撒一把彩纸(画在菜单面板最上层)。 */
     private drawConfetti(dt: number): void {
-        if (!this.confettiPen) {
-            const n = makeNode('Confetti', this.menuPanel);
-            this.confettiPen = new Pen(n.addComponent(Graphics)); this.confettiPen.W = this.W; this.confettiPen.H = this.H;
-        }
         const p = this.confettiPen;
+        p.W = this.W; p.H = this.H;
         p.clear();
+        for (const coin of this.menuFlights) {
+            coin.time += dt;
+            if (coin.time < 0) continue;
+            const k = Math.min(1, coin.time / .64);
+            p.save(); p.translate(coin.x + (coin.dx - coin.x) * k, coin.y + (coin.dy - coin.y) * k - Math.sin(k * Math.PI) * 55);
+            p.scale(.62, .62); drawCoinArt(this.confettiArt, k, coin.x); p.restore();
+        }
+        this.menuFlights = this.menuFlights.filter(c => c.time < .64);
         for (const q of this.confettiBits) {
             q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 900 * dt; q.r += q.vr * dt; q.life -= dt;
             p.alpha = Math.max(0, Math.min(1, q.life / 0.3));
@@ -827,6 +881,72 @@ export class GameManager extends Component {
         this.button(m, t('menu.start'), left, 157, 178, 49, '#f6bf60', '#302919', () => this.startRun());
         this.menuCoins = this.label(m, '', 16, left, 209, '#ffedc7');
         this.shopRow = makeNode('Shop', m);
+        this.dailyShop = makeNode('GarageTasks', m);
+    }
+
+    private refreshDailyBoard(): void {
+        const garage = this.menuPanel.active, cards = this.daily.cards();
+        const version = [garage, this.W, this.wallet.coins, ...cards.map(c => [c.id, c.target, c.value, c.claimed].join('/'))].join('|');
+        if (version === this.dailyVersion) return;
+        this.dailyVersion = version;
+        const parent = garage ? this.dailyShop : this.dailyHome;
+        parent.destroyAllChildren();
+        const x = garage ? this.W * .7 : Math.max(16, this.W * .035);
+        const y = garage ? 14 : 428;
+        const width = garage ? this.W * .285 : this.W - x * 2;
+        const panel = new Pen(makeNode('TaskPanel', parent).addComponent(Graphics));
+        panel.W = this.W; panel.H = this.H;
+        panel.fill = garage ? '#203e33' : 'rgba(19,44,36,.94)';
+        panel.roundRect(x, y, width, garage ? 210 : 102, 8); panel.doFill();
+        this.label(parent, t('dailyTasks.title'), garage ? 16 : 14, x + 12, y + 16, '#f7d99b', 'left');
+        if (!garage) this.label(parent, t('menu.myCoins', { n: this.wallet.coins }), 13, x + width - 12, y + 16, '#ffe3a0', 'right');
+        const column = garage ? width : width / 3;
+        cards.forEach((card, i) => {
+            const left = x + (garage ? 0 : i * column) + 12;
+            const top = y + 32 + (garage ? i * 57 : 0);
+            const name = this.label(parent, t(card.key, { n: card.target }), 15, left, top + 11, '#f3ebcf', 'left');
+            this.fitLabel(name, column - 24);
+            const progress = this.label(parent, card.value + '/' + card.target + '  ·  ' + t('shop.price', { n: card.reward }), 13, left, top + 33, '#d3d9ad', 'left');
+            const complete = card.value >= card.target;
+            this.fitLabel(progress, column - (complete ? 98 : 24));
+            if (complete) {
+                const cx = left + column - 58, cy = top + 33;
+                if (card.claimed) {
+                    this.fitLabel(this.label(parent, t('dailyTasks.claimed'), 13, cx, cy, '#b1c5a7'), 72);
+                } else {
+                    const button = this.button(parent, t('dailyTasks.claim'), cx, cy, 74, 29, '#e7bb72', '#302919', async () => {
+                        const reward = await this.daily.claimOnce(card.id);
+                        if (this.state !== 'menu' || !this.rewardLayer.activeInHierarchy) return;
+                        this.refreshDailyBoard();
+                        if (this.menuPanel.active) this.refreshShop();
+                        if (!reward || parent !== (this.menuPanel.active ? this.dailyShop : this.dailyHome)) return;
+                        this.confetti(cx, cy);
+                        const dx = garage ? this.W/2 + this.menuCoinIcon!.position.x : x + width - 28;
+                        const dy = garage ? 209 : y + 16;
+                        for (let j = 0; j < 5; j++) this.menuFlights.push({ x: cx, y: cy, dx, dy, time: -j * .055 });
+                    });
+                    button.fontSize = 13;
+                }
+            }
+            if (i < 2) {
+                if (garage) panel.line(left, top + 53, x + width - 12, top + 53, '#3c5748', 1);
+                else panel.line(left + column - 12, top + 2, left + column - 12, top + 48, '#3c5748', 1);
+            }
+        });
+    }
+
+    private drawDailyResults(): void {
+        this.resultsDay = todayString();
+        const changes = this.daily.changes(), cx = this.W / 2;
+        this.dailyResult.destroyAllChildren();
+        if (!changes.length) return;
+        this.label(this.dailyResult, t('dailyTasks.runTitle'), 12, cx, 239, '#d8d3a7');
+        const width = 462 / changes.length;
+        changes.forEach(({ card, delta }, i) => {
+            const text = t(card.key, { n: card.target }) + '  +' + delta;
+            const label = this.label(this.dailyResult, text, 13, cx - 231 + (i + .5) * width, 260, '#dcf1be');
+            this.fitLabel(label, width - 8);
+        });
     }
 
     private buildTrailhead(panel = this.panel('Trailhead')): void {
@@ -843,7 +963,8 @@ export class GameManager extends Component {
         this.button(panel, '▶  ' + t('menu.ride'), x + 75, 343, 150, 54, '#f6bf60', '#302919', () => this.startRun());
         this.button(panel, t('menu.garage'), x + 215, 343, 104, 54, '#345246', '#fff2d4', () => this.showMenu(true));
         this.label(panel, t(this.keyboardHints ? 'menu.keys' : 'menu.controls'), 15, x, 396, '#f0e8d1', 'left');
-        this.trailRecord = this.label(panel, '', 14, x, 502, '#efd298', 'left');
+        this.trailRecord = this.label(panel, '', 14, x, 102, '#efd298', 'left');
+        this.dailyHome = makeNode('TrailheadTasks', panel);
     }
 
     private updateCover(): void {
@@ -1007,9 +1128,9 @@ export class GameManager extends Component {
      * sit over the panorama, with the actor sprites in front of both. */
     private drawMenuPreview(time: number): void {
         if (!this.previewNode) {
-            const width = Math.min(356,this.W*.39);
+            const width = Math.min(306, this.W * .247);
             this.previewNode = makeNode('GarageOverlook',this.menuPanel);
-            this.previewNode.setPosition(Math.min(this.W*.075,74),this.H/2-18,0);
+            this.previewNode.setPosition(-this.W * .062, this.H/2-56, 0);
             this.previewNode.setScale(width/260,width/260,1);
             const clip = makeNode('GarageWindow',this.previewNode,260,150);
             const mask = clip.addComponent(Mask); mask.type = Mask.Type.GRAPHICS_STENCIL;
@@ -1096,8 +1217,8 @@ export class GameManager extends Component {
         this.overPen.W = this.W; this.overPen.H = this.H;
         this.overTitle = this.label(o, '', 18, cx, 68, '#efd19b');
         this.overBig = this.label(o, '', 53, cx + 15, 123, '#fff1d2');
-        this.overText = this.label(o, '', 14, cx, 184, '#f3dfb8');
-        this.overGoal = this.label(o, '', 13, cx, 225, '#f0d4a1');
+        this.overText = this.label(o, '', 14, cx, 173, '#f3dfb8');
+        this.overGoal = this.label(o, '', 13, cx, 202, '#f0d4a1');
         // Keep long mileage clear of the tilted postcard and totals inside the card.
         this.fitLabel(this.overBig, 222);
         for (const label of [this.overText, this.overGoal]) this.fitLabel(label, 470);
@@ -1108,6 +1229,7 @@ export class GameManager extends Component {
             if (this.trialBike) this.shopTab = 'bike';
             this.showMenu(true);
         });
+        this.dailyResult = makeNode('RunTasks', o);
         this.seedButton = this.button(o, t('over.sameTrail', { seed: 0 }), cx, 444, 306, 40, '#254238', '#f3dfad', () => this.startRun(this.sim.seed));
     }
 
@@ -1119,7 +1241,7 @@ export class GameManager extends Component {
         p.fill = '#213d34'; p.roundRect(cx - w / 2, 40, w, 437, 14); p.doFill();
         p.strokeStyle = '#9aab8a'; p.lineWidth = 1.5; p.roundRect(cx - w / 2, 40, w, 437, 14); p.doStroke();
         p.line(cx - 215, 158, cx + 215, 158, '#526b58', 1);
-        const bx = cx - 145, by = 253, bw = 290;
+        const bx = cx - 145, by = 220, bw = 290;
         p.fill = '#142e28'; p.roundRect(bx, by, bw, 6, 3); p.doFill();
         if (progress > 0) { p.fill = '#dfb772'; p.roundRect(bx, by, Math.max(6, bw * progress), 6, 3); p.doFill(); }
     }

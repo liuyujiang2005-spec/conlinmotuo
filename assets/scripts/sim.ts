@@ -100,6 +100,7 @@ export type SimEvent =
     | { type: 'blocked'; x: number; y: number; by: 'dog' | 'shield' | 'elephant'; kind: ObstacleKind }
     | { type: 'shatter'; x: number; y: number; kind: ObstacleKind }
     | { type: 'mud'; x: number; y: number; slowed: boolean }
+    | { type: 'gap-clear' }
     | { type: 'coin'; x: number; y: number }
     | { type: 'mount'; animal: AnimalId }
     | { type: 'perch'; animal: 'eagle' }
@@ -160,6 +161,7 @@ export class GameSim {
     mudT = 0;
     graceT = 0;
 
+    private jumpFromX: number | null = null;
     private events: SimEvent[] = [];
     private stepRemainder = 0;
     private nextZoneX = START_X + ZONES[0].lengthM * PX_PER_METER;
@@ -228,6 +230,7 @@ export class GameSim {
         const jv = JUMP_VELOCITY * factorsForMount(this.mount).jump * (1 + this.bike.jumpBonus);
         const coyote = !this.grounded && !this.jumped && this.airT < COYOTE_SEC;
         if (this.grounded || coyote) {
+            this.jumpFromX = this.x;
             // 在跳台上坡段起跳: 保留往上的速度, 跳得更高。
             this.vy = Math.min(0, this.vy) - jv;
             this.grounded = false;
@@ -418,6 +421,7 @@ export class GameSim {
 
     private resetPose(): void {
         this.stepRemainder = 0;
+        this.jumpFromX = null;
         this.y = this.groundY(this.x);
         this.vy = this.groundSlope(this.x) * (this.speedNow || targetSpeedForDistance(this.distanceM));
         this.grounded = true;
@@ -443,6 +447,7 @@ export class GameSim {
     private pickAnimal(id: AnimalId): void {
         const firstAnimal = this.mount.animals.length === 0;
         this.mount = mountAnimal(this.mount, id);
+        if (this.flying) this.jumpFromX = null;
         if (firstAnimal || id === 'elephant' || this.flying) this.flipAngle = 0;
         this.emit({ type: 'mount', animal: id });
     }
@@ -469,6 +474,12 @@ export class GameSim {
         const flipDeg = this.flipAngle;
         const landing = judgeFlipLanding(flipDeg, FLIP_SAFE_DEG);
         this.flipAngle = 0;
+        if (this.jumpFromX !== null && landing.result !== 'crash') {
+            for (const lip of this.map.gaps) {
+                if (this.jumpFromX <= lip && this.x >= lip + GAP_WIDTH_PX) this.emit({type: 'gap-clear'});
+            }
+        }
+        this.jumpFromX = null;
         if (landing.result === 'crash') {
             this.crash('flip');
         } else if (landing.result === 'clean') {

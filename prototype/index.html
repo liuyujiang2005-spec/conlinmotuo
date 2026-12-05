@@ -237,6 +237,15 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
           </div>
           <div class="trail-help" id="trailControls"></div>
         </div>
+        <div id="homeDailySlot" class="home-daily-slot">
+          <section class="daily-panel" id="dailyTasks" hidden aria-labelledby="dailyHeading">
+            <div class="daily-head">
+              <h3 id="dailyHeading" data-i18n="dailyTasks.title"></h3>
+              <span class="daily-balance" id="homeWallet"><i class="coin" aria-hidden="true"></i><b id="homeCoins">0</b></span>
+            </div>
+            <ul id="dailyList"></ul>
+          </section>
+        </div>
         <div class="trail-record" id="trailRecord" hidden></div>
       </section>
       <div class="garage" id="garage" hidden>
@@ -248,6 +257,7 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
             <div class="pdesc" id="previewDesc"></div>
           </div>
           <button class="btn big" id="garageStart" data-i18n="menu.ride"></button>
+          <div id="garageDailySlot" class="garage-daily-slot"></div>
         </div>
         <div class="g-right">
           <div class="wallet"><span class="coin"></span><b id="walletCoins">0</b><span id="dailyNote"></span></div>
@@ -299,6 +309,10 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
           <div><i class="ico">👛</i><b id="resWallet">0</b><small data-i18n="over.wallet"></small></div>
           <div><i class="ico">🏁</i><b id="resBestNum">0</b><small data-i18n="over.bestM"></small></div>
         </div>
+        <section id="runDailyChanges" hidden aria-labelledby="runDailyTitle">
+          <h3 id="runDailyTitle" data-i18n="dailyTasks.runTitle"></h3>
+          <ul id="runDailyList"></ul>
+        </section>
         <div class="goal" id="resGoal"></div>
         <progress id="trialProgress" aria-labelledby="resGoal" hidden></progress>
         <div class="row"><button class="btn" id="reviveBtn" data-i18n="over.revive"></button><button class="btn gold2" id="doubleBtn"></button></div>
@@ -415,15 +429,10 @@ const ANIMAL_WEAR = {
 };
 
 // --- 存档（与 Cocos SaveData 同一个 key） --------------------------------------
-const SAVE_KEY = 'jungle-moto-save-v1';
-function loadWallet() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) return S.restoreWallet(JSON.parse(raw));
-  } catch (e) {}
-  return S.newWallet();
-}
-function saveWallet(w) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(w)); } catch (e) {} }
+let gameStorage;
+try { gameStorage = window.localStorage; } catch { /* private browsing */ }
+const walletStore = new S.WalletPersistence(gameStorage);
+function saveWallet(w) { walletStore.save(w); }
 function loadJSON(key, def) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : def; } catch (e) { return def; } }
 function loadSettings(key, defaults) {
   const v = loadJSON(key, null);
@@ -434,8 +443,6 @@ function saveJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); 
 const rideEffects = new S.WebRideEffects(() => window.JMRideEffects, unlockRideEffectsContext);
 document.getElementById('rideEffectsPack').addEventListener('load', rideEffects.syncEngine);
 const musicOutput = new S.WebRideAudio(rideMusicElement, rideEffects);
-let gameStorage;
-try { gameStorage = window.localStorage; } catch { /* private browsing */ }
 const music = new S.RideAudio(musicOutput, gameStorage);
 music.setHidden(document.hidden);
 const haptics = new S.RideHaptics(() => music.enabled);
@@ -456,7 +463,7 @@ function cur() { return sim && game.state !== 'menu' ? sim : demo; }
 
 const game = {
   state: 'menu', // menu | running | paused | dying | over
-  wallet: loadWallet(), trialBike: null,
+  wallet: walletStore.load(), trialBike: null,
   best: 0,
   scrollX: 0, camY: 0, time: 0, dpr: 1, wheelA: 0, wheelSweep: 0, visAngle: 0,
   particles: [], floaters: [], shake: 0, flash: 0, landT: 0, crashT: 0,
@@ -510,6 +517,71 @@ function toast(msg, ms) {
     if (n) n.textContent = tx('dailyShort', { n: got });
   }
 })();
+
+const dailies = new S.DailyChallenges(game.wallet, saveWallet, undefined, walletStore);
+const dailyNotices = [];
+const dailyName = card => tx(card.key, { n: card.target });
+function renderDailyBoard() {
+  const inGarage = !document.getElementById('garage').hidden;
+  const slot = document.getElementById(inGarage ? 'garageDailySlot' : 'homeDailySlot');
+  const board = document.getElementById('dailyTasks'), list = document.getElementById('dailyList');
+  if (board.parentNode !== slot) slot.appendChild(board);
+  board.hidden = false;
+  document.getElementById('homeWallet').hidden = inGarage;
+  document.getElementById('homeCoins').textContent = game.wallet.coins;
+  const focusedId = document.activeElement?.dataset.claim;
+  const rows = dailies.cards().map(card => {
+    const row = document.createElement('li');
+    row.className = 'daily-row';
+    const label = document.createElement('span');
+    label.className = 'daily-name'; label.textContent = dailyName(card);
+    const count = document.createElement('span');
+    count.className = 'daily-count'; count.textContent = card.value + '/' + card.target;
+    row.append(label, count);
+    if (card.value >= card.target && !card.claimed) {
+      const claim = document.createElement('button');
+      claim.type = 'button'; claim.className = 'daily-claim'; claim.dataset.claim = card.id;
+      claim.textContent = tx('dailyTasks.claim') + ' +' + card.reward;
+      claim.setAttribute('aria-label', dailyName(card) + ' · ' + claim.textContent);
+      claim.onclick = () => claimDaily(card.id, claim);
+      row.appendChild(claim);
+    } else {
+      const reward = document.createElement('span');
+      reward.className = card.claimed ? 'daily-earned' : 'daily-reward';
+      if (card.claimed) reward.textContent = tx('dailyTasks.claimed');
+      else {
+        const coin = document.createElement('i'); coin.className = 'coin'; coin.setAttribute('aria-hidden', 'true');
+        reward.append(coin, String(card.reward));
+      }
+      row.appendChild(reward);
+    }
+    return row;
+  });
+  list.replaceChildren(...rows);
+  if (focusedId) list.querySelector('[data-claim="' + focusedId + '"]')?.focus({ preventScroll: true });
+}
+async function claimDaily(id, button) {
+  button.disabled = true;
+  const amount = await dailies.claimOnce(id);
+  if (game.state !== 'menu') return;
+  const inGarage = !document.getElementById('garage').hidden;
+  const wallet = document.getElementById(inGarage ? 'walletCoins' : 'homeCoins');
+  if (amount && button.isConnected && button.offsetWidth) { confetti(button); flyRewardCoins(button, wallet); }
+  renderDailyBoard();
+  if (inGarage) renderShop();
+}
+function renderDailyChanges() {
+  const changes = dailies.changes(), panel = document.getElementById('runDailyChanges');
+  panel.hidden = !changes.length;
+  panel.parentElement.classList.toggle('has-daily', changes.length > 0);
+  const rows = changes.map(({card, delta}) => {
+    const row = document.createElement('li'), label = document.createElement('span'), change = document.createElement('b');
+    label.textContent = dailyName(card);
+    change.textContent = '+' + delta + ' · ' + card.value + '/' + card.target;
+    row.append(label, change); return row;
+  });
+  document.getElementById('runDailyList').replaceChildren(...rows);
+}
 
 // --- 新手提示：每种危险前几次出现时，在它头上标一句怎么过 -------------------------
 const hintSeen = loadSettings('jungle-moto-hints-v1', {});
@@ -660,7 +732,8 @@ function resetRidePresentation() {
 }
 function startRun(seed, trialBike = null) {
   game.trialBike = trialBike;
-  refreshGarageAtMidnight(false);
+  refreshMenuAtMidnight(false);
+  dailies.startRun(); dailyNotices.length = 0;
   if (document.activeElement !== canvas) canvas.focus({ preventScroll: true });
   sim = new S.GameSim({ seed: Number.isInteger(seed) ? seed : newSeed(), bikeId: trialBike || equippedBikeId() });
   game.catHints = new S.CatJumpHints(!!tutorial.catHintShown);
@@ -756,6 +829,7 @@ function showResults() {
   if (entering) captureRidePostcard();
   game.state = 'over'; stage.removeAttribute('data-playing');
   // 本局金币先进钱包；复活时扣回来，最后结算再加（不会重复加）
+  dailies.flush();
   game.wallet.coins += sim.runCoins - game.credited;
   game.credited = sim.runCoins;
   const d = Math.floor(sim.distanceM);
@@ -772,6 +846,7 @@ function showResults() {
   document.getElementById('resTier').textContent = tierLabel(sim.distanceM) + ' · ' + S.zoneName(S.ZONES[sim.zoneIndex].id);
   document.getElementById('resWallet').textContent = game.wallet.coins;
   document.getElementById('resBestNum').textContent = game.best;
+  renderDailyChanges();
   const goal = document.getElementById('resGoal'), meter = document.getElementById('trialProgress');
   meter.hidden = !game.trialBike;
   const garage = document.getElementById('menuBtn');
@@ -811,9 +886,10 @@ function nextGoalText() {
     : '<br>' + tx('over.goalNeed', { name: S.bikeName(next.id), n: next.price - w.coins });
 }
 let closeRewardAd = null;
-function mockRewardedAd() {
+function mockRewardedAd(label = 'trial.adPlaying') {
   if (closeRewardAd || document.hidden) return Promise.resolve(false);
   const panel = document.getElementById('rewardAd');
+  document.getElementById('adLabel').textContent = tx(label);
   const behind = document.getElementById(game.state === 'menu' ? 'menu' : 'over');
   const previous = document.activeElement;
   behind.inert = true; panel.hidden = false;
@@ -837,7 +913,7 @@ async function fakeAd(btn, done, cancelledKey) {
   document.getElementById('reviveBtn').disabled = true;
   document.getElementById('doubleBtn').disabled = true;
   btn.textContent = tx('ad.playing');
-  const completed = await mockRewardedAd();
+  const completed = await mockRewardedAd('ad.playing');
   if (game.rewardFor !== run || game.state !== 'over' || sim !== run) return;
   game.rewardFor = null;
   if (completed) done();
@@ -886,7 +962,7 @@ function showGarage(open) {
   const trailhead = document.getElementById('trailhead'), garage = document.getElementById('garage');
   trailhead.hidden = open; garage.hidden = !open;
   document.getElementById('menu').classList.toggle('at-garage', open);
-  refreshGarageAtMidnight(open);
+  refreshMenuAtMidnight(true); renderDailyBoard();
   if (open) { renderShop(); wakeLoop(); }
   else {
     const record = document.getElementById('trailRecord');
@@ -896,7 +972,7 @@ function showGarage(open) {
 }
 function setPaused(p) {
   if (p && game.state === 'running') {
-    rideInput.pause(sim);
+    rideInput.pause(sim); dailies.flush();
     game.state = 'paused'; stage.removeAttribute('data-playing'); clearRideInput();
     document.getElementById('pause').hidden = false; music.setActive(false);
     document.getElementById('resumeBtn').focus({ preventScroll: true });
@@ -914,6 +990,8 @@ function stepRunning(dt, frameMs) {
   dt = rideInput.activeFrameSeconds;
   if (!dt && !events.length) return;
   if (sim.falling && !game.postcardReady) captureRidePostcard();
+  const complete = dailies.advance(events, sim.distanceM);
+  for (const card of complete) dailyNotices.push(tx('dailyTasks.complete', { name: dailyName(card) }));
   handleEvents(events);
   if (game.state === 'running') music.updateEngine(sim);
   game.scrollX = sim.x + sim.speedNow * sim.renderAheadSec - PLAYER_X;
@@ -958,6 +1036,7 @@ function stepRunning(dt, frameMs) {
     showRideNotice(tx('banner.newBest'), true);
     sparkle(sim.x, sim.y - 40, 26, '#ffe066');
   }
+  if (!rideNotice.text && dailyNotices.length && game.state === 'running') showRideNotice(dailyNotices.shift());
   const tier = tierIndex(sim.distanceM);
   if (tier > game.lastTier) { game.lastTier = tier; game.boostT = 1.4; game.shake = Math.max(game.shake, 3); }
   updateHud();
@@ -2247,13 +2326,31 @@ function drawPreview(t) {
   const outfit = tr?.kind === 'rider' ? tr.item.id : w.equippedCosmetics.rider || null;
   S.garageMotor(PPP,t,bike,outfit,game.tab === 'rider');
 }
+// Convert a DOM center to the stage's local axes, including the portrait rotation.
+function stageCenter(element) {
+  const rect = element.getBoundingClientRect(), bounds = stage.getBoundingClientRect();
+  const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+  return matchMedia('(orientation: portrait) and (max-width: 700px)').matches
+    ? [y - bounds.top, bounds.right - x] : [x - bounds.left, y - bounds.top];
+}
+function flyRewardCoins(button, wallet) {
+  const [x,y] = stageCenter(button), [endX,endY] = stageCenter(wallet);
+  for (let i = 0; i < 5; i++) {
+    const coin = document.createElement('i'); coin.className = 'coin daily-flight';
+    coin.style.left = x + 'px'; coin.style.top = y + 'px';
+    stage.appendChild(coin);
+    const anim = coin.animate([
+      { transform: 'translate(-50%,-50%) scale(.8)', opacity: 0 },
+      { transform: 'translate(' + (i-2)*8 + 'px,-14px)', opacity: 1, offset: .20 },
+      { transform: 'translate(' + (endX-x) + 'px,' + (endY-y) + 'px) scale(.6)', opacity: 0 },
+    ], { duration: motionPreference.matches ? 120 : 600, delay: i * 40, easing: 'ease-in', fill: 'both' });
+    anim.onfinish = () => coin.remove();
+  }
+}
 /** 买到东西：卡片上撒一把彩纸。 */
 function confetti(el) {
-  // 卡片在画面里的位置(逐级累加 offsetLeft/Top, 竖屏旋转时也对; 菜单有 zoom, 乘上 --ui)
   const host = document.getElementById('stage');
-  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
-  let ox = el.offsetWidth / 2, oy = el.offsetHeight / 3, n = el;
-  while (n && n !== host) { ox += n.offsetLeft - (n.scrollLeft || 0); oy += n.offsetTop - (n.scrollTop || 0); n = n.offsetParent; if (n && n.classList.contains('overlay')) { ox *= zoom; oy *= zoom; ox += n.offsetLeft; oy += n.offsetTop; n = n.offsetParent; break; } }
+  const [ox, oy] = stageCenter(el);
   for (let i = 0; i < 18; i++) {
     const d = document.createElement('i');
     d.className = 'confetti';
@@ -2430,19 +2527,29 @@ function refreshTrialOffers() {
   if (game.state !== 'menu' || document.getElementById('garage').hidden) return;
   for (const button of document.querySelectorAll('button[data-trial]')) updateTrialButton(button, button.dataset.trial);
 }
-function refreshGarageAtMidnight(open) {
+function refreshMenuAtMidnight(open) {
   clearTimeout(garageMidnightTimer);
   if (!open || document.hidden) return;
   const tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 0);
   garageMidnightTimer = setTimeout(() => {
-    refreshTrialOffers(); refreshGarageAtMidnight(true);
+    refreshTrialOffers(); renderDailyBoard(); refreshMenuAtMidnight(true);
   }, Math.max(1, tomorrow.getTime() - Date.now()));
 }
-window.addEventListener('storage', e => { if (!e.key || e.key === S.TRIAL_KEY) refreshTrialOffers(); });
+window.addEventListener('storage', e => {
+  if (game.state !== 'menu') return;
+  if (!e.key || e.key === 'jungle-moto-save-v1') {
+    const before = game.wallet.coins;
+    walletStore.sync(game.wallet);
+    renderDailyBoard();
+    if (before !== game.wallet.coins && !document.getElementById('garage').hidden) renderShop();
+  }
+  if (!e.key || e.key === S.TRIAL_KEY) refreshTrialOffers();
+});
 document.addEventListener('visibilitychange', () => {
-  const inGarage = game.state === 'menu' && !document.getElementById('garage').hidden;
-  refreshGarageAtMidnight(inGarage);
-  if (inGarage && !document.hidden) refreshTrialOffers();
+  const inMenu = game.state === 'menu';
+  refreshMenuAtMidnight(inMenu);
+  if (document.hidden) dailies.flush();
+  else if (inMenu) { walletStore.sync(game.wallet); refreshTrialOffers(); renderDailyBoard(); }
 });
 async function watchTrial(bike) {
   if (game.state !== 'menu' || closeRewardAd || !bikeTrials.available(game.wallet, bike.id)) return;

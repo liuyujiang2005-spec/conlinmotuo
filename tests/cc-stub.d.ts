@@ -19,6 +19,7 @@ declare module 'cc' {
         static EventType: { TOUCH_START: string; TOUCH_MOVE: string; TOUCH_END: string; TOUCH_CANCEL: string };
         name: string;
         active: boolean;
+        readonly activeInHierarchy: boolean;
         layer: number;
         position: Vec3;
         eulerAngles: Vec3;
