@@ -2,13 +2,22 @@
 // 浏览器原型和 Cocos 用的是同一套(原型通过 sim.js 拿到)。
 import { zh } from './lang/zh';
 import { th } from './lang/th';
+import { en } from './lang/en';
 
-export type Lang = 'zh' | 'th';
-export const LANGS: Record<Lang, Record<string, string>> = { zh, th };
+export type Lang = 'zh' | 'th' | 'en';
+export const LANGS: Record<Lang, Record<string, string>> = { zh, th, en };
 
-/** ★ 默认语言。泰文表填好后改成 'th' 就整个游戏切成泰文。 */
-export const DEFAULT_LANG: Lang = 'zh';
-let current: Lang = DEFAULT_LANG;
+/** Leave null to follow the device, or set a language for a fixed-language build. */
+export const DEFAULT_LANG: Lang | null = null;
+
+export function resolveLanguage(device?: string | null, override?: string | null): Lang {
+    if (override === 'en' || override === 'th' || override === 'zh') return override;
+    if (DEFAULT_LANG) return DEFAULT_LANG;
+    const primary = device?.trim().toLowerCase().split(/[-_]/)[0];
+    return primary === 'th' || primary === 'zh' ? primary : 'en';
+}
+
+let current: Lang = resolveLanguage();
 
 export function setLang(l: Lang): void { if (Object.prototype.hasOwnProperty.call(LANGS, l)) current = l; }
 export function getLang(): Lang { return current; }

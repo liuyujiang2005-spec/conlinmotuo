@@ -14,7 +14,8 @@ import { resetStone } from './rollingStone';
 import { resetRideCamera } from './rideCamera';
 import { Pen, PenArt } from './Pen';
 import { SpritePainter } from './SpritePainter';
-import { bikeName, cosmeticFullName, cosmeticName, getLang, t, tierName, tPlain, zoneName } from './i18n';
+import { bikeName, cosmeticFullName, cosmeticName, getLang, resolveLanguage, setLang, t, tierName, tPlain, zoneName } from './i18n';
+import { ART_PARTS } from './artParts';
 import { garageAnimal, garageMotor, garageSurface, garageTrack, garageValley } from './garageArt';
 import { rigBike, rigCat, rigDog, rigEagle, rigElephant, rigRider } from './rig';
 import { drawBike as artBike, drawCat, drawCoinArt, drawDog, drawEagle, drawElephant, drawRider as artRider } from './art';
@@ -43,6 +44,7 @@ export class GameManager extends Component {
     public fixedSeed = 0;
     /** A selected route, including route zero, takes priority over the editor's random default. */
     public selectedSeed?: number;
+    public languageOverride?: string;
 
     private readonly rideInput = new RideInputClock();
     private lastRunX = 0;
@@ -144,6 +146,7 @@ export class GameManager extends Component {
 
     // ------------------------------------------------------------ 生命周期
     onLoad(): void {
+        setLang(resolveLanguage(sys.languageCode, this.languageOverride));
         this.wallet = SaveData.load();
         this.root = makeNode('Game', this.node);
         this.sounds = new RideAudio(new CocosRideAudio(this.root), sys.localStorage);
@@ -801,7 +804,8 @@ export class GameManager extends Component {
         this.updateCover();
         const x = Math.max(30, this.W * 0.069);
         this.label(panel, t('menu.location'), 16, x, 134, '#f7daa2', 'left');
-        this.label(panel, t('game.title'), Math.min(72, this.W * 0.077), x - 3, 198, '#fff2ce', 'left');
+        const title = this.label(panel, t('game.title'), Math.min(72, this.W * 0.077), x - 3, 198, '#fff2ce', 'left');
+        this.fitLabel(title, Math.min(this.W - x * 2, 550));
         this.label(panel, t(getLang() === 'th' ? 'game.titleEn' : 'game.titleThai'), 28, x, 257, '#e1c385', 'left');
         this.button(panel, '▶  ' + t('menu.ride'), x + 75, 343, 150, 54, '#f6bf60', '#302919', () => this.startRun());
         this.button(panel, t('menu.garage'), x + 215, 343, 104, 54, '#345246', '#fff2d4', () => this.showMenu(true));
@@ -824,11 +828,12 @@ export class GameManager extends Component {
         // 金币图标(和游戏里同一枚金币, 不用表情符号: 🪙 在苹果手机上是银色的)
         if (!this.menuCoinIcon) {
             const n = makeNode('coinIcon', this.menuPanel);
-            n.setPosition(-Math.min(this.W*.19,170)-72, this.H / 2 - 209, 0);
             const pen = new Pen(n.addComponent(Graphics)); pen.W = 0; pen.H = 0;
             pen.scale(0.9, 0.9); drawCoinArt(new PenArt(pen), 0, 0);
             this.menuCoinIcon = n;
         }
+        const balanceWidth = this.labelWidth(this.menuCoins);
+        this.menuCoinIcon.setPosition(this.menuCoins.node.position.x - balanceWidth / 2 - 14, this.menuCoins.node.position.y, 0);
         this.shopRow.destroyAllChildren();
         const w = this.wallet;
         // 分页按钮
@@ -857,7 +862,8 @@ export class GameManager extends Component {
                     });
                 });
                 lab.node.setPosition(0, -32, 0); // 字放到按钮下半, 上半放摩托缩略图
-                this.thumb(this.shopRow, x, 352, Math.min(1.22,(cardW-15)/83), (pp, art) => {
+                const [, top, width] = ART_PARTS['bike-' + b.id].vb;
+                this.thumb(this.shopRow, x, 353, Math.min((cardW - 12) / width, 63 / -top), (pp, art) => {
                     if (!rigBike(pp, { id: b.id, wheelA: 0.4, bob: 0, compress: 0 })) artBike(art, { color: b.color, id: b.id, wheelA: 0.4, bob: 0 });
                 });
             });
@@ -1078,6 +1084,7 @@ export class GameManager extends Component {
         card.fill = '#17342c'; card.roundRect(cx - 120, 180, 240, 28, 14); card.doFill();
         this.label(p, t('pause.title'), 28, cx, 148, '#fff1ce');
         this.pauseStats = this.label(p, '', 14, cx, 194, '#ead4a7');
+        this.fitLabel(this.pauseStats, 224);
         this.button(p, t('pause.resume'), cx, 240, 200, 54, '#f5bf65', '#302919', () => this.setPaused(false));
         this.button(p, t('pause.quit'), cx, 306, 200, 44, '#355448', '#fff0d0', () => {
             this.pausePanel.active = false;

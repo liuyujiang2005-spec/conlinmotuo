@@ -96,3 +96,10 @@ button:focus-visible,.card[tabindex]:focus-visible { outline: 3px solid #ffe3a1;
 .ribbon { border-radius: 5px; background: #e7bb6b; box-shadow: none; animation: none; }
 #cards button { font-family: inherit; }
 
+.card.confirm canvas { aspect-ratio: auto; }
+.card.confirm .cq { display: block; text-wrap: pretty; line-height: 1.45; }
+.buy-price { white-space: nowrap; }
+.buy-price .coin { vertical-align: -.12em; margin-inline-end: .2em; }
+.cards { max-height: 318px; }
+.cards button { overflow-wrap: anywhere; }
+.pdesc { padding: 0 8px; }

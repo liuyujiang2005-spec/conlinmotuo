@@ -3,7 +3,7 @@
 import { Node, renderTree, resizeScreen, touch, key, game as ccGame, KeyCode } from './cc-mock';
 import { GameManager } from '../../assets/scripts/GameManager';
 import { parseRouteSeed } from '../../assets/scripts/sim';
-import { getLang, setLang, t } from '../../assets/scripts/i18n';
+import { getLang, t } from '../../assets/scripts/i18n';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 let lastGeometry = '';
@@ -28,16 +28,14 @@ const ctx = canvas.getContext('2d')!;
 const root = new Node('Canvas');
 const gm = root.addComponent(GameManager);
 const query = new URLSearchParams(location.search);
-if (query.get('lang') === 'th') setLang('th');
-const thai = getLang() === 'th';
-document.documentElement.lang = thai ? 'th' : 'zh-CN';
-document.title = t('game.title') + (thai ? ' · ตัวอย่าง Cocos' : ' · Cocos 预览');
+gm.languageOverride = query.get('lang') ?? undefined;
+gm.selectedSeed = parseRouteSeed(query.get('seed'));
+gm.onLoad();
+document.documentElement.lang = getLang();
+document.title = t('game.title');
 canvas.setAttribute('aria-label', t('game.title'));
 canvas.textContent = t('game.title');
 document.getElementById('instructions')!.textContent = t(matchMedia('(pointer: coarse)').matches ? 'menu.controls' : 'menu.keys');
-if (thai) document.getElementById('preview-note')!.textContent = 'ตัวอย่างนี้ใช้เอนจินจำลองเพื่อแสดงเกม Cocos ภาพจริงขึ้นอยู่กับการแสดงผลบนอุปกรณ์';
-gm.selectedSeed = parseRouteSeed(query.get('seed'));
-gm.onLoad();
 
 function frame(dt: number): void {
     gm.update(dt);

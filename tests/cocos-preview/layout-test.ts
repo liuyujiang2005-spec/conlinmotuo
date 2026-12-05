@@ -10,7 +10,7 @@ export function checkLandscapeLayout(): void {
     const app = new Node('LayoutTest');
     const gm = app.addComponent(GameManager);
     gm.fixedSeed = 947;
-    setLang('th');
+    gm.languageOverride = 'th';
     SaveData.save({ ...newWallet(), coins: 2000 });
     const notch = { left: 44, right: 26, top: 0, bottom: 12 };
     resizeScreen(845, 390, notch);
@@ -89,12 +89,12 @@ export function checkLandscapeLayout(): void {
             const width = label.node.getComponent<UITransform>(UITransform)!.width * scale;
             assert.ok(x + width + 8 * scale < mockScreen.width - inset, 'the complete crew stays inside the safe area');
         }
-        for (const lang of ['zh','th'] as const) {
+        for (const lang of ['zh','th','en'] as const) {
             setLang(lang); resizeScreen(667,375,notch);
             checkCrewStatus([t('hud.catJump'),t('hud.dogGuard'),t('animal.eagle')].join(' · '), notch.right);
         }
         crew.mount = mountAnimal(crew.mount,'elephant');
-        for (const lang of ['zh','th'] as const) {
+        for (const lang of ['zh','th','en'] as const) {
             setLang(lang); resizeScreen(800,600);
             checkCrewStatus([t('hud.rideElephant'),t('animal.cat'),t('animal.dog'),t('animal.eagle')].join(' · '), 0);
         }

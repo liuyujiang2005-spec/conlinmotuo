@@ -1599,28 +1599,28 @@
       return c;
     }
     getComponent(type) {
-      var _a2, _b;
-      if (typeof type === "string") return (_a2 = this.components.find((c) => c.constructor.ccName === type)) != null ? _a2 : null;
+      var _a3, _b;
+      if (typeof type === "string") return (_a3 = this.components.find((c) => c.constructor.ccName === type)) != null ? _a3 : null;
       return (_b = this.components.find((c) => c instanceof type)) != null ? _b : null;
     }
     on(ev, cb, target) {
-      var _a2;
-      const l = (_a2 = this.handlers.get(ev)) != null ? _a2 : [];
+      var _a3;
+      const l = (_a3 = this.handlers.get(ev)) != null ? _a3 : [];
       l.push({ cb, target });
       this.handlers.set(ev, l);
     }
     off(ev, cb) {
-      var _a2;
-      this.handlers.set(ev, ((_a2 = this.handlers.get(ev)) != null ? _a2 : []).filter((h) => h.cb !== cb));
+      var _a3;
+      this.handlers.set(ev, ((_a3 = this.handlers.get(ev)) != null ? _a3 : []).filter((h) => h.cb !== cb));
     }
     emit(ev, ...args) {
-      var _a2;
-      for (const h of (_a2 = this.handlers.get(ev)) != null ? _a2 : []) h.cb.apply(h.target, args);
+      var _a3;
+      for (const h of (_a3 = this.handlers.get(ev)) != null ? _a3 : []) h.cb.apply(h.target, args);
     }
     get touchEnabled() {
       return ["touch-start", "touch-end"].some((e) => {
-        var _a2;
-        return ((_a2 = this.handlers.get(e)) != null ? _a2 : []).length > 0;
+        var _a3;
+        return ((_a3 = this.handlers.get(e)) != null ? _a3 : []).length > 0;
       });
     }
     get activeInHierarchy() {
@@ -1855,19 +1855,19 @@
       }
     }
     retryLoop() {
-      var _a2;
-      if ((_a2 = this.media) == null ? void 0 : _a2.paused) void this.media.play().catch(() => {
+      var _a3;
+      if ((_a3 = this.media) == null ? void 0 : _a3.paused) void this.media.play().catch(() => {
       });
     }
     pause() {
-      var _a2;
+      var _a3;
       wantedLoops.delete(this);
-      (_a2 = this.media) == null ? void 0 : _a2.pause();
+      (_a3 = this.media) == null ? void 0 : _a3.pause();
     }
     stop() {
-      var _a2;
+      var _a3;
       this.pause();
-      if ((_a2 = this.media) == null ? void 0 : _a2.readyState) this.media.currentTime = 0;
+      if ((_a3 = this.media) == null ? void 0 : _a3.readyState) this.media.currentTime = 0;
     }
   };
   var SpriteSizeMode = /* @__PURE__ */ ((SpriteSizeMode2) => {
@@ -1962,18 +1962,18 @@
   var Input = { EventType: { TOUCH_START: "touch-start", TOUCH_END: "touch-end", TOUCH_CANCEL: "touch-cancel", KEY_DOWN: "keydown", KEY_UP: "keyup" } };
   var input = {
     on(t2, cb, target) {
-      var _a2;
-      const l = (_a2 = globalHandlers.get(t2)) != null ? _a2 : [];
+      var _a3;
+      const l = (_a3 = globalHandlers.get(t2)) != null ? _a3 : [];
       l.push({ cb, target });
       globalHandlers.set(t2, l);
     },
     off(t2, cb) {
-      var _a2;
-      globalHandlers.set(t2, ((_a2 = globalHandlers.get(t2)) != null ? _a2 : []).filter((h) => h.cb !== cb));
+      var _a3;
+      globalHandlers.set(t2, ((_a3 = globalHandlers.get(t2)) != null ? _a3 : []).filter((h) => h.cb !== cb));
     },
     emit(t2, ...a) {
-      var _a2;
-      for (const h of (_a2 = globalHandlers.get(t2)) != null ? _a2 : []) h.cb.apply(h.target, a);
+      var _a3;
+      for (const h of (_a3 = globalHandlers.get(t2)) != null ? _a3 : []) h.cb.apply(h.target, a);
     }
   };
   var Game = class {
@@ -1983,18 +1983,18 @@
   var gameHandlers = /* @__PURE__ */ new Map();
   var game = {
     on(t2, cb, target) {
-      var _a2;
-      const l = (_a2 = gameHandlers.get(t2)) != null ? _a2 : [];
+      var _a3;
+      const l = (_a3 = gameHandlers.get(t2)) != null ? _a3 : [];
       l.push({ cb, target });
       gameHandlers.set(t2, l);
     },
     off(t2, cb) {
-      var _a2;
-      gameHandlers.set(t2, ((_a2 = gameHandlers.get(t2)) != null ? _a2 : []).filter((h) => h.cb !== cb));
+      var _a3;
+      gameHandlers.set(t2, ((_a3 = gameHandlers.get(t2)) != null ? _a3 : []).filter((h) => h.cb !== cb));
     },
     emit(t2) {
-      var _a2;
-      for (const h of (_a2 = gameHandlers.get(t2)) != null ? _a2 : []) h.cb.apply(h.target);
+      var _a3;
+      for (const h of (_a3 = gameHandlers.get(t2)) != null ? _a3 : []) h.cb.apply(h.target);
     }
   };
   var mockScreen = { width: 1280, height: 720 };
@@ -2013,6 +2013,9 @@
     viewEvents.emit("canvas-resize");
   }
   var sys = {
+    get languageCode() {
+      return typeof navigator === "undefined" ? "en" : navigator.language;
+    },
     localStorage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) },
     getSafeAreaRect: () => ({ x: safeInsets.left, y: safeInsets.bottom, width: mockScreen.width - safeInsets.left - safeInsets.right, height: mockScreen.height - safeInsets.top - safeInsets.bottom })
   };
@@ -2028,7 +2031,7 @@
     ctx2.fillStyle = "#000";
     ctx2.fillRect(0, 0, W, H);
     function drawNode(n) {
-      var _a2;
+      var _a3;
       if (!n.active || n.destroyed) return;
       const stencil = n.getComponent(Mask);
       if (stencil) ctx2.save();
@@ -2056,7 +2059,7 @@
               ctx2.stroke();
             }
           }
-        } else if (c2 instanceof Sprite && ((_a2 = c2.spriteFrame) == null ? void 0 : _a2.img)) {
+        } else if (c2 instanceof Sprite && ((_a3 = c2.spriteFrame) == null ? void 0 : _a3.img)) {
           const ui = n.getComponent(UITransform);
           ctx2.save();
           ctx2.scale(1, -1);
@@ -2483,8 +2486,8 @@
       else if (needsContrast) choices = choices.filter(({ id }) => id === "vine");
     }
     const weight = (b) => {
-      var _a2;
-      return b.w[tier] * ((_a2 = zone.mul[b.id]) != null ? _a2 : 1);
+      var _a3;
+      return b.w[tier] * ((_a3 = zone.mul[b.id]) != null ? _a3 : 1);
     };
     const total = choices.reduce((sum, beat2) => sum + weight(beat2), 0);
     let r = m.rng() * total;
@@ -2791,8 +2794,8 @@
     }
   };
   function bikeById(id) {
-    var _a2;
-    return (_a2 = BIKES.find((b) => b.id === id)) != null ? _a2 : BIKES[0];
+    var _a3;
+    return (_a3 = BIKES.find((b) => b.id === id)) != null ? _a3 : BIKES[0];
   }
   function mountFactors(animal) {
     if (animal === "elephant") return { speed: ELEPHANT_SPEED_FACTOR, jump: ELEPHANT_JUMP_FACTOR };
@@ -2812,7 +2815,7 @@
     };
   }
   function restoreWallet(value) {
-    var _a2;
+    var _a3;
     const wallet = newWallet();
     if (!value || typeof value !== "object" || Array.isArray(value)) return wallet;
     const saved = value;
@@ -2821,7 +2824,7 @@
     if (typeof saved.lastLoginDay === "string") wallet.lastLoginDay = saved.lastLoginDay;
     const bikeList = Array.isArray(saved.ownedBikes) ? saved.ownedBikes : [saved.equippedBike];
     for (const bike of BIKES) if (bike.id !== "starter" && bikeList.includes(bike.id)) wallet.ownedBikes.push(bike.id);
-    wallet.equippedBike = (_a2 = wallet.ownedBikes.find((id) => id === saved.equippedBike)) != null ? _a2 : "starter";
+    wallet.equippedBike = (_a3 = wallet.ownedBikes.find((id) => id === saved.equippedBike)) != null ? _a3 : "starter";
     const worn = saved.equippedCosmetics && typeof saved.equippedCosmetics === "object" ? saved.equippedCosmetics : {};
     const clothes = Array.isArray(saved.ownedCosmetics) ? saved.ownedCosmetics : Object.values(worn);
     for (const item of COSMETICS) {
@@ -2908,8 +2911,8 @@
       this.trails = /* @__PURE__ */ new WeakMap();
     }
     add(run, step) {
-      var _a2;
-      const marks = (_a2 = this.trails.get(run)) != null ? _a2 : [];
+      var _a3;
+      const marks = (_a3 = this.trails.get(run)) != null ? _a3 : [];
       while (marks.length && step.time - marks[0].time >= DUST_LIFE) marks.shift();
       marks.push(step);
       this.trails.set(run, marks);
@@ -2942,10 +2945,10 @@
     }
     /** 单只动物图鉴和旧调用方使用的主要坐骑。游戏判定通过 animals 读取各自的座位。 */
     get animal() {
-      var _a2;
+      var _a3;
       if (this.animals.includes("elephant")) return "elephant";
       if (isFlying(this)) return "eagle";
-      return (_a2 = this.animals[this.animals.length - 1]) != null ? _a2 : null;
+      return (_a3 = this.animals[this.animals.length - 1]) != null ? _a3 : null;
     }
     set animal(id) {
       this.animals = id ? [id] : [];
@@ -3052,9 +3055,9 @@
       this.events = [];
       this.stepRemainder = 0;
       this.nextZoneX = START_X + ZONES[0].lengthM * PX_PER_METER;
-      var _a2;
+      var _a3;
       this.seed = opts.seed >>> 0;
-      this.bike = (_a2 = BIKES.find((b) => b.id === opts.bikeId)) != null ? _a2 : BIKES[0];
+      this.bike = (_a3 = BIKES.find((b) => b.id === opts.bikeId)) != null ? _a3 : BIKES[0];
       this.shield = this.bike.startShield;
       this.map = createMap(this.seed);
       this.ensureMap();
@@ -3579,10 +3582,10 @@
       this.sync();
     }
     setMuted(muted) {
-      var _a2;
+      var _a3;
       this.muted = muted;
       try {
-        (_a2 = this.store) == null ? void 0 : _a2.setItem("jungle-moto-muted", String(muted));
+        (_a3 = this.store) == null ? void 0 : _a3.setItem("jungle-moto-muted", String(muted));
       } catch {
       }
       this.sync();
@@ -3642,19 +3645,19 @@
       this.play("crush");
     }
     dispose() {
-      var _a2, _b;
+      var _a3, _b;
       if (this.disposed) return;
       this.disposed = true;
       this.sync();
-      (_b = (_a2 = this.out).dispose) == null ? void 0 : _b.call(_a2);
+      (_b = (_a3 = this.out).dispose) == null ? void 0 : _b.call(_a3);
     }
   };
   function devicePulse(intensity) {
-    var _a2, _b;
+    var _a3, _b;
     const env = globalThis;
     try {
       if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if ((_b = (_a2 = env.TTMinis) == null ? void 0 : _a2.game) == null ? void 0 : _b.vibrateShort) env.TTMinis.game.vibrateShort({ type: intensity });
+      if ((_b = (_a3 = env.TTMinis) == null ? void 0 : _a3.game) == null ? void 0 : _b.vibrateShort) env.TTMinis.game.vibrateShort({ type: intensity });
       else if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(intensity === "heavy" ? 26 : intensity === "medium" ? 16 : 9);
     } catch {
     }
@@ -3750,11 +3753,11 @@
       else if (!wasRunning) this.engine.play();
     }
     playCue(cue, volume) {
-      var _a2;
+      var _a3;
       const source = this.cues.get(cue);
       if (this.disposed || !(source == null ? void 0 : source.clip) || volume <= 0) return;
       const lane = cueLanes[cue];
-      (_a2 = this.lanes.get(lane)) == null ? void 0 : _a2.stop();
+      (_a3 = this.lanes.get(lane)) == null ? void 0 : _a3.stop();
       this.lanes.set(lane, source);
       source.volume = volume;
       source.play();
@@ -4226,8 +4229,8 @@
     return ground;
   }
   function wheelContact(s, visualAngle) {
-    var _a2, _b;
-    const center = s.x + s.speedNow * ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+    var _a3, _b;
+    const center = s.x + s.speedNow * ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
     const reach = PLAYER_ART_SCALE * Math.cos(visualAngle);
     const g = bikeGeometry(s.ridingElephant ? null : (_b = s.bike) == null ? void 0 : _b.id);
     let rearX = center + g.rear * reach, frontX = center + g.front * reach;
@@ -4254,12 +4257,12 @@
     };
   }
   function ridePresentationTime(s) {
-    var _a2;
-    return s.time + ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+    var _a3;
+    return s.time + ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
   }
   function rideRenderY(s) {
-    var _a2;
-    const ahead = (_a2 = s.renderAheadSec) != null ? _a2 : 0;
+    var _a3;
+    const ahead = (_a3 = s.renderAheadSec) != null ? _a3 : 0;
     if (ahead < 1e-9 || s.grounded || s.falling || s.state !== "running") return s.y;
     if (s.flying) {
       if (s.mount.timeLeftSec <= SIM_STEP) return s.y;
@@ -4270,13 +4273,13 @@
     return s.isGapAt(x) ? y : Math.min(y, s.groundY(x));
   }
   function rideFlip(s) {
-    var _a2;
-    const ahead = (_a2 = s.renderAheadSec) != null ? _a2 : 0, angle = s.flipAngle;
+    var _a3;
+    const ahead = (_a3 = s.renderAheadSec) != null ? _a3 : 0, angle = s.flipAngle;
     if (ahead < 1e-9 || !angle || s.grounded || s.falling || !s.canFlip || s.state !== "running") return angle;
     return advanceFlipAngle(angle, s.holding && s.holdT >= FLIP_HOLD_SEC, ahead);
   }
   function rideFrame(s, visualAngle, fallTime, crashTime) {
-    var _a2;
+    var _a3;
     const size = PLAYER_ART_SCALE;
     let grade = 0, angle = visualAngle, height = rideRenderY(s) - s.y;
     if (s.grounded && !s.falling) {
@@ -4289,7 +4292,7 @@
       const releaseX = s.x - s.speedNow * s.airT;
       for (const board of s.map.ramps) {
         if (releaseX >= board.x + 18 && releaseX <= board.x + board.len) {
-          height -= 6 * (1 - ease(ramp((s.airT + ((_a2 = s.renderAheadSec) != null ? _a2 : 0)) / 0.12)));
+          height -= 6 * (1 - ease(ramp((s.airT + ((_a3 = s.renderAheadSec) != null ? _a3 : 0)) / 0.12)));
           break;
         }
       }
@@ -4315,8 +4318,8 @@
   }
   var wrapped = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
   function beginPickupRotation(s, frame2, rotation) {
-    var _a2, _b;
-    const prev = rotation.last, now = s.time + ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+    var _a3, _b;
+    const prev = rotation.last, now = s.time + ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
     if (!prev || prev.flip <= 0 || now < prev.time || now - prev.time > 0.12) return;
     const dt = now - prev.time, angle = prev.angle + prev.speed * dt;
     let arc = wrapped(frame2.angle - angle);
@@ -4335,8 +4338,8 @@
     };
   }
   function presentedRideFrame(s, frame2, rotation) {
-    var _a2, _b;
-    const ahead = (_a2 = s.renderAheadSec) != null ? _a2 : 0, now = s.time + ahead, recovery = rotation.recovery;
+    var _a3, _b;
+    const ahead = (_a3 = s.renderAheadSec) != null ? _a3 : 0, now = s.time + ahead, recovery = rotation.recovery;
     if (recovery && now < recovery.start) {
       rotation.recovery = rotation.last = void 0;
       return frame2;
@@ -4440,16 +4443,16 @@
     return { animal, startedAt: s.time, startX: at.x, startY: at.y, startGrade: at.grade };
   }
   function bikeSpace(s, ride, x, y) {
-    var _a2;
-    const renderX = s.x + s.speedNow * ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+    var _a3;
+    const renderX = s.x + s.speedNow * ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
     const dx = x - renderX - ride.x, dy = y - s.y - ride.y;
     const c = Math.cos(ride.angle) / ride.size, sn = Math.sin(ride.angle) / ride.size;
     return { x: dx * c + dy * sn, y: -dx * sn + dy * c };
   }
   function boardingPose(s, ride, boarding, chassisY) {
-    var _a2;
+    var _a3;
     const k = ramp((ridePresentationTime(s) - boarding.startedAt) / HOP_SECONDS), e = ease(k);
-    const seat = passengerSeat(boarding.animal, chassisY, (_a2 = s.bike) == null ? void 0 : _a2.id);
+    const seat = passengerSeat(boarding.animal, chassisY, (_a3 = s.bike) == null ? void 0 : _a3.id);
     const launch = bikeSpace(s, ride, boarding.startX, boarding.startY);
     const arc = 16 * k * k * (1 - k) * (1 - k);
     const angle = Math.atan2(Math.sin(boarding.startGrade - ride.angle), Math.cos(boarding.startGrade - ride.angle));
@@ -4461,10 +4464,10 @@
     };
   }
   function emissionPoint(s, angle, fallTime, crashTime, wheelA, load, exhaust) {
-    var _a2, _b;
+    var _a3, _b;
     const frame2 = rideFrame(s, angle, fallTime, crashTime);
     const chassisY = exhaust ? chassisPosition(wheelA, s.grounded, load) : 0;
-    const g = bikeGeometry((_a2 = s.bike) == null ? void 0 : _a2.id);
+    const g = bikeGeometry((_a3 = s.bike) == null ? void 0 : _a3.id);
     const at = ridePoint(frame2, exhaust ? g.exhaust[0] : g.rear, exhaust ? g.exhaust[1] + chassisY : -0.8);
     return { x: s.x + s.speedNow * ((_b = s.renderAheadSec) != null ? _b : 0) + at.x, y: s.y + at.y };
   }
@@ -4674,8 +4677,8 @@
     "rider-songkran": { shirt: "#22b8c4", deco: "flower", pants: "#2c4a7a" }
   };
   function drawRider(a, hipX, hipY, p) {
-    var _a2, _b;
-    const o = (_b = OUTFIT[(_a2 = p.outfit) != null ? _a2 : "default"]) != null ? _b : OUTFIT.default;
+    var _a3, _b;
+    const o = (_b = OUTFIT[(_a3 = p.outfit) != null ? _a3 : "default"]) != null ? _b : OUTFIT.default;
     const skin = "#e3a77a";
     const fl = p.flail;
     const torsoAng = 0.25 + p.lean * 0.35 + p.tuck * 0.5 - p.absorb * 0.1 + Math.sin(p.t * 30) * fl * 0.4;
@@ -5246,13 +5249,13 @@
     return { x: (left + right) * 0.5, half: (right - left) * 0.5 };
   }
   function drawContactShade(p, x, y, grade, width, height, opacity) {
-    var _a2;
+    var _a3;
     if (opacity < 0.015 || width < 1) return;
     p.save();
     p.translate(x, y);
     p.rotate(grade);
     p.scale(width / Math.cos(grade) / 32, height / 5);
-    (_a2 = p.fade) == null ? void 0 : _a2.call(p, opacity);
+    (_a3 = p.fade) == null ? void 0 : _a3.call(p, opacity);
     if (p.has("fx-contact")) p.part("fx-contact");
     else {
       const a = p.vec;
@@ -5734,13 +5737,13 @@
     "ob-rock-big": 0.65
   };
   function obstacleNightShade(part) {
-    var _a2;
-    return (_a2 = shadeByMaterial[part]) != null ? _a2 : 1;
+    var _a3;
+    return (_a3 = shadeByMaterial[part]) != null ? _a3 : 1;
   }
   var foundation = { "bg-hut": 28, "bg-ruin-wall": 36, "bg-ruin-pillar": 17 };
   function waysideBase(s, name, x, scale) {
-    var _a2;
-    const half = ((_a2 = foundation[name]) != null ? _a2 : 0) * scale;
+    var _a3;
+    const half = ((_a3 = foundation[name]) != null ? _a3 : 0) * scale;
     if (!half) return s.groundY(x) + 10;
     if (s.isGapAt(x - half) || s.isGapAt(x + half)) return null;
     return Math.max(s.groundY(x - half), s.groundY(x + half)) + 4;
@@ -6335,7 +6338,7 @@
     p.restore();
   }
   function rigBike(p, b) {
-    var _a2, _b;
+    var _a3, _b;
     const body = "bike-" + b.id;
     if (!hasAll(p, [body, "wheel", "wheel-spokes", "bike-fork", "bike-shock", "bike-swingarm"])) return false;
     const own = (part) => p.has(part + "-" + b.id) ? part + "-" + b.id : part;
@@ -6353,7 +6356,7 @@
       p.rotate(b.wheelA);
       if (exposure > 0 && exposure < 1) {
         p.save();
-        (_a2 = p.fade) == null ? void 0 : _a2.call(p, 1 - exposure);
+        (_a3 = p.fade) == null ? void 0 : _a3.call(p, 1 - exposure);
         p.part(own("wheel-spokes"));
         p.restore();
         (_b = p.fade) == null ? void 0 : _b.call(p, exposure);
@@ -6397,8 +6400,8 @@
     p.restore();
   }
   function riderBody(hipX, hipY, r) {
-    var _a2, _b, _c, _d, _e, _f, _g, _h, _i;
-    const saddle = Math.max(0, Math.min(1, (_a2 = r.saddle) != null ? _a2 : r.mode === "elephant" ? 1 : 0));
+    var _a3, _b, _c, _d, _e, _f, _g, _h, _i;
+    const saddle = Math.max(0, Math.min(1, (_a3 = r.saddle) != null ? _a3 : r.mode === "elephant" ? 1 : 0));
     const air = ((_b = r.air) != null ? _b : 0) * (1 - r.tuck);
     const downhill = (_c = r.downhill) != null ? _c : 0;
     const glance = Math.max(0, Math.min(1, (_d = r.look) != null ? _d : 0));
@@ -6419,14 +6422,14 @@
     return { x: hx - 6.7 * c + 19 * sn, y: hy - 6.7 * sn - 19 * c };
   }
   function rigRider(p, hipX, hipY, r) {
-    var _a2, _b, _c, _d, _e;
+    var _a3, _b, _c, _d, _e;
     const suf = r.outfit && OUTFIT_SUFFIX[r.outfit] || "default";
     const legs = suf === "explorer" ? "khaki" : "jeans";
     const torso = "rider-torso-" + suf, sleeve = "rider-upperarm-" + suf;
     const thigh = "rider-thigh-" + legs, shin = "rider-shin-" + legs;
     if (!hasAll(p, ["rider-head", torso, sleeve, "rider-forearm", thigh, shin])) return false;
     const { saddle, air, glance, pitch, rise, lean, hx, hy, sx, sy, nx, ny } = riderBody(hipX, hipY, r);
-    const [fx, fy] = (_b = (_a2 = r.reach) == null ? void 0 : _a2.foot) != null ? _b : [6.8, 17.4], [ax, ay] = (_d = (_c = r.reach) == null ? void 0 : _c.hand) != null ? _d : [23, -10];
+    const [fx, fy] = (_b = (_a3 = r.reach) == null ? void 0 : _a3.foot) != null ? _b : [6.8, 17.4], [ax, ay] = (_d = (_c = r.reach) == null ? void 0 : _c.hand) != null ? _d : [23, -10];
     let footX = hipX + fx + (0.5 - fx) * saddle + rise * 1.3, footY = hipY + fy + (20 - fy) * saddle - rise * 0.9;
     let handX = hipX + ax + (14 - ax) * saddle, handY = hipY + ay + (-7 - ay) * saddle;
     footX += Math.sin(r.t * 18) * 6 * r.flail;
@@ -6804,8 +6807,8 @@
   };
   var turn = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
   function crewMotion(s, motion) {
-    var _a2;
-    if (((_a2 = motion.crew) == null ? void 0 : _a2.sim) !== s) {
+    var _a3;
+    if (((_a3 = motion.crew) == null ? void 0 : _a3.sim) !== s) {
       motion.crew = { sim: s, samples: {}, boardings: {}, origins: {}, places: {}, eagleJoinedElephant: false };
     }
     return motion.crew;
@@ -6868,11 +6871,11 @@
     };
   }
   function supportPose(s, frame2, motion, pose) {
-    var _a2;
+    var _a3;
     const time = ridePresentationTime(s);
     const ground = s.grounded && !s.falling;
     const pitch = ground ? Math.max(-0.78, Math.min(0.78, turn(frame2.angle))) : 0;
-    const downhill = ground ? (_a2 = pose.downhill) != null ? _a2 : 0 : 0;
+    const downhill = ground ? (_a3 = pose.downhill) != null ? _a3 : 0 : 0;
     const balance = !ground ? 0 : s.ridingElephant ? 0.48 * Math.sin(motion.elephantWalk - 0.42) : 0.72 * Math.sin(motion.wheelA * 0.34 - 0.52) + 0.28 * Math.sin(motion.wheelA * 0.69 - 0.36);
     let support = motion.support;
     if (!support || support.sim !== s || time < support.time || time - support.time > 0.24) {
@@ -6893,14 +6896,14 @@
     return amount >= 1 ? brace : { pitch: brace.pitch * amount, load: brace.load * amount };
   }
   function drawMotor(p, s, motion, chassisY, load, night) {
-    var _a2;
+    var _a3;
     const wheelA = motion.wheelA, exposure = wheelExposure(motion.wheelSweep);
     if (night > 0.01 && p.has("fx-headlamp")) {
       const lamp = bikeGeometry(s.bike.id).lamp;
       p.save();
       p.translate(lamp[0], chassisY + lamp[1]);
       p.scale(3, 3);
-      (_a2 = p.fade) == null ? void 0 : _a2.call(p, night);
+      (_a3 = p.fade) == null ? void 0 : _a3.call(p, night);
       p.part("fx-headlamp");
       p.restore();
     }
@@ -6912,9 +6915,9 @@
     if (!rigRider(p, x, y, pose)) drawRider(p.vec, x, y, pose);
   }
   function rememberSeat(s, frame2, motion, animal, x, y, angle, size, fold = 0, spring = 0, brace, facing = 1) {
-    var _a2, _b, _c, _d;
+    var _a3, _b, _c, _d;
     const at = ridePoint(frame2, x, y);
-    x = s.x + s.speedNow * ((_a2 = s.renderAheadSec) != null ? _a2 : 0) + at.x;
+    x = s.x + s.speedNow * ((_a3 = s.renderAheadSec) != null ? _a3 : 0) + at.x;
     y = s.y + at.y;
     angle += frame2.angle;
     size *= frame2.size;
@@ -6945,10 +6948,10 @@
     motion.seatSample = previous;
   }
   function petPose(p, animal, time, wear, wind, spring, gait, jump, brace) {
-    var _a2, _b;
+    var _a3, _b;
     if (spring < 1) {
       p.save();
-      (_a2 = p.fade) == null ? void 0 : _a2.call(p, 1 - spring);
+      (_a3 = p.fade) == null ? void 0 : _a3.call(p, 1 - spring);
       if (animal === "cat") {
         if (!rigCat(p, time, "sit", wear, wind, void 0, void 0, brace)) drawCat(p.vec, time, "basket", wear, wind);
       } else if (!rigDog(p, time, "sit", wear, wind, void 0, void 0, brace)) drawDog(p.vec, time, "seat", wear, wind);
@@ -6963,9 +6966,9 @@
       p.restore();
     }
   }
-  function passenger(p, s, frame2, motion, animal, wear, chassisY, target = passengerSeat(animal, chassisY, ((_a2) => (_a2 = s.bike) == null ? void 0 : _a2.id)())) {
-    var _a3, _b, _c;
-    const hop = (_b = crewMotion(s, motion).boardings[animal]) != null ? _b : ((_a3 = motion.hopIn) == null ? void 0 : _a3.animal) === animal ? motion.hopIn : null;
+  function passenger(p, s, frame2, motion, animal, wear, chassisY, target = passengerSeat(animal, chassisY, ((_a3) => (_a3 = s.bike) == null ? void 0 : _a3.id)())) {
+    var _a4, _b, _c;
+    const hop = (_b = crewMotion(s, motion).boardings[animal]) != null ? _b : ((_a4 = motion.hopIn) == null ? void 0 : _a4.animal) === animal ? motion.hopIn : null;
     const k = hop ? limit((ridePresentationTime(s) - hop.startedAt) / HOP_SECONDS) : 1;
     const regular = passengerSeat(animal, chassisY, (_c = s.bike) == null ? void 0 : _c.id);
     let landing = target;
@@ -6994,11 +6997,11 @@
     if (!(perched ? rigEaglePerched(p, time, wear, brace) : rigEagle(p, phase, wear, fold))) drawEagle(p.vec, time, phase, wear, perched);
   }
   function foldingEagle(p, time, phase, wear, fold, brace) {
-    var _a2, _b;
+    var _a3, _b;
     const perched = smooth((fold - 0.62) / 0.28);
     if (perched < 1) {
       p.save();
-      (_a2 = p.fade) == null ? void 0 : _a2.call(p, 1 - perched);
+      (_a3 = p.fade) == null ? void 0 : _a3.call(p, 1 - perched);
       eagle(p, time, phase, wear, false, fold);
       p.restore();
     }
@@ -7054,8 +7057,8 @@
     p.restore();
   }
   function startEaglePerch(s, frame2, motion) {
-    var _a2, _b, _c, _d, _e;
-    const now = s.time + ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+    var _a3, _b, _c, _d, _e;
+    const now = s.time + ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
     const last2 = crewMotion(s, motion).samples.eagle;
     const dt = last2 ? Math.min(0.1, Math.max(0, now - last2.time)) : 0;
     const airborne = eagleSeatPose(0, 0, eagleWingPhase(motion.time)), at = ridePoint(frame2, airborne.x, airborne.y);
@@ -7074,10 +7077,10 @@
     };
   }
   function perchPose(s, frame2, motion, target, phase) {
-    var _a2, _b;
+    var _a3, _b;
     const glide = motion.eagleLanding;
     if (!glide || glide.progress >= 1) return { ...target, fold: 1 };
-    const now = s.time + ((_a2 = s.renderAheadSec) != null ? _a2 : 0), age = Math.max(0, now - glide.start);
+    const now = s.time + ((_a3 = s.renderAheadSec) != null ? _a3 : 0), age = Math.max(0, now - glide.start);
     const dt = Math.max(0, Math.min(0.1, now - glide.last));
     glide.last = now;
     const steady = s.grounded || !s.holding && Math.abs(turn(s.flipAngle * Math.PI / 180)) < 0.1;
@@ -7144,7 +7147,7 @@
     p.restore();
   }
   function motorAndRider(p, s, frame2, motion, pose, wear, chassisY, night) {
-    var _a2, _b, _c;
+    var _a3, _b, _c;
     const g = bikeGeometry(s.bike.id), [seatX, seatY] = g.hip;
     pose = { ...pose, reach: g };
     let pilot = { x: seatX, y: chassisY + seatY, angle: 0, scale: 1 };
@@ -7167,8 +7170,8 @@
       pose = { ...pose, saddle: transfer.saddle * (1 - e), saddleRise: transfer.rise * (1 - e) };
     }
     const movingSeat = (animal) => {
-      var _a3;
-      const seat = passengerSeat(animal, chassisY, (_a3 = s.bike) == null ? void 0 : _a3.id);
+      var _a4;
+      const seat = passengerSeat(animal, chassisY, (_a4 = s.bike) == null ? void 0 : _a4.id);
       seat.x += leadX;
       seat.y += leadY;
       return seat;
@@ -7178,7 +7181,7 @@
         const back = bikeGeometry(s.bike.id).pillion;
         p.save();
         p.translate(leadX + back[0], chassisY + leadY + back[1]);
-        (_a2 = p.fade) == null ? void 0 : _a2.call(p, motorAlpha);
+        (_a3 = p.fade) == null ? void 0 : _a3.call(p, motorAlpha);
         p.part("bike-pillion");
         p.restore();
       }
@@ -7206,9 +7209,9 @@
     }
   }
   function elephantPlacement(s, frame2, motion, k, e) {
-    var _a2, _b;
+    var _a3, _b;
     let x = 0, y = 0, angle = 0;
-    const origin = (_a2 = crewMotion(s, motion).origins.elephant) != null ? _a2 : motion.pickup;
+    const origin = (_a3 = crewMotion(s, motion).origins.elephant) != null ? _a3 : motion.pickup;
     if (k < 1 && origin) {
       const renderX = s.x + s.speedNow * ((_b = s.renderAheadSec) != null ? _b : 0);
       const wx = origin.x + (renderX - origin.x) * e;
@@ -7223,9 +7226,9 @@
     return { x, y, angle, scale, gait };
   }
   function elephantAndRider(p, s, frame2, motion, pose, wear, chassisY, night) {
-    var _a2, _b, _c, _d, _e;
+    var _a3, _b, _c, _d, _e;
     const k = Math.max(0, Math.min(1, (ridePresentationTime(s) - motion.elephantBoardAt) / 0.32));
-    const e = k * k * (3 - 2 * k), arc = Math.sin(k * Math.PI), air = (_a2 = pose.air) != null ? _a2 : 0;
+    const e = k * k * (3 - 2 * k), arc = Math.sin(k * Math.PI), air = (_a3 = pose.air) != null ? _a3 : 0;
     if (k < 1) {
       p.save();
       p.translate(-73 * e, 0);
@@ -7286,9 +7289,9 @@
     }
   }
   function drawRideGroundShadow(p, s, frame2, motion, screenX, cameraY, air) {
-    var _a2, _b;
+    var _a3, _b;
     if (s.falling) return;
-    const center = s.x + s.speedNow * ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+    const center = s.x + s.speedNow * ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
     function footprint(localX, localY, radiusY, width, height, opacity, reach, lead = 0) {
       if (opacity < 0.01) return;
       const at = ridePoint(frame2, localX, localY), wx = center + at.x + lead;
@@ -7343,7 +7346,7 @@
     }
   }
   function drawRideActors(p, s, frame2, motion, pose, wear, night = 0) {
-    var _a2, _b, _c, _d;
+    var _a3, _b, _c, _d;
     const chassisY = chassisPosition(motion.wheelA, s.grounded, pose.absorb);
     pose = supportPose(s, frame2, motion, pose);
     if (s.ridingElephant) {
@@ -7353,7 +7356,7 @@
     if (s.flying) {
       const phase = eagleWingPhase(motion.time), lift = eagleSeatPose(0, 0, phase);
       const k = limit((ridePresentationTime(s) - motion.eagleBoardAt) / 0.43), e = smooth(k);
-      const origin = (_a2 = crewMotion(s, motion).origins.eagle) != null ? _a2 : motion.pickup;
+      const origin = (_a3 = crewMotion(s, motion).origins.eagle) != null ? _a3 : motion.pickup;
       const from = k < 1 && origin ? bikeSpace(s, frame2, origin.x, origin.y - 20) : lift;
       const x = from.x * (1 - e) + lift.x * e, y = from.y * (1 - e) + lift.y * e - 10 * Math.sin(Math.PI * e);
       const angle = -turn(frame2.angle) * (1 - e);
@@ -7388,8 +7391,8 @@
     motorAndRider(p, s, frame2, motion, pose, wear, chassisY, night);
   }
   function leavingAnimal(s, frame2, motion, id, load) {
-    var _a2, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
-    const time = s.time + ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+    var _a3, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
+    const time = s.time + ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
     const prior = crewMotion(s, motion).samples[id];
     const last2 = prior && prior.animal === id && time >= prior.time && time - prior.time < 0.15 ? prior : void 0;
     const bodyY = chassisPosition(motion.wheelA, s.grounded, load);
@@ -7436,10 +7439,10 @@
     return Math.abs(speed) * dt * TAU / (size * stride * Math.max(0.55, Math.cos(grade)));
   }
   function stepLeavingAnimal(s, r, dt) {
-    var _a2, _b, _c, _d;
+    var _a3, _b, _c, _d;
     const release = r.release;
     if (release) {
-      const now = s.time + ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+      const now = s.time + ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
       dt = Math.max(0, Math.min(0.1, now - release.time));
       release.time = now;
       if (dt === 0) return;
@@ -7490,14 +7493,14 @@
     r.gait = ((_d = r.gait) != null ? _d : 0) + step;
   }
   function drawLeavingCompanion(p, r, time, wear) {
-    var _a2, _b, _c, _d, _e, _f, _g;
+    var _a3, _b, _c, _d, _e, _f, _g;
     if (r.animal === "boar") return;
     const release = r.release;
     const k = release ? smooth(release.age / 0.19) : 1;
     const normalSize = r.animal === "eagle" ? 1.2 : critterSize(r.animal);
     const size = release ? release.size + (normalSize - release.size) * k : normalSize;
     p.save();
-    p.rotate((_a2 = r.grade) != null ? _a2 : 0);
+    p.rotate((_a3 = r.grade) != null ? _a3 : 0);
     p.scale(size, size);
     if (r.animal === "eagle") {
       const facing = (_b = release == null ? void 0 : release.facing) != null ? _b : 1;
@@ -7523,7 +7526,7 @@
     p.restore();
   }
   function drawRideShield(p, time, dog) {
-    var _a2, _b;
+    var _a3, _b;
     const a = p.vec, pulse = 0.5 + 0.5 * Math.sin(time * 4.4), rx = dog ? 53 : 50;
     const color = dog ? "#f4c960" : "#98e6e1", light = dog ? "#fff0a9" : "#dcfffa";
     function edge(start, end, inset) {
@@ -7538,7 +7541,7 @@
       );
     }
     p.save();
-    (_a2 = p.fade) == null ? void 0 : _a2.call(p, 0.22 + pulse * 0.1);
+    (_a3 = p.fade) == null ? void 0 : _a3.call(p, 0.22 + pulse * 0.1);
     a.beginPath();
     a.ellipse(-3, -37, rx, 52, 0);
     a.setStroke(color, 1.3);
@@ -7559,7 +7562,7 @@
     p.restore();
   }
   function drawPickupMarker(p, animal, x, tipY, opacity, zoom) {
-    var _a2;
+    var _a3;
     if (opacity <= 0.01) return;
     const a = p.vec, ink = "#24453e", ivory = "#fff1c9";
     const size = 0.9 / Math.max(0.6, zoom);
@@ -7567,7 +7570,7 @@
     p.translate(x, tipY);
     p.scale(size, size);
     p.translate(0, -17);
-    (_a2 = p.fade) == null ? void 0 : _a2.call(p, opacity);
+    (_a3 = p.fade) == null ? void 0 : _a3.call(p, opacity);
     a.beginPath();
     a.moveTo(-4, 10);
     a.quadraticCurveTo(-14, 9, -14, -1);
@@ -8380,14 +8383,14 @@
     // ---- 摩托 ----
     "bike.starter": "\u0E23\u0E16\u0E40\u0E01\u0E48\u0E32\u0E04\u0E39\u0E48\u0E43\u0E08",
     // 破旧摩托
-    "bike.jungle": "\u0E23\u0E16\u0E25\u0E38\u0E22\u0E1B\u0E48\u0E32",
-    // 丛林绿街车（中文改名了，泰文待更新）
-    "bike.thai": "\u0E23\u0E16\u0E25\u0E32\u0E22\u0E44\u0E17\u0E22",
-    // 泰式巡航机车（中文改名了，泰文待更新）
-    "bike.gold": "\u0E23\u0E16\u0E2A\u0E35\u0E17\u0E2D\u0E07",
-    // 金色拉力机车（中文改名了，泰文待更新）
-    "bike.blackgold": "\u0E23\u0E16\u0E14\u0E33\u0E17\u0E2D\u0E07",
-    // 黑金仿赛机车（中文改名了，泰文待更新）
+    "bike.jungle": "\u0E2A\u0E15\u0E23\u0E35\u0E17\u0E44\u0E1A\u0E04\u0E4C\u0E2A\u0E35\u0E40\u0E02\u0E35\u0E22\u0E27\u0E1B\u0E48\u0E32",
+    // 丛林绿街车
+    "bike.thai": "\u0E04\u0E23\u0E38\u0E22\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E2A\u0E44\u0E15\u0E25\u0E4C\u0E44\u0E17\u0E22",
+    // 泰式巡航机车
+    "bike.gold": "\u0E41\u0E23\u0E25\u0E25\u0E35\u0E44\u0E1A\u0E04\u0E4C\u0E2A\u0E35\u0E17\u0E2D\u0E07",
+    // 金色拉力机车
+    "bike.blackgold": "\u0E2A\u0E1B\u0E2D\u0E23\u0E4C\u0E15\u0E44\u0E1A\u0E04\u0E4C\u0E14\u0E33\u0E17\u0E2D\u0E07",
+    // 黑金仿赛机车
     "bikeDesc.starter": "\u0E23\u0E16\u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E21\u0E35\u0E42\u0E1A\u0E19\u0E31\u0E2A",
     // 新手车，无属性
     "bikeDesc.jungle": "\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14\u0E44\u0E14\u0E49\u0E2A\u0E39\u0E07\u0E02\u0E36\u0E49\u0E19",
@@ -8567,10 +8570,159 @@
     "proto.muteBtn": "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E43\u0E19\u0E40\u0E01\u0E21"
   };
 
+  // assets/scripts/lang/en.ts
+  var en = {
+    "game.title": "Jungle Moto",
+    "game.titleThai": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32",
+    "game.titleEn": "JUNGLE MOTO",
+    "bike.starter": "Old Motorbike",
+    "bike.jungle": "Jungle Green Street Bike",
+    "bike.thai": "Thai Cruiser",
+    "bike.gold": "Gold Rally Bike",
+    "bike.blackgold": "Black & Gold Sportbike",
+    "bikeDesc.starter": "Your first bike. No perks.",
+    "bikeDesc.jungle": "Jump a little higher",
+    "bikeDesc.thai": "Start with a shield",
+    "bikeDesc.gold": "Pick up coins from farther away",
+    "bikeDesc.blackgold": "Higher jumps, a shield and a small coin magnet",
+    "cos.default": "Orange Tee",
+    "cos.rider-floral": "Thai Floral Shirt",
+    "cos.rider-explorer": "Jungle Explorer",
+    "cos.rider-apron": "Night Market Apron",
+    "cos.rider-songkran": "Songkran Shirt",
+    "cos.cat-bandana": "Bandana",
+    "cos.cat-vest": "Vest",
+    "cos.cat-glasses": "Sunglasses",
+    "cos.dog-bandana": "Thai Bandana",
+    "cos.dog-cape": "Cape",
+    "cos.dog-collar": "Collar",
+    "cos.eagle-gold": "Gold Feathers",
+    "cos.eagle-band": "Red Headband",
+    "cos.elephant-blanket": "Woven Blanket",
+    "cos.elephant-headdress": "Headdress",
+    "cos.petFull": "{animal} \xB7 {item}",
+    "animal.cat": "Cat",
+    "animal.dog": "Dog",
+    "animal.eagle": "Eagle",
+    "animal.elephant": "Elephant",
+    "zone.jungle": "Chiang Mai Jungle",
+    "zone.bamboo": "Bamboo Grove",
+    "zone.terraces": "Rice Terraces",
+    "zone.temple": "Temple Ruins",
+    "zone.river": "River Valley",
+    "tier.0": "Warm-up",
+    "tier.1": "Picking up speed",
+    "tier.2": "Hard",
+    "tier.3": "Extreme",
+    "hint.vine": "Ride under it",
+    "hint.gap": "Jump the gap",
+    "crash.warning": "One more fall and the boulder catches you!",
+    "blocked.dog": "Your dog took the hit",
+    "blocked.shield": "Shield used",
+    "dismount.gap": "Off the elephant! Get ready to jump",
+    "flip.perfect": "Perfect landing!",
+    "flip.one": "Flip +{coins}",
+    "flip.many": "{n} flips +{coins}",
+    "banner.newBest": "New record!",
+    "hud.dist": "{m} m \xB7 {tier}",
+    "hud.best": "Best {m} m",
+    "hud.chaser": "Boulder",
+    "hud.bestFlag": "Best",
+    "hud.signM": "{m} m",
+    "daily": "Daily bonus +{n} coins",
+    "dailyShort": "(Daily bonus +{n})",
+    "menu.start": "\u25B6 Start ride",
+    "tut.keyCat": "Press Space again to double jump",
+    "tut.touchCat": "Tap again to double jump",
+    "hud.rideElephant": "Elephant ride",
+    "hud.catJump": "Double jump",
+    "hud.dogGuard": "Dog guard",
+    "hud.eagleAloft": "Eagle flight",
+    "hud.unit": "m",
+    "hud.pursuit": "Boulder closing in",
+    "hud.safety": "Boulder distance",
+    "hud.areaTier": "{zone} \xB7 {tier}",
+    "over.sameTrail": "Replay trail \xB7 #{seed}",
+    "menu.preparing": "Getting ready\u2026",
+    "menu.ride": "Ride",
+    "menu.garage": "Garage",
+    "menu.trailhead": "Back to trailhead",
+    "menu.location": "Chiang Mai, Thailand",
+    "menu.controls": "Tap to jump. Hold in the air to flip.",
+    "menu.keys": "Press Space to jump. Hold in the air to flip.",
+    "menu.record": "Best ride {n} m",
+    "menu.myCoins": "Wallet \xB7 {n} coins",
+    "tab.bike": "Bikes",
+    "tab.rider": "Outfits",
+    "tab.pet": "Pet gear",
+    "tabNote.bike": "Same speed. Different perks for jumps, shields and coins.",
+    "tabNote.rider": "Change your look. All outfits ride the same.",
+    "tabNote.pet": "Gear shows up when your pet joins you. Tap again to remove it.",
+    "shop.owned": "Owned",
+    "shop.inUse": "\u2713 In use",
+    "shop.equipped": "\u2713 Equipped",
+    "shop.wearing": "\u2713 Wearing",
+    "shop.wearingPet": "\u2713 Wearing",
+    "shop.price": "{n} coins",
+    "shop.notEnough": "You need {n} more coins",
+    "shop.notEnoughTry": "Preview only \xB7 {n} more coins to buy",
+    "shop.bought": "Bought {name}!",
+    "shop.tryOn": "\u{1F512} Preview \xB7 ",
+    "shop.wearingNow": "Wearing {name}",
+    "shop.tryHint": "Tap gear to try it on",
+    "shop.goalNext": "Next bike <b>{name}</b> \xB7 {n} coins to go",
+    "shop.goalReady": "You can afford <b>{name}</b>!",
+    "buy.title": "Confirm purchase",
+    "buy.question": "Buy {name} for {price} coins?",
+    "buy.after": "You\u2019ll have {left} coins left",
+    "buy.ok": "Buy",
+    "buy.cancel": "Cancel",
+    "pause.title": "Paused",
+    "pause.resume": "\u25B6 Resume",
+    "pause.quit": "End ride",
+    "pause.stats": "{m} m \xB7 {coins} coins \xB7 {zone}",
+    "over.title": "\u{1F3C1} Ride complete",
+    "over.newBest": "\u{1F3C6} New record!",
+    "over.why.gap": "Fell into a ravine",
+    "over.why.obstacle": "Hit a rock and got caught by the boulder",
+    "over.why.chaser": "The boulder caught you",
+    "over.why.quit": "You ended the ride",
+    "over.meters": "Meters",
+    "over.runCoins": "Ride coins",
+    "over.wallet": "Wallet",
+    "over.bestM": "Best (m)",
+    "over.summary": "{coins} coins this ride \xB7 Wallet {wallet} \xB7 Best {best} m",
+    "over.allBikes": "You own every bike!",
+    "over.goalReady": "Get <b>{name}</b> at the garage!",
+    "over.goalNeed": "{n} more coins for <b>{name}</b>",
+    "over.revive": "Watch ad to revive",
+    "over.revived": "Revive used",
+    "over.quitNoRevive": "Ride ended",
+    "over.double": "Double coins +{n}",
+    "over.doubled": "\u2713 Coins doubled",
+    "over.again": "\u21BB Ride again",
+    "over.garage": "Garage",
+    "ad.playing": "Playing a test ad\u2026",
+    "ad.notFinishedRevive": "Finish the ad to revive",
+    "ad.notFinishedDouble": "Finish the ad to double your coins",
+    "proto.pageTitle": "Jungle Moto \xB7 Playable prototype",
+    "proto.h1": "Jungle Moto \xB7 Playable prototype",
+    "proto.note": "Try the ride here. The prototype and the Cocos game share the same rules.",
+    "proto.rotate": "Rotate your device to play in landscape",
+    "proto.pauseBtn": "Pause (P)",
+    "proto.muteBtn": "Game sound"
+  };
+
   // assets/scripts/i18n.ts
-  var LANGS = { zh, th };
-  var DEFAULT_LANG = "zh";
-  var current = DEFAULT_LANG;
+  var LANGS = { zh, th, en };
+  var DEFAULT_LANG = null;
+  function resolveLanguage(device, override) {
+    if (override === "en" || override === "th" || override === "zh") return override;
+    if (DEFAULT_LANG) return DEFAULT_LANG;
+    const primary = device == null ? void 0 : device.trim().toLowerCase().split(/[-_]/)[0];
+    return primary === "th" || primary === "zh" ? primary : "en";
+  }
+  var current = resolveLanguage();
   function setLang(l) {
     if (Object.prototype.hasOwnProperty.call(LANGS, l)) current = l;
   }
@@ -8680,8 +8832,8 @@
     return !s.isGapAt(x) && Math.abs(s.groundY(x) - y) <= 12 && drySurface(s, x);
   }
   function plantedContact(s, pose, frame2, center, front) {
-    var _a2;
-    const pad = supportPoint(s.ridingElephant, pose.elephantWalk, front, pose.airPose, (_a2 = s.bike) == null ? void 0 : _a2.id);
+    var _a3;
+    const pad = supportPoint(s.ridingElephant, pose.elephantWalk, front, pose.airPose, (_a3 = s.bike) == null ? void 0 : _a3.id);
     if (!pad) return;
     const local = ridePoint(frame2, pad.x, pad.y), x = center + local.x;
     if (s.isGapAt(x)) return;
@@ -8710,14 +8862,14 @@
     };
   }
   function rideContactDust(s, x, y, kind, impact, walk2, random = Math.random) {
-    var _a2;
+    var _a3;
     if (s.flying || s.falling) return [];
     const slope = s.groundSlope(x), scale = PLAYER_ART_SCALE / Math.hypot(1, slope);
     const force = kind === "roll" ? 0.12 : kind === "jump" ? 0.47 : Math.max(0.13, Math.min(1, impact / 1400));
     const out = [];
     const supports = kind === "land" ? 2 : 1;
     for (let i = 0; i < supports; i++) {
-      const front = i === 1, at = supportPoint(s.ridingElephant, walk2, front, 0, (_a2 = s.bike) == null ? void 0 : _a2.id);
+      const front = i === 1, at = supportPoint(s.ridingElephant, walk2, front, 0, (_a3 = s.bike) == null ? void 0 : _a3.id);
       if (!at) continue;
       const wx = x + at.x * scale;
       if (!dustyContact(s, wx, y + (wx - x) * slope)) continue;
@@ -8727,9 +8879,9 @@
     return out;
   }
   function rollingDust(s, pose) {
-    var _a2;
+    var _a3;
     if (!s.grounded || s.flying || s.falling) return;
-    const center = s.x + s.speedNow * ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+    const center = s.x + s.speedNow * ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
     const at = plantedContact(s, pose, rideFrame(s, pose.visAngle, 0, pose.crashT), center, false);
     if (at && drySurface(s, at.x)) return soilChip("roll", false, 0.12, 0, at.x, at.floor, s.groundSlope(at.x), Math.random);
   }
@@ -8794,10 +8946,10 @@
     }
     /** A rear contact can land in the water while the rider's centre is already ashore. */
     static landing(s, x, walk2, impact, current2) {
-      var _a2;
+      var _a3;
       const scale = PLAYER_ART_SCALE / Math.hypot(1, s.groundSlope(x));
       for (const front of [false, true]) {
-        const point = supportPoint(s.ridingElephant, walk2, front, 0, (_a2 = s.bike) == null ? void 0 : _a2.id);
+        const point = supportPoint(s.ridingElephant, walk2, front, 0, (_a3 = s.bike) == null ? void 0 : _a3.id);
         const rut = point && rutAt(s, x + point.x * scale);
         if (!rut) continue;
         const splash = _RutSplash.at(s, rut.x, current2);
@@ -8809,9 +8961,9 @@
       return void 0;
     }
     advance(s, pose, particles) {
-      var _a2;
+      var _a3;
       const half = OBSTACLES.mud.hw;
-      const center = s.x + s.speedNow * ((_a2 = s.renderAheadSec) != null ? _a2 : 0);
+      const center = s.x + s.speedNow * ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
       if (s !== this.ride || s.state !== "running" || s.falling || s.flying || Math.abs(center - this.center) > half + 70) return false;
       if (!s.grounded) return true;
       const frame2 = rideFrame(s, pose.visAngle, 0, pose.crashT);
@@ -8893,14 +9045,14 @@
     }
   }
   function drawTrailFragment(p, material, chip, x, y, night) {
-    var _a2, _b;
+    var _a3, _b;
     const ink = pigments[material][night < 0.28 ? 0 : night < 0.73 ? 1 : 2];
     if (material === "grit") {
       drawGrit(p, chip, ink, x, y);
       return;
     }
     if (material === "water-ring" || material === "wet-print") {
-      const age = 1 - ((_a2 = chip.life) != null ? _a2 : 1) / ((_b = chip.max) != null ? _b : 1);
+      const age = 1 - ((_a3 = chip.life) != null ? _a3 : 1) / ((_b = chip.max) != null ? _b : 1);
       p.save();
       p.translate(x, y);
       p.rotate(chip.rot);
@@ -9184,8 +9336,8 @@
       this.pal = ZONE_PAL.jungle;
       this.tod = { dusk: 0, night: 0 };
       this.floaters = [];
-      var _a2, _b, _c, _d, _e, _f, _g, _h, _i;
-      this.gBack = (_a2 = graphicsNode.getComponent(Graphics)) != null ? _a2 : graphicsNode.addComponent(Graphics);
+      var _a3, _b, _c, _d, _e, _f, _g, _h, _i;
+      this.gBack = (_a3 = graphicsNode.getComponent(Graphics)) != null ? _a3 : graphicsNode.addComponent(Graphics);
       this.gSky = skyNode ? (_b = skyNode.getComponent(Graphics)) != null ? _b : skyNode.addComponent(Graphics) : this.gBack;
       this.gMid = midNode ? (_c = midNode.getComponent(Graphics)) != null ? _c : midNode.addComponent(Graphics) : this.gBack;
       this.gFront = frontNode ? (_d = frontNode.getComponent(Graphics)) != null ? _d : frontNode.addComponent(Graphics) : this.gBack;
@@ -9410,13 +9562,13 @@
     }
     // ------------------------------------------------------------ 画
     draw(s, hints) {
-      var _a2, _b, _c, _d;
+      var _a3, _b, _c, _d;
       const p = this.pen;
       this.gMid.clear();
       this.gFront.clear();
       this.gBack.clear();
       this.gEarth.clear();
-      (_a2 = this.gEarthMask) == null ? void 0 : _a2.clear();
+      (_a3 = this.gEarthMask) == null ? void 0 : _a3.clear();
       p.setTarget(this.gSky);
       p.clear();
       this.sprites.begin();
@@ -9545,7 +9697,7 @@
       label.node.setScale(scaleX * this.textZoom, this.textZoom, 1);
     }
     drawSky(seed) {
-      var _a2, _b, _c, _d;
+      var _a3, _b, _c, _d;
       const p = this.pen, W = this.W, H = this.H;
       const painted = paintValleyPanorama(
         this.scrollX,
@@ -9560,7 +9712,7 @@
           this.panorama.part(name);
           p.restore();
         },
-        ((_a2 = this.motionPreference) == null ? void 0 : _a2.matches) ? void 0 : (name, x, y, sx, sy, alpha) => drawValleyWater(this.art, name, x, y, sx, sy, alpha, this.time, W)
+        ((_a3 = this.motionPreference) == null ? void 0 : _a3.matches) ? void 0 : (name, x, y, sx, sy, alpha) => drawValleyWater(this.art, name, x, y, sx, sy, alpha, this.time, W)
       );
       if (painted) {
         lightValley(this.art, W, H, this.tod.dusk, this.tod.night, this.time);
@@ -9650,7 +9802,7 @@
       p.doFill();
     }
     drawBackTrees(s) {
-      var _a2, _b;
+      var _a3, _b;
       const p = this.pen, step = 70;
       const first = Math.floor((this.vx0 - 80) / step);
       for (let i = first; i < Math.ceil((this.vx1 + 80) / step); i++) {
@@ -9658,7 +9810,7 @@
         const zid = zoneAt((wx - START_X) / PX_PER_METER).zone.id;
         const name = waysidePlant(zid, i, s.seed);
         if (!name || s.isGapAt(wx) || s.map.obstacles.some((o) => !o.hit && Math.abs(o.x - wx) < 70)) continue;
-        const sc = (0.8 + hash2(i + 2) * 0.45) * (((_a2 = ART_PARTS[name]) == null ? void 0 : _a2.vb[2]) > 250 ? 0.66 : 1);
+        const sc = (0.8 + hash2(i + 2) * 0.45) * (((_a3 = ART_PARTS[name]) == null ? void 0 : _a3.vb[2]) > 250 ? 0.66 : 1);
         const foot = waysideBase(s, name, wx, sc);
         if (foot === null) continue;
         const x = this.SX(wx), base = this.SY(foot);
@@ -9713,7 +9865,7 @@
       p.lineTo(this.SX(b), this.SY(s.groundY(b)) + dy);
     }
     drawTerrain(s) {
-      var _a2;
+      var _a3;
       const p = this.pen;
       for (const g of s.map.gaps) {
         const end = g + GAP_WIDTH_PX;
@@ -9753,7 +9905,7 @@
       p.setTarget(this.gEarth);
       p.fill = this.pal.dirt;
       silhouette();
-      if (this.gEarthMask && ((_a2 = this.earth) == null ? void 0 : _a2.has("trail-earth"))) {
+      if (this.gEarthMask && ((_a3 = this.earth) == null ? void 0 : _a3.has("trail-earth"))) {
         const earth = this.earth;
         p.setTarget(this.gEarthMask);
         silhouette();
@@ -9850,7 +10002,7 @@
         this.signs.translate(x, y + 2);
         this.signs.part("prop-sign");
         this.signs.restore();
-        this.text(d + "m", x, y - 49, 11, "#3a2500", false, 1, this.signLabels);
+        this.text(d + t("hud.unit"), x, y - 49, 11, "#3a2500", false, 1, this.signLabels);
       }
       let start = zoneAt(Math.max(0, mAt(this.vx0) - 5)).startM;
       for (let k = 0; k < 3; k++) {
@@ -9865,12 +10017,12 @@
       }
     }
     drawBestFlag(s) {
-      var _a2;
+      var _a3;
       if (!this.running || this.best < 30) return;
       const mark = START_X + this.best * PX_PER_METER;
       if (mark < this.vx0 - 100 || mark > this.vx1 + 100) return;
       const foot = waysideFoot(s.map.gaps, mark, 6), x = this.SX(mark), y = this.SY(s.groundY(mark));
-      drawRecordPennant(this.art, this.SX(foot), this.SY(s.groundY(foot)), x, y, ((_a2 = this.motionPreference) == null ? void 0 : _a2.matches) ? 0 : this.time);
+      drawRecordPennant(this.art, this.SX(foot), this.SY(s.groundY(foot)), x, y, ((_a3 = this.motionPreference) == null ? void 0 : _a3.matches) ? 0 : this.time);
       this.text(t("hud.bestFlag"), x + 19, y - 78, 11, "#403c2d", false, 1, this.signLabels);
     }
     /** 代码画的东西跟着时间变色(黄昏偏暖, 夜里偏深蓝), 和地面颜色同一套。 */
@@ -9878,7 +10030,7 @@
       return mixHex(mixHex(c, "#d98a6a", this.tod.dusk * 0.3), "#1c2a48", this.tod.night * 0.5);
     }
     drawObjects(s, actorTint) {
-      var _a2;
+      var _a3;
       const p = this.pen, ambient = this.sprites.tint;
       const reflected = [0, 0, 0];
       const vis = (x) => x > this.vx0 - 80 && x < this.vx1 + 80;
@@ -9926,7 +10078,7 @@
       }
       p.setTarget(this.gMid);
       for (const a of s.map.animals) {
-        if (vis(a.x)) drawRoadsideAnimal(this.sprites, s, a, this.scrollX, this.camY, this.time, (_a2 = this.wear[a.k]) != null ? _a2 : null, this.zoom);
+        if (vis(a.x)) drawRoadsideAnimal(this.sprites, s, a, this.scrollX, this.camY, this.time, (_a3 = this.wear[a.k]) != null ? _a3 : null, this.zoom);
       }
     }
     drawBoar(tilt, charging, cycle) {
@@ -10014,7 +10166,7 @@
       p.blobs([[-20, top - 34, 16, 10], [30, top - 36, 14, 9]], "#3f9a4a");
     }
     drawVines(m) {
-      var _a2;
+      var _a3;
       const p = this.pen;
       for (const o of m.obstacles) {
         if (o.k !== "vine" || o.hit) continue;
@@ -10024,7 +10176,7 @@
         if (this.sprites.has("ob-vine")) {
           const tint = this.sprites.tint, rim = this.tod.night * (1 - obstacleNightShade("ob-vine"));
           this.sprites.tint = [tint[0] + (255 - tint[0]) * rim, tint[1] + (255 - tint[1]) * rim, tint[2] + (255 - tint[2]) * rim];
-          visitHangingVines(o.x, this.time, !!((_a2 = this.motionPreference) == null ? void 0 : _a2.matches), (dx, dy, angle, sx, sy) => {
+          visitHangingVines(o.x, this.time, !!((_a3 = this.motionPreference) == null ? void 0 : _a3.matches), (dx, dy, angle, sx, sy) => {
             this.sprites.save();
             this.sprites.translate(x + dx, y + dy);
             this.sprites.rotate(angle);
@@ -10083,9 +10235,9 @@
       if (pose.mode === "carried" || !rigRider(this.sprites, hx, hy, { ...pose, mode: pose.mode })) drawRider(this.art, hx, hy, pose);
     }
     riderPose(s, mode) {
-      var _a2;
+      var _a3;
       return {
-        outfit: (_a2 = this.wear["rider"]) != null ? _a2 : null,
+        outfit: (_a3 = this.wear["rider"]) != null ? _a3 : null,
         t: this.time,
         mode,
         lean: Math.max(0, Math.min(1, ((s.speedNow || 500) - 450) / 400)),
@@ -10139,12 +10291,12 @@
       drawRideActors(p, s, frame2, this, { ...this.riderPose(s, "bike"), mode: "bike" }, this.wear);
     }
     drawPlayer(s) {
-      var _a2;
+      var _a3;
       if (this.squashed) return;
       const p = this.pen;
       const frame2 = presentedRideFrame(s, rideFrame(s, this.visAngle, this.fallT, this.crashT), this.rideRotation);
       const pose = this.riderPose(s, "bike");
-      drawRideGroundShadow(this.sprites, s, frame2, this, PLAYER_SCREEN_X, this.camY, (_a2 = pose.air) != null ? _a2 : 0);
+      drawRideGroundShadow(this.sprites, s, frame2, this, PLAYER_SCREEN_X, this.camY, (_a3 = pose.air) != null ? _a3 : 0);
       p.save();
       p.translate(PLAYER_SCREEN_X + frame2.x, this.SY(s.y) + frame2.y);
       p.rotate(frame2.angle);
@@ -10174,8 +10326,8 @@
       this.wreck = gap ? [{ kind: "bike", x: s.x, y: s.y, vx: 60, vy: s.vy, rot: r0, vr: 3 }, { kind: "rider", x: s.x - 10, y: s.y - 40, vx: -30, vy: s.vy - 200, rot: r0, vr: -5 }] : [{ kind: "bike", x: s.x, y: s.y, vx: 520, vy: -620, rot: 0, vr: 9 }, { kind: "rider", x: s.x - 10, y: s.y - 40, vx: 380, vy: -900, rot: 0, vr: -12 }];
     }
     stepWreck(dt) {
-      var _a2;
-      for (const w of (_a2 = this.wreck) != null ? _a2 : []) {
+      var _a3;
+      for (const w of (_a3 = this.wreck) != null ? _a3 : []) {
         w.x += w.vx * dt;
         w.y += w.vy * dt;
         w.vy += 1800 * dt;
@@ -10198,7 +10350,7 @@
     }
     /** 下车的动物: 猫狗往回跑, 老鹰飞走, 大象慢慢走开。 */
     drawRunaways() {
-      var _a2;
+      var _a3;
       const p = this.pen;
       for (const r of this.runaways) {
         const x = this.SX(r.x), y = this.SY(r.y);
@@ -10208,7 +10360,7 @@
         p.alpha = Math.min(1, r.life / 0.4);
         if (r.animal === "boar") {
           p.translate(0, -12);
-          p.rotate((_a2 = r.spin) != null ? _a2 : 0);
+          p.rotate((_a3 = r.spin) != null ? _a3 : 0);
           p.translate(0, 12);
           p.scale(-1, 1);
           this.drawBoar(0, false);
@@ -10262,10 +10414,10 @@
       drawTrailWind(this.art, this.W, this.H, this.scrollX, s.speedNow, this.boostT);
     }
     drawDanger(s) {
-      var _a2;
+      var _a3;
       const d = s.chaser.distance;
       if (d > 170) return;
-      const k = (1 - d / 170) * (((_a2 = this.motionPreference) == null ? void 0 : _a2.matches) ? 0.8 : 0.75 + 0.25 * Math.sin(this.time * 12));
+      const k = (1 - d / 170) * (((_a3 = this.motionPreference) == null ? void 0 : _a3.matches) ? 0.8 : 0.75 + 0.25 * Math.sin(this.time * 12));
       if (this.sprites.has("ui-pursuit-edge")) {
         this.sprites.save();
         this.sprites.fade(0.45 * k);
@@ -10529,7 +10681,7 @@
     p.restore();
   }
   function garageSurface(p, time, moving) {
-    var _a2, _b;
+    var _a3, _b;
     const travel = moving ? time * PREVIEW_SPEED : 0;
     if (p.has("trail-earth")) {
       const span = 237, shift = travel * 0.86;
@@ -10537,7 +10689,7 @@
       for (let i = first; i * span - shift < 260; i++) {
         const flip = Math.abs(i % 2) === 1;
         p.save();
-        (_a2 = p.fade) == null ? void 0 : _a2.call(p, 0.25);
+        (_a3 = p.fade) == null ? void 0 : _a3.call(p, 0.25);
         p.translate(i * span - shift + (flip ? span : 0), 117);
         p.scale((flip ? -1 : 1) * (span + 0.15) / 1056, 0.073);
         p.part("trail-earth");
@@ -10588,9 +10740,9 @@
 
   // assets/scripts/TikTokMinis.ts
   function ttGame() {
-    var _a2, _b, _c;
+    var _a3, _b, _c;
     const g = globalThis;
-    return (_c = (_b = (_a2 = g.TTMinis) == null ? void 0 : _a2.game) != null ? _b : g.tt) != null ? _c : null;
+    return (_c = (_b = (_a3 = g.TTMinis) == null ? void 0 : _a3.game) != null ? _b : g.tt) != null ? _c : null;
   }
   var TikTokMinis = {
     /** 是否在 TikTok 小游戏运行环境里。 */
@@ -10630,10 +10782,10 @@
         }
         let settled = false;
         const finish = (ok) => {
-          var _a2, _b;
+          var _a3, _b;
           if (settled) return;
           settled = true;
-          (_a2 = ad.offClose) == null ? void 0 : _a2.call(ad, onClose);
+          (_a3 = ad.offClose) == null ? void 0 : _a3.call(ad, onClose);
           (_b = ad.offError) == null ? void 0 : _b.call(ad, onError);
           resolve(ok);
         };
@@ -10723,7 +10875,8 @@
     }
     // ------------------------------------------------------------ 生命周期
     onLoad() {
-      var _a2;
+      var _a3;
+      setLang(resolveLanguage(sys.languageCode, this.languageOverride));
       this.wallet = SaveData.load();
       this.root = makeNode("Game", this.node);
       this.sounds = new RideAudio(new CocosRideAudio(this.root), sys.localStorage);
@@ -10744,13 +10897,13 @@
       const textLayer = makeNode("WorldText", this.root);
       this.view = new GameView(worldNode, textLayer, midNode, spriteLayer, frontNode, skyNode, decorLayer, panoramaLayer, { base: earthBase, mask: earthMask }, boards);
       resources.loadDir("art", SpriteFrame, (err, frames) => {
-        var _a3, _b;
+        var _a4, _b;
         if (!err && frames) {
           this.view.sprites.setFrames(frames);
           this.view.decor.setFrames(frames);
           this.view.signs.setFrames(frames);
           this.view.panorama.setFrames(frames);
-          (_a3 = this.view.earth) == null ? void 0 : _a3.setFrames(frames);
+          (_a4 = this.view.earth) == null ? void 0 : _a4.setFrames(frames);
           this.artFrames = frames;
           this.updateCover();
           if (((_b = this.menuPanel) == null ? void 0 : _b.active) && this.menuCoins) this.refreshShop();
@@ -10816,7 +10969,7 @@
       input.on(Input.EventType.KEY_DOWN, this.onKeyDown, this);
       input.on(Input.EventType.KEY_UP, this.onKeyUp, this);
       game.on(Game.EVENT_HIDE, this.onHide, this);
-      (_a2 = globalThis.addEventListener) == null ? void 0 : _a2.call(globalThis, "blur", this.onWindowBlur);
+      (_a3 = globalThis.addEventListener) == null ? void 0 : _a3.call(globalThis, "blur", this.onWindowBlur);
       game.on(Game.EVENT_SHOW, this.onShow, this);
       view.on("canvas-resize", this.resizeViewport, this);
       view.on("design-resolution-changed", this.resizeViewport, this);
@@ -10873,7 +11026,7 @@
       if (Math.abs(worldW - oldWorldW) > 0.05 && (this.state === "paused" || this.state === "over")) this.view.draw(this.sim, []);
     }
     onDestroy() {
-      var _a2;
+      var _a3;
       this.rewardFor = null;
       this.sounds.dispose();
       view.off("canvas-resize", this.resizeViewport, this);
@@ -10881,7 +11034,7 @@
       input.off(Input.EventType.KEY_DOWN, this.onKeyDown, this);
       input.off(Input.EventType.KEY_UP, this.onKeyUp, this);
       game.off(Game.EVENT_HIDE, this.onHide, this);
-      (_a2 = globalThis.removeEventListener) == null ? void 0 : _a2.call(globalThis, "blur", this.onWindowBlur);
+      (_a3 = globalThis.removeEventListener) == null ? void 0 : _a3.call(globalThis, "blur", this.onWindowBlur);
       game.off(Game.EVENT_SHOW, this.onShow, this);
     }
     update(rawDt) {
@@ -10932,15 +11085,15 @@
     }
     // ------------------------------------------------------------ 输入
     onTouchStart(e) {
-      var _a2;
+      var _a3;
       if (this.state !== "running" || this.ridePointer !== null) return;
       this.keyboardHints = false;
-      this.ridePointer = (_a2 = e == null ? void 0 : e.getID()) != null ? _a2 : 0;
+      this.ridePointer = (_a3 = e == null ? void 0 : e.getID()) != null ? _a3 : 0;
       this.rideInput.setHeld(this.sim, true);
     }
     onTouchEnd(e) {
-      var _a2;
-      if (this.ridePointer !== ((_a2 = e == null ? void 0 : e.getID()) != null ? _a2 : 0)) return;
+      var _a3;
+      if (this.ridePointer !== ((_a3 = e == null ? void 0 : e.getID()) != null ? _a3 : 0)) return;
       this.ridePointer = null;
       if (!this.downKeys.has(32 /* SPACE */) && !this.downKeys.has(38 /* ARROW_UP */)) this.rideInput.setHeld(this.sim, false);
     }
@@ -10996,9 +11149,9 @@
       this.drawToast();
     }
     startRun(replaySeed) {
-      var _a2;
+      var _a3;
       const bikeId = this.wallet.ownedBikes.includes(this.wallet.equippedBike) ? this.wallet.equippedBike : "starter";
-      const seed = (_a2 = replaySeed != null ? replaySeed : this.selectedSeed) != null ? _a2 : this.fixedSeed || Math.random() * 1e9 >>> 0;
+      const seed = (_a3 = replaySeed != null ? replaySeed : this.selectedSeed) != null ? _a3 : this.fixedSeed || Math.random() * 1e9 >>> 0;
       this.ridePointer = null;
       this.downKeys.clear();
       this.sim = new GameSim({ seed, bikeId });
@@ -11402,7 +11555,7 @@
       this.toastT = sec;
     }
     label(parent, str, size, x, y, color, align = "center") {
-      var _a2;
+      var _a3;
       const n = makeNode("label", parent);
       const l = n.addComponent(Label);
       l.string = str;
@@ -11411,7 +11564,7 @@
       l.isBold = true;
       l.color = new Color().fromHEX(color);
       l.horizontalAlign = align === "left" ? Label.HorizontalAlign.LEFT : align === "right" ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.CENTER;
-      (_a2 = n.getComponent(UITransform)) == null ? void 0 : _a2.setAnchorPoint(align === "left" ? 0 : align === "right" ? 1 : 0.5, 0.5);
+      (_a3 = n.getComponent(UITransform)) == null ? void 0 : _a3.setAnchorPoint(align === "left" ? 0 : align === "right" ? 1 : 0.5, 0.5);
       n.setPosition(x - this.W / 2, this.H / 2 - y, 0);
       return l;
     }
@@ -11480,7 +11633,8 @@
       this.updateCover();
       const x = Math.max(30, this.W * 0.069);
       this.label(panel, t("menu.location"), 16, x, 134, "#f7daa2", "left");
-      this.label(panel, t("game.title"), Math.min(72, this.W * 0.077), x - 3, 198, "#fff2ce", "left");
+      const title = this.label(panel, t("game.title"), Math.min(72, this.W * 0.077), x - 3, 198, "#fff2ce", "left");
+      this.fitLabel(title, Math.min(this.W - x * 2, 550));
       this.label(panel, t(getLang() === "th" ? "game.titleEn" : "game.titleThai"), 28, x, 257, "#e1c385", "left");
       this.button(panel, "\u25B6  " + t("menu.ride"), x + 75, 343, 150, 54, "#f6bf60", "#302919", () => this.startRun());
       this.button(panel, t("menu.garage"), x + 215, 343, 104, 54, "#345246", "#fff2d4", () => this.showMenu(true));
@@ -11500,7 +11654,6 @@
       this.menuCoins.string = t("menu.myCoins", { n: this.wallet.coins });
       if (!this.menuCoinIcon) {
         const n = makeNode("coinIcon", this.menuPanel);
-        n.setPosition(-Math.min(this.W * 0.19, 170) - 72, this.H / 2 - 209, 0);
         const pen = new Pen(n.addComponent(Graphics));
         pen.W = 0;
         pen.H = 0;
@@ -11508,6 +11661,8 @@
         drawCoinArt(new PenArt(pen), 0, 0);
         this.menuCoinIcon = n;
       }
+      const balanceWidth = this.labelWidth(this.menuCoins);
+      this.menuCoinIcon.setPosition(this.menuCoins.node.position.x - balanceWidth / 2 - 14, this.menuCoins.node.position.y, 0);
       this.shopRow.destroyAllChildren();
       const w = this.wallet;
       const tabs = [["bike", t("tab.bike")], ["rider", t("tab.rider")], ["pet", t("tab.pet")]];
@@ -11560,7 +11715,8 @@ ${status(on, owned, b.price, t("shop.equipped"))}`, x, 345, cardW, 118, bg(on, o
             });
           });
           lab.node.setPosition(0, -32, 0);
-          this.thumb(this.shopRow, x, 352, Math.min(1.22, (cardW - 15) / 83), (pp, art) => {
+          const [, top, width] = ART_PARTS["bike-" + b.id].vb;
+          this.thumb(this.shopRow, x, 353, Math.min((cardW - 12) / width, 63 / -top), (pp, art) => {
             if (!rigBike(pp, { id: b.id, wheelA: 0.4, bob: 0, compress: 0 })) drawBike(art, { color: b.color, id: b.id, wheelA: 0.4, bob: 0 });
           });
         });
@@ -11568,9 +11724,9 @@ ${status(on, owned, b.price, t("shop.equipped"))}`, x, 345, cardW, 118, bg(on, o
       } else if (this.shopTab === "rider") {
         const outfits = [{ id: null, price: 0 }, ...COSMETICS.filter((c) => c.target === "rider")];
         outfits.forEach((c, i) => {
-          var _a2;
+          var _a3;
           const owned = c.id === null || w.ownedCosmetics.includes(c.id);
-          const on = ((_a2 = w.equippedCosmetics["rider"]) != null ? _a2 : null) === c.id, x = colX(i, outfits.length);
+          const on = ((_a3 = w.equippedCosmetics["rider"]) != null ? _a3 : null) === c.id, x = colX(i, outfits.length);
           const lab = this.button(this.shopRow, `${cosmeticName(c.id)}
 ${status(on, owned, c.price, t("shop.wearing"))}`, x, 345, cardW, 118, bg(on, owned, c.price), on ? "#3a2500" : "#ffffff", () => {
             const done = () => {
@@ -11677,7 +11833,7 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
     /** The garage has its own clipped view onto the valley. Terrain graphics
      * sit over the panorama, with the actor sprites in front of both. */
     drawMenuPreview(time) {
-      var _a2, _b, _c, _d;
+      var _a3, _b, _c, _d;
       if (!this.previewNode) {
         const width = Math.min(356, this.W * 0.39);
         this.previewNode = makeNode("GarageOverlook", this.menuPanel);
@@ -11716,7 +11872,7 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       if (this.shopTab === "pet") {
         const trial = trying && this.tryPet ? COSMETICS.find((c) => c.id === this.tryPet) : void 0;
         const pet = (trial == null ? void 0 : trial.target) && trial.target !== "rider" ? trial.target : this.petPreview;
-        garageAnimal(pp, time, pet, (_b = (_a2 = trial == null ? void 0 : trial.id) != null ? _a2 : w.equippedCosmetics[pet]) != null ? _b : null);
+        garageAnimal(pp, time, pet, (_b = (_a3 = trial == null ? void 0 : trial.id) != null ? _a3 : w.equippedCosmetics[pet]) != null ? _b : null);
       } else {
         const id = trying && this.shopTab === "bike" && this.tryBike ? this.tryBike : w.equippedBike;
         const bike = (_c = BIKES.find((b) => b.id === id)) != null ? _c : BIKES[0];
@@ -11741,8 +11897,8 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       return n;
     }
     drawArrivalPostcard() {
-      var _a2;
-      (_a2 = this.overArt) == null ? void 0 : _a2.destroy();
+      var _a3;
+      (_a3 = this.overArt) == null ? void 0 : _a3.destroy();
       const clip = this.overArt = makeNode("RidePostcard", this.overPanel, 122, 84);
       clip.setPosition(-170, this.H / 2 - 108, 0);
       clip.setRotationFromEuler(0, 0, 4);
@@ -11887,6 +12043,7 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       card.doFill();
       this.label(p, t("pause.title"), 28, cx, 148, "#fff1ce");
       this.pauseStats = this.label(p, "", 14, cx, 194, "#ead4a7");
+      this.fitLabel(this.pauseStats, 224);
       this.button(p, t("pause.resume"), cx, 240, 200, 54, "#f5bf65", "#302919", () => this.setPaused(false));
       this.button(p, t("pause.quit"), cx, 306, 200, 44, "#355448", "#fff0d0", () => {
         this.pausePanel.active = false;
@@ -11939,16 +12096,15 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
   var root = new Node("Canvas");
   var gm = root.addComponent(GameManager);
   var query = new URLSearchParams(location.search);
-  if (query.get("lang") === "th") setLang("th");
-  var thai = getLang() === "th";
-  document.documentElement.lang = thai ? "th" : "zh-CN";
-  document.title = t("game.title") + (thai ? " \xB7 \u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07 Cocos" : " \xB7 Cocos \u9884\u89C8");
+  var _a2;
+  gm.languageOverride = (_a2 = query.get("lang")) != null ? _a2 : void 0;
+  gm.selectedSeed = parseRouteSeed(query.get("seed"));
+  gm.onLoad();
+  document.documentElement.lang = getLang();
+  document.title = t("game.title");
   canvas.setAttribute("aria-label", t("game.title"));
   canvas.textContent = t("game.title");
   document.getElementById("instructions").textContent = t(matchMedia("(pointer: coarse)").matches ? "menu.controls" : "menu.keys");
-  if (thai) document.getElementById("preview-note").textContent = "\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E35\u0E49\u0E43\u0E0A\u0E49\u0E40\u0E2D\u0E19\u0E08\u0E34\u0E19\u0E08\u0E33\u0E25\u0E2D\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E41\u0E2A\u0E14\u0E07\u0E40\u0E01\u0E21 Cocos \u0E20\u0E32\u0E1E\u0E08\u0E23\u0E34\u0E07\u0E02\u0E36\u0E49\u0E19\u0E2D\u0E22\u0E39\u0E48\u0E01\u0E31\u0E1A\u0E01\u0E32\u0E23\u0E41\u0E2A\u0E14\u0E07\u0E1C\u0E25\u0E1A\u0E19\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C";
-  gm.selectedSeed = parseRouteSeed(query.get("seed"));
-  gm.onLoad();
   function frame(dt) {
     gm.update(dt);
     renderTree(root, ctx);

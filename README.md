@@ -56,12 +56,9 @@ tests/
 角色和路边植物的源图在 `prototype/art/svg/`。五幅区域远景使用 `assets/resources/art/vista-*.jpg`。修改后运行 `npm run build:art -- --png` 更新游戏贴图和离线原型。角色动作可在 `prototype/art/sheet.html` 查看。
 `npm test` 会核对浏览器运行包和美术索引是否和源码一致。
 
-## 多语言（换成泰文）
+## 界面语言
 
-- 游戏里给玩家看的文字全部在 `assets/scripts/lang/zh.ts`（中文表），代码里一律用 `t('key')` 取，不写死。
-- 泰文在 `assets/scripts/lang/th.ts`，和中文共用文字键及占位符。
-- 两个浏览器入口都支持 `?lang=th`。要调整正式版默认语言，请修改 `assets/scripts/i18n.ts` 中的 `DEFAULT_LANG` 并重建对应运行包。
-- `npm test` 检查中泰文字键以及游戏中写死的中文。
+中文、泰文和英文文案分别在 `assets/scripts/lang/zh.ts`、`th.ts` 和 `en.ts`。用 `t('key')` 取文案。泰语和中文设备自动使用相应语言，其他设备使用英文。两个浏览器入口都支持 `?lang=en`、`?lang=th` 和 `?lang=zh`。固定语言的构建可修改 `i18n.ts` 中的 `DEFAULT_LANG`。修改文案后运行 `npm run build:art`、`npm run build:sim` 和 `npm run build:cocos-preview` 更新入口。
 
 ## 锁定规则（改代码前先看）
 
@@ -98,7 +95,7 @@ tests/
    - 构建后检查原生包解压体积，预算 **≤ 30MB**，包括风景、贴图与配乐。
    - 必须接 TikTok Login（`TikTokMinis.login()`，`GameManager` 启动时已调用；失败不拦着玩）。
    - 广告用 `TTMinis.game.createRewardedVideoAd` → `show()` → `onClose({ isEnded })`（已按官方文档封装，上线前再对一遍最新签名）。不在 TikTok 里运行时按“看完”处理，方便调试。
-   - 当前界面已有中文和泰文，英文送审版本另行准备。
+   - 当前界面支持中文、泰文和英文。
    - 在 DevTool 和真机 TikTok App 里都验证过。
    - 不能直接传 HTML / 网页包（2026-08-28 起 HTML 已停接）。
 

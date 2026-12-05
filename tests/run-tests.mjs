@@ -720,6 +720,7 @@ check('art parts: every part the rig needs exists, and svg / parts.js / png / ar
     vm.runInNewContext(readFileSync(path.join(root, 'prototype/art/trailhead.js'), 'utf8'), titleEnv);
     const title = titleEnv.window.JMTrailhead;
     assert.equal(title.defaultLang, rideArt.DEFAULT_LANG);
+    assert.deepEqual(Object.keys(title.copy).sort(), Object.keys(rideArt.LANGS).sort());
     for (const [lang, entries] of Object.entries(title.copy)) {
         for (const [key, text] of Object.entries(entries)) assert.equal(text, rideArt.LANGS[lang][key], key);
     }
@@ -764,9 +765,15 @@ check('art parts: every part the rig needs exists, and svg / parts.js / png / ar
     }
 });
 
-// 18. 多语言: 代码里不许写死中文(给玩家看的文字都要放进 assets/scripts/lang/ 的文字表, 用 t('key') 取)。
-//     注释里的中文没关系。泰文表的 key 必须和中文表一一对应; 没填的条数只提示, 不算失败。
-check('i18n: no hard-coded Chinese in game code; th table has the same keys as zh', () => {
+check('device locale selects Chinese, Thai or English and the preview parameter takes precedence', () => {
+    for (const [device, expected] of [['zh-Hant-TW','zh'], ['ZH_cn','zh'], ['th-TH','th'], ['en-GB','en'], ['es','en'], ['', 'en'], [undefined,'en']]) {
+        assert.equal(rideArt.resolveLanguage(device), rideArt.DEFAULT_LANG || expected);
+    }
+    for (const lang of ['zh','th','en']) assert.equal(rideArt.resolveLanguage('es-MX', lang), lang);
+    assert.equal(rideArt.resolveLanguage('th-TH', '__proto__'), rideArt.DEFAULT_LANG || 'th');
+});
+
+check('i18n: all three tables are complete, preserve markup and placeholders, and cover game text', () => {
     const ts = require('typescript');
     const CJK = /[一-鿿]/;
     const bad = [];
@@ -788,14 +795,19 @@ check('i18n: no hard-coded Chinese in game code; th table has the same keys as z
     const markup = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
     for (const line of markup.split('\n')) if (CJK.test(line)) bad.push('prototype/index.html: ' + line.trim().slice(0, 60));
     assert.deepEqual(bad, [], '这些地方写死了中文, 要挪进 assets/scripts/lang/zh.ts:\n' + bad.join('\n'));
-    // 文字表: 泰文表的 key 和中文表一样
-    const keysOf = (f) => [...readFileSync(path.join(root, 'assets/scripts/lang', f), 'utf8').matchAll(/^\s*'([^']+)':/gm)].map((m) => m[1]).sort();
-    const zhK = keysOf('zh.ts'), thK = keysOf('th.ts');
-    assert.equal(new Set(zhK).size, zhK.length, 'duplicate Chinese translation keys');
-    assert.equal(new Set(thK).size, thK.length, 'duplicate Thai translation keys');
-    assert.deepEqual(thK, zhK, 'lang/th.ts 和 lang/zh.ts 的 key 对不上');
-    const empty = (readFileSync(path.join(root, 'assets/scripts/lang/th.ts'), 'utf8').match(/:\s*'',/g) || []).length;
-    if (empty) console.log(`   (泰文表还有 ${empty} / ${zhK.length} 条没填, 没填的游戏里先显示中文)`);
+    const keysOf = (f) => [...readFileSync(path.join(root, 'assets/scripts/lang', f), 'utf8').matchAll(/^\s*'([^']+)':/gm)].map(m => m[1]).sort();
+    const zhK = keysOf('zh.ts');
+    const tokens = value => (value.match(/\{\w+\}|<[^>]+>/g) || []).sort();
+    for (const lang of ['zh', 'th', 'en']) {
+        const keys = keysOf(lang + '.ts');
+        assert.equal(new Set(keys).size, keys.length, lang + ' contains duplicate keys');
+        assert.deepEqual(keys, zhK, lang + ' translation keys');
+        for (const key of keys) {
+            const value = rideArt.LANGS[lang][key];
+            assert.ok(value.trim(), lang + '.' + key + ' is empty');
+            assert.deepEqual(tokens(value), tokens(rideArt.LANGS.zh[key]), lang + '.' + key);
+        }
+    }
     // 代码里用到的 key 都在表里
     const used = new Set();
     for (const f of [...readdirSync(dir).filter((f) => f.endsWith('.ts')).map((f) => path.join(dir, f)), path.join(root, 'prototype/index.html')]) {

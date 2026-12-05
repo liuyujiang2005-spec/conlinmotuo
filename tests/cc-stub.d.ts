@@ -121,5 +121,5 @@ declare module 'cc' {
         on(type: string, cb: () => void, target?: any): void;
         off(type: string, cb: () => void, target?: any): void;
     };
-    export const sys: { getSafeAreaRect(): { x: number; y: number; width: number; height: number }; localStorage: { getItem(k: string): string | null; setItem(k: string, v: string): void } };
+    export const sys: { languageCode: string; getSafeAreaRect(): { x: number; y: number; width: number; height: number }; localStorage: { getItem(k: string): string | null; setItem(k: string, v: string): void } };
 }

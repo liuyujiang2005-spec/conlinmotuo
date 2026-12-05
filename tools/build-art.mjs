@@ -27,9 +27,18 @@ const titleKeys = ['proto.pageTitle', 'game.title', 'game.titleThai', 'game.titl
     'menu.keys', 'menu.controls', 'menu.preparing'];
 const titleCopy = Object.fromEntries(Object.entries(LANGS).map(([lang, table]) =>
     [lang, Object.fromEntries(titleKeys.map(key => [key, table[key]]))]));
-writeFileSync(path.join(root, 'prototype/art/trailhead.js'),
-    '/* Generated from assets/scripts/lang. */\nwindow.JMTrailhead = ' + JSON.stringify({ defaultLang: DEFAULT_LANG, copy: titleCopy, preloads }) +
-    ';\nwindow.dispatchEvent(new Event("trailhead-copy"));\n');
+const trailheadPack = { defaultLang: DEFAULT_LANG, copy: titleCopy, preloads };
+await build({
+    stdin: {
+        contents: `import { resolveLanguage } from './assets/scripts/i18n';
+            window.JMTrailhead = { ...${JSON.stringify(trailheadPack)}, resolveLanguage };
+            window.dispatchEvent(new Event('trailhead-copy'));`,
+        resolveDir: root,
+    },
+    bundle: true, minify: true, target: 'es2019',
+    outfile: path.join(root, 'prototype/art/trailhead.js'),
+    banner: { js: '/* Generated from assets/scripts/lang and the shared locale resolver. */' },
+});
 const dir = path.join(root, 'prototype/art/svg');
 const parts = {};
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.svg')).sort()) {

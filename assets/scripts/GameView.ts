@@ -704,7 +704,7 @@ export class GameView {
             if (wx < this.vx0-28 || wx > this.vx1+28 || !this.signs.has('prop-sign')) continue;
             const x = this.SX(wx), y = this.SY(s.groundY(wx));
             this.signs.save(); this.signs.translate(x,y+2); this.signs.part('prop-sign'); this.signs.restore();
-            this.text(d+'m',x,y-49,11,'#3a2500',false,1,this.signLabels);
+            this.text(d+t('hud.unit'),x,y-49,11,'#3a2500',false,1,this.signLabels);
         }
         let start = zoneAt(Math.max(0,mAt(this.vx0)-5)).startM;
         for (let k = 0; k < 3; k++) {

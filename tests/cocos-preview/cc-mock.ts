@@ -343,6 +343,7 @@ export function resizeScreen(width: number, height: number, insets = { left: 0, 
     viewEvents.emit('canvas-resize');
 }
 export const sys = {
+    get languageCode(): string { return typeof navigator === 'undefined' ? 'en' : navigator.language; },
     localStorage: { getItem: (k: string) => localStorage.getItem(k), setItem: (k: string, v: string) => localStorage.setItem(k, v) },
     getSafeAreaRect: () => ({ x: safeInsets.left, y: safeInsets.bottom, width: mockScreen.width - safeInsets.left - safeInsets.right, height: mockScreen.height - safeInsets.top - safeInsets.bottom }),
 };
