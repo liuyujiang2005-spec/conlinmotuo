@@ -47,3 +47,5 @@ export {
 } from '../assets/scripts/core';
 
 export { CanvasResolution } from './resolution';
+
+export { BikeTrials, TRIAL_KEY } from '../assets/scripts/bikeTrials';

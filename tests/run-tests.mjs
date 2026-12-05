@@ -850,6 +850,62 @@ check('course rhythm: forgiving first jump, bounded quiet stretches, contrasting
     assert.ok(combinations.has('log/vine/gap'), 'generate a jump, grounded pass, and second jump');
 });
 
+// Await ad completion before counting a test as passed.
+const checkAsync = async (name, run) => { await run(); check(name, () => {}); };
+await checkAsync('rewarded trials leave the wallet intact, persist per bike and reset at local midnight', async () => {
+    const data = new Map();
+    const store = {getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v)};
+    let day = '2026-12-05';
+    const trials = () => new rideArt.BikeTrials(store, () => day);
+    const wallet = core.newWallet();
+    wallet.coins = 43;
+    const before = JSON.stringify(wallet);
+    const first = trials();
+    assert.equal(await first.watch(wallet, 'starter', async () => true), false);
+    assert.equal(await first.watch(wallet, 'thai', async () => true), true);
+    assert.equal(await trials().watch(wallet, 'thai', async () => true), false);
+    assert.equal(await trials().watch(wallet, 'gold', async () => true), true);
+    assert.deepEqual([...data.keys()], [rideArt.TRIAL_KEY]);
+    day = '2026-12-06';
+    assert.equal(await first.watch(wallet, 'thai', async () => true), true);
+    assert.equal(JSON.stringify(wallet), before);
+});
+
+await checkAsync('simultaneous ads use the local day of completion and keep other bikes in the ledger', async () => {
+    const wallet = core.newWallet(), data = new Map(), finish = [];
+    const store = {getItem: key => data.get(key) ?? null, setItem: (key,value) => data.set(key,value)};
+    let day = '2026-12-05', current = true;
+    const newTab = () => new rideArt.BikeTrials(store, () => day);
+    const ad = () => new Promise(resolve => finish.push(resolve));
+    const claims = [
+        newTab().watch(wallet, 'thai', ad), newTab().watch(wallet, 'thai', ad),
+        newTab().watch(wallet, 'gold', ad), newTab().watch(wallet, 'blackgold', ad, () => current)
+    ];
+    day = '2026-12-06';
+    current = false;
+    for (const done of finish) done(true);
+    assert.deepEqual(await Promise.all(claims), [true, false, true, false]);
+    assert.deepEqual(JSON.parse(data.get(rideArt.TRIAL_KEY)), {day, bikes: ['thai','gold']});
+    assert.equal(newTab().available(wallet, 'thai'), false);
+    assert.equal(newTab().available(wallet, 'blackgold'), true);
+});
+
+await checkAsync('an interrupted, rejected, duplicated or stale ad cannot spend the daily trial', async () => {
+    const wallet = core.newWallet(), trials = new rideArt.BikeTrials();
+    let finish, current = true, requests = 0;
+    const ad = () => { requests++; return new Promise(resolve => { finish = resolve; }); };
+    const first = trials.watch(wallet, 'thai', ad, () => current);
+    assert.equal(await trials.watch(wallet, 'gold', ad), false);
+    assert.equal(requests, 1);
+    current = false;
+    finish(true);
+    assert.equal(await first, false);
+    assert.equal(await trials.watch(wallet, 'thai', async () => false), false);
+    assert.equal(await trials.watch(wallet, 'thai', async () => { throw Error('ad failed'); }), false);
+    assert.equal(await trials.watch(wallet, 'thai', async () => true), true);
+    assert.equal(trials.available(wallet, 'gold'), true);
+});
+
 registerCourseFeelChecks(check, core, config, simMod, botStep, rideArt);
 registerRideAudioChecks(check, root);
 

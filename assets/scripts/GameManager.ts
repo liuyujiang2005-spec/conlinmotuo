@@ -3,6 +3,7 @@
 //
 // 规则全在 sim.ts(GameSim, 跟浏览器原型同一份); 画面在 GameView.ts; 这里只管:
 // 流程(菜单 → 跑 → 碾过 → 结算 → 复活/翻倍/再来)、输入、HUD、存档、TikTok 广告。
+import { BikeTrials } from './bikeTrials';
 import { RideInputClock, rideClockMs } from './rideInput';
 import { _decorator, Color, Component, Game, game, Graphics, input, Input, KeyCode, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, UITransform, view, type EventKeyboard, type EventTouch } from 'cc';
 import { GameSim, type SimEvent } from './sim';
@@ -60,6 +61,12 @@ export class GameManager extends Component {
     private view!: GameView;
     /** 存档在 onLoad 里读(字段初始化在编辑器里也会跑, 不在这读 localStorage)。 */
     private wallet!: Wallet;
+    private trials!: BikeTrials;
+    private trialBike?: BikeId;
+    private pendingTrial?: BikeId;
+    private trialRequest = 0;
+    private shopTrialState = '';
+    private shopDateCheck = 0;
     private best = 0;
     private credited = 0;
     private startBest = 0;
@@ -119,8 +126,11 @@ export class GameManager extends Component {
     private overPen!: Pen;
     private overArt: Node | null = null;
     private confirmPanel!: Node;
+    private confirmTitle!: Label;
     private confirmQ!: Label;
     private confirmAfter!: Label;
+    private confirmButton!: Label;
+    private resultGarage!: Label;
     private confirmYes: (() => void) | null = null;
     private pauseStats!: Label;
     private previewNode: Node | null = null;
@@ -148,6 +158,7 @@ export class GameManager extends Component {
     onLoad(): void {
         setLang(resolveLanguage(sys.languageCode, this.languageOverride));
         this.wallet = SaveData.load();
+        this.trials = new BikeTrials(sys.localStorage);
         this.root = makeNode('Game', this.node);
         this.sounds = new RideAudio(new CocosRideAudio(this.root), sys.localStorage);
 
@@ -287,6 +298,7 @@ export class GameManager extends Component {
     }
 
     onDestroy(): void {
+        this.trialRequest++;
         this.rewardFor = null;
         this.sounds.dispose();
         view.off('canvas-resize', this.resizeViewport, this);
@@ -303,6 +315,11 @@ export class GameManager extends Component {
         const dt = Math.max(0, Math.min(0.1, rawDt));
         if (this.state === 'menu') {
             if (this.menuPanel.active) {
+                this.shopDateCheck -= dt;
+                if (this.shopDateCheck <= 0) {
+                    this.shopDateCheck = 1;
+                    this.refreshTrialAvailability();
+                }
                 this.menuT += dt;
                 this.tryT -= dt;
                 if (this.tryT <= 0) { this.tryBike = null; this.tryOutfit = null; this.tryPet = null; }
@@ -377,7 +394,10 @@ export class GameManager extends Component {
         this.sounds.setHidden(true);
         this.setPaused(true); // App 退到后台: 自动暂停
     }
-    private onShow(): void { this.sounds.setHidden(false); }
+    private onShow(): void {
+        this.sounds.setHidden(false);
+        if (this.menuPanel.active) this.refreshTrialAvailability();
+    }
 
     // ------------------------------------------------------------ 流程
     private resetRidePresentation(): void {
@@ -396,13 +416,20 @@ export class GameManager extends Component {
         this.toastT = 0; this.toastLabel.string = ''; this.drawToast();
     }
 
-    private startRun(replaySeed?: number): void {
-        const bikeId = this.wallet.ownedBikes.includes(this.wallet.equippedBike) ? this.wallet.equippedBike : 'starter';
+    private startRun(replaySeed?: number, trialBike?: BikeId): void {
+        this.trialRequest++;
+        this.pendingTrial = undefined;
+        this.trialBike = trialBike;
+        const bikeId = trialBike ?? (this.wallet.ownedBikes.includes(this.wallet.equippedBike) ? this.wallet.equippedBike : 'starter');
         const seed = replaySeed ?? this.selectedSeed ?? (this.fixedSeed || ((Math.random() * 1e9) >>> 0));
         this.ridePointer = null; this.downKeys.clear();
         this.sim = new GameSim({ seed, bikeId });
         this.catHints = new CatJumpHints(!!this.tutorial.catHintShown);
         this.resetRidePresentation();
+        if (trialBike) {
+            this.bannerT = 0;
+            this.bannerLabel.string = t('trial.start') + '\n' + t('trial.bike', { name: bikeName(trialBike) });
+        }
         this.view.best = this.best;
         this.view.wear = { ...this.wallet.equippedCosmetics };
         this.startBest = this.best; this.voluntarilyEnded = false; this.rewardFor = null;
@@ -505,11 +532,13 @@ export class GameManager extends Component {
         if (d > this.best) { this.best = d; try { sys.localStorage.setItem('jungle-moto-best', String(d)); } catch { /* session-only */ } }
         SaveData.save(this.wallet);
         const why = t('over.why.' + (this.voluntarilyEnded ? 'quit' : this.sim.dieCause === 'gap' ? 'gap' : this.sim.dieCause === 'obstacle' ? 'obstacle' : 'chaser'));
-        const next = BIKES.find((b) => !this.wallet.ownedBikes.includes(b.id));
+        const next = this.trialBike ? this.sim.bike : BIKES.find((b) => !this.wallet.ownedBikes.includes(b.id));
         this.overTitle.string = newBest ? t('over.newBest') : why;
         if (entering) { this.overBig.string = '0 ' + t('hud.unit'); this.countTarget = d; this.countT = 0; } // 距离从 0 滚到最终值
         this.overText.string = (newBest ? why + ' · ' : '') + t('over.summary', { coins: this.sim.runCoins, wallet: this.wallet.coins, best: this.best });
         this.overGoal.string = !next ? t('over.allBikes') : this.wallet.coins >= next.price ? tPlain('over.goalReady', { name: bikeName(next.id) }) : tPlain('over.goalNeed', { name: bikeName(next.id), n: next.price - this.wallet.coins });
+        if (this.trialBike && next) this.overGoal.string = t(this.wallet.coins >= next.price ? 'trial.ready' : 'trial.goal', { name: bikeName(next.id), n: Math.max(0, next.price - this.wallet.coins) });
+        this.resultGarage.string = t(this.trialBike ? 'trial.garage' : 'over.garage');
         this.drawOverCard(next ? Math.min(1, this.wallet.coins / next.price) : 1);
         if (entering) this.drawArrivalPostcard();
         this.refreshRewardButtons();
@@ -563,6 +592,8 @@ export class GameManager extends Component {
     }
 
     private showMenu(garage = false): void {
+        this.trialRequest++;
+        this.pendingTrial = undefined;
         this.rewardFor = null;
         this.sounds.setActive(false);
         this.state = 'menu'; this.hudLayer.active = false;
@@ -675,9 +706,11 @@ export class GameManager extends Component {
             p.alpha = Math.max(0, Math.min(1, this.bannerT / 0.15, (2.4 - this.bannerT) / 0.35));
             const x = (this.W - width) / 2;
             const crowded = x < leftEdge + 8 || x + width > coinX - 22;
-            const y = crowded ? 94 : 28;
+            const tall = lab.string.includes('\n');
+            const y = crowded ? (tall ? 106 : 94) : (tall ? 38 : 28);
             lab.node.setPosition(0, this.H / 2 - y, 0);
-            plate(x, y - 17, width, 34);
+            const height = tall ? 58 : 34;
+            plate(x, y - height / 2, width, height);
             lab.color = new Color(255, 230, 174, Math.round(p.alpha * 255)); p.alpha = 1;
         }
     }
@@ -762,7 +795,7 @@ export class GameManager extends Component {
         this.fitLabel(l, w - 16);
         l.color = new Color().fromHEX(fg);
         n.on(Node.EventType.TOUCH_END, () => {
-            if (this.disabledButtons.has(n)) return;
+            if (this.pendingTrial || this.disabledButtons.has(n)) return;
             onTap();
         }, this);
         return l;
@@ -823,7 +856,32 @@ export class GameManager extends Component {
     }
 
     /** 车库: 三个分页(摩托 / 骑手衣服 / 动物装扮), 每张卡上半是画好的缩略图, 下半是名字和价格。 */
+    private async watchTrial(id: BikeId): Promise<void> {
+        if (this.pendingTrial || !this.menuPanel.active || !this.trials.available(this.wallet, id)) return;
+        const request = ++this.trialRequest;
+        this.pendingTrial = id;
+        this.refreshShop();
+        const current = (): boolean => request === this.trialRequest && this.state === 'menu' && this.menuPanel.active;
+        const granted = await this.trials.watch(this.wallet, id, () => TikTokMinis.showRewardedVideoAd(this.rewardedAdUnitId), current);
+        if (!current()) return;
+        this.pendingTrial = undefined;
+        if (granted) this.startRun(undefined, id);
+        else {
+            this.refreshShop();
+            this.toast(t('trial.notFinished'));
+        }
+    }
+
+    private trialAvailability(): string {
+        return BIKES.filter(b => this.trials.available(this.wallet, b.id)).map(b => b.id).join(',');
+    }
+
+    private refreshTrialAvailability(): void {
+        if (this.trialAvailability() !== this.shopTrialState) this.refreshShop();
+    }
+
     private refreshShop(): void {
+        this.shopTrialState = this.trialAvailability();
         this.menuCoins.string = t('menu.myCoins', { n: this.wallet.coins });
         // 金币图标(和游戏里同一枚金币, 不用表情符号: 🪙 在苹果手机上是银色的)
         if (!this.menuCoinIcon) {
@@ -851,23 +909,41 @@ export class GameManager extends Component {
         if (this.shopTab === 'bike') {
             BIKES.forEach((b, i) => {
                 const owned = w.ownedBikes.includes(b.id), on = w.equippedBike === b.id, x = colX(i, BIKES.length);
-                const lab = this.button(this.shopRow, `${bikeName(b.id)}\n${status(on, owned, b.price, t('shop.equipped'))}`, x, 345, cardW, 118, bg(on, owned, b.price), on ? '#3a2500' : '#ffffff', () => {
+                const lab = this.button(this.shopRow, `${bikeName(b.id)}\n${status(on, owned, b.price, t('shop.equipped'))}`, x, 365, cardW, 158, bg(on, owned, b.price), on ? '#3a2500' : '#ffffff', () => {
                     const equip = (): void => { w.equippedBike = b.id; SaveData.save(w); this.refreshShop(); };
                     if (owned) { equip(); return; }
                     this.tryBike = b.id; this.tryT = 99; // 没买的先在展台上试驾
-                    if (w.coins < b.price) { this.tryT = 3; this.toast(t('shop.notEnoughTry', { n: b.price - w.coins })); return; }
+                    if (w.coins < b.price) {
+                        const shortage = t('shop.notEnoughTry', { n: b.price - w.coins });
+                        if (this.trials.available(w, b.id)) {
+                            this.confirmTitle.string = bikeName(b.id);
+                            this.confirmQ.string = t('shop.notEnough', { n: b.price - w.coins });
+                            this.confirmAfter.string = '';
+                            this.confirmButton.string = t('trial.watch');
+                            this.confirmYes = () => void this.watchTrial(b.id);
+                            this.confirmPanel.active = true;
+                        } else { this.tryT = 3; this.toast(shortage); }
+                        return;
+                    }
                     this.askBuy(bikeName(b.id), b.price, () => {
                         if (!buyBike(w, b.id)) { notEnough(b.price); return; }
                         this.toast(t('shop.bought', { name: bikeName(b.id) })); this.confetti(x, 330); equip();
                     });
                 });
-                lab.node.setPosition(0, -32, 0); // 字放到按钮下半, 上半放摩托缩略图
+                lab.node.setPosition(0, -12, 0);
+                if (!owned) {
+                    const available = this.trials.available(w, b.id);
+                    const text = this.pendingTrial === b.id ? 'trial.adPlaying' : available ? 'trial.watch' : 'trial.used';
+                    const action = this.button(this.shopRow, t(text), x, 422, cardW - 10, 36, available ? '#476c53' : '#344a3a', available ? '#fff1ce' : '#b8c4b4', () => void this.watchTrial(b.id));
+                    action.fontSize = 14;
+                    if (!available) this.disabledButtons.add(action.node.parent!);
+                }
                 const [, top, width] = ART_PARTS['bike-' + b.id].vb;
                 this.thumb(this.shopRow, x, 353, Math.min((cardW - 12) / width, 63 / -top), (pp, art) => {
                     if (!rigBike(pp, { id: b.id, wheelA: 0.4, bob: 0, compress: 0 })) artBike(art, { color: b.color, id: b.id, wheelA: 0.4, bob: 0 });
                 });
             });
-            this.label(this.shopRow, t('tabNote.bike'), 12, this.W / 2, 420, '#bfe6c8');
+            this.label(this.shopRow, t('tabNote.bike'), 12, this.W / 2, 466, '#bfe6c8');
         } else if (this.shopTab === 'rider') {
             // 第一张是默认的橙色 T 恤; 缩略图推近到骑手上半身, 衣服花纹看得清
             const outfits: { id: string | null; price: number }[] = [{ id: null, price: 0 }, ...COSMETICS.filter((c) => c.target === 'rider')];
@@ -1028,7 +1104,10 @@ export class GameManager extends Component {
         this.reviveBtn = this.button(o, t('over.revive'), cx - 120, 312, 220, 50, '#f5bf65', '#302919', () => void this.watchReward('revive'));
         this.doubleBtn = this.button(o, t('over.double', { n: 0 }), cx + 120, 312, 220, 50, '#355448', '#fff0d0', () => void this.watchReward('double'));
         this.button(o, t('over.again'), cx - 120, 376, 220, 50, '#f5bf65', '#302919', () => this.startRun());
-        this.button(o, t('over.garage'), cx + 120, 376, 220, 50, '#355448', '#fff0d0', () => this.showMenu(true));
+        this.resultGarage = this.button(o, t('over.garage'), cx + 120, 376, 220, 50, '#355448', '#fff0d0', () => {
+            if (this.trialBike) this.shopTab = 'bike';
+            this.showMenu(true);
+        });
         this.seedButton = this.button(o, t('over.sameTrail', { seed: 0 }), cx, 444, 306, 40, '#254238', '#f3dfad', () => this.startRun(this.sim.seed));
     }
 
@@ -1053,11 +1132,13 @@ export class GameManager extends Component {
         card.fill = 'rgba(0,0,0,.25)'; card.roundRect(cx - w / 2 + 4, top + 6, w, h, 12); card.doFill();
         card.fill = '#213d34'; card.roundRect(cx - w / 2, top, w, h, 12); card.doFill();
         card.strokeStyle = '#9aab8a'; card.lineWidth = 1.5; card.roundRect(cx - w / 2, top, w, h, 12); card.doStroke();
-        this.label(p, t('buy.title'), 22, cx, top + 34, '#fff1ce');
+        this.confirmTitle = this.label(p, t('buy.title'), 22, cx, top + 34, '#fff1ce');
+        this.fitLabel(this.confirmTitle, w - 32);
         this.confirmQ = this.label(p, '', 17, cx, top + 84, '#fff1ce');
         this.confirmAfter = this.label(p, '', 13, cx, top + 118, '#d6dfc9');
         this.fitLabel(this.confirmQ, w - 32);
-        this.button(p, t('buy.ok'), cx - 84, top + 178, 150, 50, '#f5bf65', '#302919', () => {
+        this.fitLabel(this.confirmAfter, w - 32);
+        this.confirmButton = this.button(p, t('buy.ok'), cx - 84, top + 178, 150, 50, '#f5bf65', '#302919', () => {
             this.confirmPanel.active = false;
             const f = this.confirmYes; this.confirmYes = null; this.tryT = 0;
             if (f) f();
@@ -1067,6 +1148,8 @@ export class GameManager extends Component {
         });
     }
     private askBuy(name: string, price: number, onYes: () => void): void {
+        this.confirmTitle.string = t('buy.title');
+        this.confirmButton.string = t('buy.ok');
         this.confirmQ.string = t('buy.question', { price, name });
         this.confirmAfter.string = t('buy.after', { left: this.wallet.coins - price });
         this.confirmYes = onYes;

@@ -279,6 +279,14 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
       </div>
     </div>
 
+    <div class="overlay" id="rewardAd" role="dialog" aria-modal="true" aria-labelledby="adLabel" hidden>
+      <div class="card small ad-panel">
+        <p id="adLabel" data-i18n="trial.adPlaying"></p>
+        <div class="ad-progress" aria-hidden="true"><i></i></div>
+        <button class="btn secondary" id="adCancel" data-i18n="trial.adCancel"></button>
+      </div>
+    </div>
+
     <div class="overlay" id="over" hidden>
       <div class="card result">
         <div class="ribbon" id="resBest" hidden data-i18n="banner.newBest"></div>
@@ -292,6 +300,7 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
           <div><i class="ico">🏁</i><b id="resBestNum">0</b><small data-i18n="over.bestM"></small></div>
         </div>
         <div class="goal" id="resGoal"></div>
+        <progress id="trialProgress" aria-labelledby="resGoal" hidden></progress>
         <div class="row"><button class="btn" id="reviveBtn" data-i18n="over.revive"></button><button class="btn gold2" id="doubleBtn"></button></div>
         <div class="row"><button class="btn" id="restartBtn" data-i18n="over.again"></button><button class="btn secondary" id="menuBtn" data-i18n="over.garage"></button></div>
         <button class="seed" id="resSeed" type="button"></button>
@@ -425,9 +434,9 @@ function saveJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); 
 const rideEffects = new S.WebRideEffects(() => window.JMRideEffects, unlockRideEffectsContext);
 document.getElementById('rideEffectsPack').addEventListener('load', rideEffects.syncEngine);
 const musicOutput = new S.WebRideAudio(rideMusicElement, rideEffects);
-let audioStorage;
-try { audioStorage = window.localStorage; } catch { /* private browsing */ }
-const music = new S.RideAudio(musicOutput, audioStorage);
+let gameStorage;
+try { gameStorage = window.localStorage; } catch { /* private browsing */ }
+const music = new S.RideAudio(musicOutput, gameStorage);
 music.setHidden(document.hidden);
 const haptics = new S.RideHaptics(() => music.enabled);
 
@@ -447,7 +456,7 @@ function cur() { return sim && game.state !== 'menu' ? sim : demo; }
 
 const game = {
   state: 'menu', // menu | running | paused | dying | over
-  wallet: loadWallet(),
+  wallet: loadWallet(), trialBike: null,
   best: 0,
   scrollX: 0, camY: 0, time: 0, dpr: 1, wheelA: 0, wheelSweep: 0, visAngle: 0,
   particles: [], floaters: [], shake: 0, flash: 0, landT: 0, crashT: 0,
@@ -649,9 +658,11 @@ function resetRidePresentation() {
   game.particles = []; game.floaters = []; game.rings = []; game.trail = []; game.runaways = []; game.flyCoins = [];
   rideNotice.text = '';
 }
-function startRun(seed) {
+function startRun(seed, trialBike = null) {
+  game.trialBike = trialBike;
+  refreshGarageAtMidnight(false);
   if (document.activeElement !== canvas) canvas.focus({ preventScroll: true });
-  sim = new S.GameSim({ seed: Number.isInteger(seed) ? seed : newSeed(), bikeId: equippedBikeId() });
+  sim = new S.GameSim({ seed: Number.isInteger(seed) ? seed : newSeed(), bikeId: trialBike || equippedBikeId() });
   game.catHints = new S.CatJumpHints(!!tutorial.catHintShown);
   clearRideInput();
   resetRidePresentation();
@@ -659,6 +670,7 @@ function startRun(seed) {
   game.state = 'running'; stage.setAttribute('data-playing', '');
   game.credited = 0; game.doubled = false; game.lastTier = 0; game.quit = false;
   hintShown.clear();
+  if (trialBike) showRideNotice(tx('trial.start'), false, tx('trial.bike', { name: S.bikeName(trialBike) }));
   // 菜单 / 结算淡出（不是一下子消失）
   for (const id of ['menu', 'over', 'pause']) {
     const el = document.getElementById(id);
@@ -760,7 +772,15 @@ function showResults() {
   document.getElementById('resTier').textContent = tierLabel(sim.distanceM) + ' · ' + S.zoneName(S.ZONES[sim.zoneIndex].id);
   document.getElementById('resWallet').textContent = game.wallet.coins;
   document.getElementById('resBestNum').textContent = game.best;
-  document.getElementById('resGoal').innerHTML = nextGoalText().replace(/^<br>/, '');
+  const goal = document.getElementById('resGoal'), meter = document.getElementById('trialProgress');
+  meter.hidden = !game.trialBike;
+  const garage = document.getElementById('menuBtn');
+  garage.textContent = tx(game.trialBike ? 'trial.garage' : 'over.garage');
+  if (game.trialBike) {
+    const { price, id } = sim.bike, remaining = Math.max(0, price - game.wallet.coins);
+    goal.textContent = tx(remaining ? 'trial.goal' : 'trial.ready', { name: S.bikeName(id), n: remaining });
+    meter.max = price; meter.value = price - remaining;
+  } else goal.innerHTML = nextGoalText().replace(/^<br>/, '');
   document.getElementById('resSeed').textContent = tx('over.sameTrail', { seed: sim.seed });
   const rb = document.getElementById('reviveBtn');
   rb.disabled = !sim.canRevive;
@@ -790,18 +810,38 @@ function nextGoalText() {
     ? '<br>' + tx('over.goalReady', { name: S.bikeName(next.id) })
     : '<br>' + tx('over.goalNeed', { name: S.bikeName(next.id), n: next.price - w.coins });
 }
-function fakeAd(btn, done) {
+let closeRewardAd = null;
+function mockRewardedAd() {
+  if (closeRewardAd || document.hidden) return Promise.resolve(false);
+  const panel = document.getElementById('rewardAd');
+  const behind = document.getElementById(game.state === 'menu' ? 'menu' : 'over');
+  const previous = document.activeElement;
+  behind.inert = true; panel.hidden = false;
+  document.getElementById('adCancel').focus({ preventScroll: true });
+  return new Promise(resolve => {
+    const timer = setTimeout(() => closeRewardAd?.(true), 1200);
+    closeRewardAd = finished => {
+      clearTimeout(timer); closeRewardAd = null;
+      behind.inert = false; panel.hidden = true;
+      previous?.focus({ preventScroll: true });
+      resolve(finished);
+    };
+  });
+}
+document.getElementById('adCancel').onclick = () => closeRewardAd?.(false);
+document.addEventListener('visibilitychange', () => { if (document.hidden) closeRewardAd?.(false); });
+async function fakeAd(btn, done, cancelledKey) {
   if (game.rewardFor || game.state !== 'over') return;
   const run = sim;
   game.rewardFor = run;
   document.getElementById('reviveBtn').disabled = true;
   document.getElementById('doubleBtn').disabled = true;
   btn.textContent = tx('ad.playing');
-  setTimeout(() => {
-    if (game.rewardFor !== run || game.state !== 'over' || sim !== run) return;
-    game.rewardFor = null;
-    done();
-  }, 1200);
+  const completed = await mockRewardedAd();
+  if (game.rewardFor !== run || game.state !== 'over' || sim !== run) return;
+  game.rewardFor = null;
+  if (completed) done();
+  else { showResults(); toast(tx(cancelledKey)); }
 }
 function revive() {
   if (!sim || !sim.canRevive || game.state !== 'over' || game.rewardFor) return;
@@ -815,7 +855,7 @@ function revive() {
     document.getElementById('over').hidden = true;
     if (document.hidden) setPaused(true);
     else { music.setActive(true); focusGame(); }
-  });
+  }, 'ad.notFinishedRevive');
 }
 function doubleCoins() {
   if (!sim || game.doubled || sim.runCoins === 0 || game.state !== 'over') return;
@@ -823,7 +863,7 @@ function doubleCoins() {
     game.doubled = true;
     game.wallet.coins += sim.runCoins; saveWallet(game.wallet);
     showResults();
-  });
+  }, 'ad.notFinishedDouble');
 }
 function backToMenu() {
   game.rewardFor = null;
@@ -833,13 +873,20 @@ function backToMenu() {
   stage.removeAttribute('data-playing');
   game.state = 'menu'; game.particles = []; game.squashed = false;
   music.setActive(false);
+  if (game.trialBike) game.tab = 'bike';
   showGarage(true);
+  if (game.trialBike) {
+    const card = document.querySelector('[data-item="bike-' + game.trialBike + '"]');
+    card?.focus({ preventScroll: true });
+  }
+  game.trialBike = null;
 }
 function showGarage(open) {
   clearPendingRide();
   const trailhead = document.getElementById('trailhead'), garage = document.getElementById('garage');
   trailhead.hidden = open; garage.hidden = !open;
   document.getElementById('menu').classList.toggle('at-garage', open);
+  refreshGarageAtMidnight(open);
   if (open) { renderShop(); wakeLoop(); }
   else {
     const record = document.getElementById('trailRecord');
@@ -1646,13 +1693,14 @@ function drawBoar(x, y, tilt, charging, cycle) {
 }
 
 // --- 画面内提示（画在画布上，淡入淡出；同一时间只显示一条） -------------------------
-const rideNotice = { text: '', record: false, age: 0, duration: 0 };
-function showRideNotice(text, record = false) {
+const rideNotice = { text: '', subtitle: '', record: false, age: 0, duration: 0 };
+function showRideNotice(text, record = false, subtitle = '') {
   if (record && rideNotice.text && !rideNotice.record) return;
   rideNotice.text = text;
   rideNotice.record = record;
+  rideNotice.subtitle = subtitle;
   rideNotice.age = 0;
-  rideNotice.duration = record ? 1.15 : 1.4;
+  rideNotice.duration = subtitle ? 2.1 : record ? 1.15 : 1.4;
 }
 // Canvas announcements and HTML controls use different coordinate systems after phone rotation.
 let hudNoticeBounds = null;
@@ -1691,15 +1739,17 @@ function noticeTop(width,height,top) {
 }
 function drawMessages(dt) {
   if (!rideNotice.text) return;
-  const { text, record, duration } = rideNotice;
+  const { text, subtitle, record, duration } = rideNotice;
   const age = rideNotice.age += dt;
   if (age >= duration) { rideNotice.text = ''; return; }
   ctx.save();
   ctx.globalAlpha = Math.min(1, age / .12, (duration-age) / .22);
   ctx.font = '650 16px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const width = ctx.measureText(text).width + 26, top = noticeTop(width,30,11);
-  ctx.fillStyle = 'rgba(23,48,39,.88)'; ctx.beginPath(); ctx.roundRect((W-width)/2,top,width,30,7); ctx.fill();
+  const width = Math.max(ctx.measureText(text).width, subtitle ? ctx.measureText(subtitle).width : 0) + 26;
+  const height = subtitle ? 49 : 30, top = noticeTop(width,height,11);
+  ctx.fillStyle = 'rgba(23,48,39,.88)'; ctx.beginPath(); ctx.roundRect((W-width)/2,top,width,height,7); ctx.fill();
   ctx.fillStyle = record ? '#ffe6ae' : '#fff2d8'; ctx.fillText(text,W/2,top+15);
+  if (subtitle) { ctx.font = '600 14px system-ui,sans-serif'; ctx.fillStyle = '#e7d7ab'; ctx.fillText(subtitle,W/2,top+34); }
   ctx.restore();
 }
 
@@ -2285,12 +2335,21 @@ function renderShop() {
     div.onpointerleave = (e) => { if (e.pointerType === 'mouse') setTryOn(null); };
     div.dataset.kind = kind;
     div._try = { kind, item, owned };
-    box.appendChild(div);
+    if (kind === 'bike' && !owned) {
+      const offer = document.createElement('div');
+      offer.className = 'bike-offer'; offer.appendChild(div);
+      const trial = document.createElement('button');
+      trial.type = 'button'; trial.className = 'trial-action'; trial.dataset.trial = item.id;
+      updateTrialButton(trial, item.id);
+      trial.onclick = () => watchTrial(item);
+      offer.appendChild(trial); box.appendChild(offer);
+    } else box.appendChild(div);
     renderThumb(cv, kind, item);
   };
   // 买东西: 钱不够 → 提示 + 试穿; 钱够 → 先弹确认框, 点“购买”才扣钱
   const buy = (price, name, div, doBuy, after) => {
     setTryOn(div._try);
+    if (w.coins < price && div._try.kind === 'bike') { askBuy(div._try, name, price, null); return; }
     if (w.coins < price) { toast(tx('shop.notEnoughTry', { n: price - w.coins })); div.classList.remove('pop'); void div.offsetWidth; div.classList.add('pop'); return; }
     askBuy(div._try, name, price, () => { doBuy(); toast(tx('shop.bought', { name })); confetti(div); after(); });
   };
@@ -2336,7 +2395,7 @@ function renderShop() {
     document.getElementById('goalText').innerHTML = k >= 1 ? tx('shop.goalReady', { name: S.bikeName(next.id) }) : tx('shop.goalNext', { name: S.bikeName(next.id), n: next.price - w.coins });
     document.getElementById('goalFill').style.width = Math.max(3, k * 100) + '%';
   }
-  if (focusedId) [...box.children].find(el => el.dataset.item === focusedId)?.focus({ preventScroll: true });
+  if (focusedId) [...box.querySelectorAll('[data-item]')].find(el => el.dataset.item === focusedId)?.focus({ preventScroll: true });
   box.scrollTop = scroll;
 }
 /** 试穿中的东西(只换预览, 不花钱不存档)。 */
@@ -2359,12 +2418,54 @@ function updatePreviewText() {
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { game.tab = b.dataset.tab; renderShop(); });
 
 // --- 购买确认框 -----------------------------------------------------------------
+const bikeTrials = new S.BikeTrials(gameStorage);
+let garageMidnightTimer;
+function updateTrialButton(button, bikeId) {
+  const available = bikeTrials.available(game.wallet, bikeId);
+  button.disabled = !available;
+  button.textContent = tx(available ? 'trial.watch' : 'trial.used');
+  button.setAttribute('aria-label', S.bikeName(bikeId) + ' · ' + button.textContent);
+}
+function refreshTrialOffers() {
+  if (game.state !== 'menu' || document.getElementById('garage').hidden) return;
+  for (const button of document.querySelectorAll('button[data-trial]')) updateTrialButton(button, button.dataset.trial);
+}
+function refreshGarageAtMidnight(open) {
+  clearTimeout(garageMidnightTimer);
+  if (!open || document.hidden) return;
+  const tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 0);
+  garageMidnightTimer = setTimeout(() => {
+    refreshTrialOffers(); refreshGarageAtMidnight(true);
+  }, Math.max(1, tomorrow.getTime() - Date.now()));
+}
+window.addEventListener('storage', e => { if (!e.key || e.key === S.TRIAL_KEY) refreshTrialOffers(); });
+document.addEventListener('visibilitychange', () => {
+  const inGarage = game.state === 'menu' && !document.getElementById('garage').hidden;
+  refreshGarageAtMidnight(inGarage);
+  if (inGarage && !document.hidden) refreshTrialOffers();
+});
+async function watchTrial(bike) {
+  if (game.state !== 'menu' || closeRewardAd || !bikeTrials.available(game.wallet, bike.id)) return;
+  prepareQueuedMusic();
+  const inGarage = () => game.state === 'menu' && !document.getElementById('garage').hidden;
+  const completed = await bikeTrials.watch(game.wallet, bike.id, mockRewardedAd, inGarage);
+  if (!inGarage()) return;
+  if (completed) startRun(undefined, bike.id);
+  else { renderShop(); toast(tx('trial.notFinished')); }
+}
 let confirmYes = null, confirmTrigger = null;
 /** 弹出确认框: 上面画要买的东西, 写清楚花多少、买完剩多少; 点“购买”才扣钱。 */
 function askBuy(tr, name, price, onYes) {
-  confirmYes = onYes;
+  const trialOnly = !onYes, ok = document.getElementById('confirmOk');
+  if (trialOnly) ok.dataset.trial = tr.item.id; else delete ok.dataset.trial;
+  document.getElementById('confirmTitle').textContent = trialOnly ? name : tx('buy.title');
+  if (trialOnly) updateTrialButton(ok, tr.item.id);
+  else { ok.disabled = false; ok.textContent = tx('buy.ok'); ok.removeAttribute('aria-label'); }
+  confirmYes = trialOnly ? () => watchTrial(tr.item) : onYes;
   document.getElementById('confirmQ').innerHTML = tx('buy.question', { price: '<span class="buy-price"><span class="coin"></span><b>' + price + '</b></span>', name: '<b>' + name + '</b>' });
   document.getElementById('confirmAfter').textContent = tx('buy.after', { left: game.wallet.coins - price });
+  document.getElementById('confirmAfter').hidden = trialOnly;
+  if (trialOnly) document.getElementById('confirmQ').textContent = tx('shop.notEnough', { n: price - game.wallet.coins });
   const cv = document.getElementById('confirmArt'); cv.height = tr.kind === 'pet' ? 176 : tr.kind === 'bike' ? 264 : 352; // 和车库卡片同一个比例
   renderThumb(cv, tr.kind, tr.item);
   confirmTrigger = document.activeElement; document.getElementById('menu').inert = true;
@@ -2434,7 +2535,8 @@ document.addEventListener('keydown', (e) => {
     const now = S.rideClockMs();
     rideKeys.add(e.code); musicOutput.retry(); rideInput.setHeld(sim, true, now);
   } else if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) {
-    if (!document.getElementById('confirm').hidden) document.getElementById('confirmCancel').click();
+    if (closeRewardAd) closeRewardAd(false);
+    else if (!document.getElementById('confirm').hidden) document.getElementById('confirmCancel').click();
     else if (game.state === 'menu' && !document.getElementById('garage').hidden) { showGarage(false); document.getElementById('garageBtn').focus(); }
     else setPaused(game.state === 'running');
   }

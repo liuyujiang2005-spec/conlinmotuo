@@ -2871,6 +2871,88 @@
     return flips >= 1 ? { result: "clean", flips } : { result: "none" };
   }
 
+  // assets/scripts/bikeTrials.ts
+  var TRIAL_KEY = "jungle-moto-bike-trials-v1";
+  async function coordinateTabs(grant) {
+    let database;
+    let granted;
+    try {
+      if (!globalThis.indexedDB) return !!grant();
+      database = await new Promise((resolve, reject) => {
+        const open = indexedDB.open(TRIAL_KEY, 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("handoff");
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      const transaction = database.transaction("handoff", "readwrite");
+      const store = transaction.objectStore("handoff");
+      const read = store.get(TRIAL_KEY);
+      await new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve();
+        transaction.onabort = () => reject(transaction.error);
+        read.onsuccess = () => {
+          const last2 = read.result;
+          granted = grant((last2 == null ? void 0 : last2.until) > Date.now() ? last2.entry : void 0);
+          if (granted) store.put({ entry: granted, until: Date.now() + 6e4 }, TRIAL_KEY);
+        };
+      });
+      return !!granted;
+    } catch {
+      return !!(granted || grant());
+    } finally {
+      database == null ? void 0 : database.close();
+    }
+  }
+  var BikeTrials = class {
+    constructor(store, localDay = todayString) {
+      this.store = store;
+      this.localDay = localDay;
+      this.session = { day: "", bikes: [] };
+      this.watching = false;
+    }
+    used(day) {
+      var _a3;
+      const bikes = new Set(this.session.day === day ? this.session.bikes : []);
+      try {
+        const data = JSON.parse(((_a3 = this.store) == null ? void 0 : _a3.getItem(TRIAL_KEY)) || "null");
+        if ((data == null ? void 0 : data.day) === day && Array.isArray(data.bikes)) {
+          for (const bike of BIKES) if (data.bikes.includes(bike.id)) bikes.add(bike.id);
+        }
+      } catch {
+      }
+      return [...bikes];
+    }
+    available(wallet, id, day = this.localDay()) {
+      return BIKES.some((b) => b.id === id && b.price > 0) && !wallet.ownedBikes.includes(id) && !this.used(day).includes(id);
+    }
+    async watch(wallet, id, showAd, isCurrent = () => true) {
+      if (this.watching || !this.available(wallet, id) || !isCurrent()) return false;
+      this.watching = true;
+      try {
+        if (!await showAd()) return false;
+        const grant = (recent) => {
+          var _a3;
+          const day = this.localDay();
+          if (!isCurrent() || !this.available(wallet, id, day)) return;
+          const used = new Set(this.used(day));
+          if ((recent == null ? void 0 : recent.day) === day) for (const bike of recent.bikes) used.add(bike);
+          if (used.has(id)) return;
+          this.session = { day, bikes: [...used, id] };
+          try {
+            (_a3 = this.store) == null ? void 0 : _a3.setItem(TRIAL_KEY, JSON.stringify(this.session));
+          } catch {
+          }
+          return this.session;
+        };
+        return this.store ? await coordinateTabs(grant) : !!grant();
+      } catch {
+        return false;
+      } finally {
+        this.watching = false;
+      }
+    }
+  };
+
   // assets/scripts/boarGait.ts
   var STRIDE = 72;
   var STANCE = 0.32;
@@ -8343,6 +8425,16 @@
     "over.doubled": "\u2714 \u91D1\u5E01\u5DF2\u7FFB\u500D",
     "over.again": "\u21BB \u518D\u8DD1\u4E00\u6B21",
     "over.garage": "\u56DE\u8F66\u5E93",
+    "trial.watch": "\u770B\u5E7F\u544A\u8BD5\u9A91\u4E00\u5C40",
+    "trial.used": "\u4ECA\u65E5\u5DF2\u8BD5\u9A91",
+    "trial.adPlaying": "\u8BD5\u9A91\u5E7F\u544A\u64AD\u653E\u4E2D\uFF08\u6A21\u62DF\uFF09\u2026",
+    "trial.adCancel": "\u63D0\u524D\u5173\u95ED",
+    "trial.notFinished": "\u770B\u5B8C\u5E7F\u544A\u624D\u80FD\u8BD5\u9A91",
+    "trial.start": "\u51FA\u53D1\uFF01",
+    "trial.bike": "\u8BD5\u9A91\uFF1A{name}",
+    "trial.goal": "\u559C\u6B22\u8FD9\u8F86{name}\u5417\uFF1F\u8FD8\u5DEE {n} \u91D1\u5E01",
+    "trial.ready": "\u73B0\u5728\u53EF\u4EE5\u4E70{name}\u4E86\uFF01",
+    "trial.garage": "\u53BB\u8F66\u5E93",
     "ad.playing": "\u{1F4FA} \u5E7F\u544A\u64AD\u653E\u4E2D\uFF08\u539F\u578B\u6A21\u62DF\u5E7F\u544A\uFF09\u2026",
     "ad.notFinishedRevive": "\u5E7F\u544A\u6CA1\u770B\u5B8C\uFF0C\u4E0D\u80FD\u590D\u6D3B",
     "ad.notFinishedDouble": "\u5E7F\u544A\u6CA1\u770B\u5B8C\uFF0C\u4E0D\u80FD\u7FFB\u500D",
@@ -8558,6 +8650,16 @@
     "over.doubled": "\u0E23\u0E31\u0E1A\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E2A\u0E2D\u0E07\u0E40\u0E17\u0E48\u0E32\u0E41\u0E25\u0E49\u0E27",
     "over.again": "\u21BB \u0E40\u0E25\u0E48\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07",
     "over.garage": "\u0E01\u0E25\u0E31\u0E1A\u0E42\u0E23\u0E07\u0E23\u0E16",
+    "trial.watch": "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32 \u0E25\u0E2D\u0E07\u0E02\u0E35\u0E48 1 \u0E23\u0E2D\u0E1A",
+    "trial.used": "\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E25\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27",
+    "trial.adPlaying": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E25\u0E48\u0E19\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E33\u0E25\u0E2D\u0E07\u2026",
+    "trial.adCancel": "\u0E1B\u0E34\u0E14\u0E01\u0E48\u0E2D\u0E19\u0E08\u0E1A",
+    "trial.notFinished": "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E19\u0E08\u0E1A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E25\u0E2D\u0E07\u0E02\u0E35\u0E48",
+    "trial.start": "\u0E25\u0E38\u0E22\u0E40\u0E25\u0E22!",
+    "trial.bike": "\u0E25\u0E2D\u0E07\u0E02\u0E35\u0E48 {name}",
+    "trial.goal": "\u0E0A\u0E2D\u0E1A{name}\u0E44\u0E2B\u0E21? \u0E02\u0E32\u0E14\u0E2D\u0E35\u0E01 {n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D",
+    "trial.ready": "\u0E0B\u0E37\u0E49\u0E2D{name}\u0E44\u0E14\u0E49\u0E41\u0E25\u0E49\u0E27!",
+    "trial.garage": "\u0E44\u0E1B\u0E42\u0E23\u0E07\u0E23\u0E16",
     "ad.playing": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E25\u0E48\u0E19\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E33\u0E25\u0E2D\u0E07\u2026",
     "ad.notFinishedRevive": "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E19\u0E08\u0E1A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E02\u0E35\u0E48\u0E15\u0E48\u0E2D",
     "ad.notFinishedDouble": "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E19\u0E08\u0E1A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E23\u0E31\u0E1A\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E2A\u0E2D\u0E07\u0E40\u0E17\u0E48\u0E32",
@@ -8702,6 +8804,16 @@
     "over.doubled": "\u2713 Coins doubled",
     "over.again": "\u21BB Ride again",
     "over.garage": "Garage",
+    "trial.watch": "Watch ad \xB7 1 ride",
+    "trial.used": "Tried today",
+    "trial.adPlaying": "Playing a test ad\u2026",
+    "trial.adCancel": "Close early",
+    "trial.notFinished": "Finish the ad to try this bike",
+    "trial.start": "Let\u2019s ride!",
+    "trial.bike": "Test ride \xB7 {name}",
+    "trial.goal": "Like the {name}? Just {n} more coins.",
+    "trial.ready": "You can buy the {name}!",
+    "trial.garage": "Go to garage",
     "ad.playing": "Playing a test ad\u2026",
     "ad.notFinishedRevive": "Finish the ad to revive",
     "ad.notFinishedDouble": "Finish the ad to double your coins",
@@ -10739,15 +10851,15 @@
   };
 
   // assets/scripts/TikTokMinis.ts
+  var host = globalThis;
   function ttGame() {
     var _a3, _b, _c;
-    const g = globalThis;
-    return (_c = (_b = (_a3 = g.TTMinis) == null ? void 0 : _a3.game) != null ? _b : g.tt) != null ? _c : null;
+    return (_c = (_b = (_a3 = host.TTMinis) == null ? void 0 : _a3.game) != null ? _b : host.tt) != null ? _c : null;
   }
   var TikTokMinis = {
     /** 是否在 TikTok 小游戏运行环境里。 */
     get isInTikTok() {
-      return ttGame() !== null;
+      return host.TTMinis != null || host.tt != null;
     },
     /** 必须接 TikTok Login 才能过审。失败时返回 null, 游戏照常玩(游客模式)。 */
     login() {
@@ -10766,34 +10878,38 @@
      * 非 TikTok 环境(编辑器预览)下直接按"看完"处理, 方便测试复活流程。
      */
     showRewardedVideoAd(adUnitId) {
-      const tt = ttGame();
-      if (!(tt == null ? void 0 : tt.createRewardedVideoAd)) return Promise.resolve(true);
+      var _a3;
+      const modern = (_a3 = host.TTMinis) == null ? void 0 : _a3.game;
+      const tt = typeof (modern == null ? void 0 : modern.createRewardedVideoAd) === "function" ? modern : host.tt;
+      if (typeof (tt == null ? void 0 : tt.createRewardedVideoAd) !== "function") return Promise.resolve(!TikTokMinis.isInTikTok);
       if (!adUnitId) {
         console.warn("[TikTokMinis] rewardedAdUnitId is empty, skip ad");
         return Promise.resolve(false);
       }
       return new Promise((resolve) => {
         let ad;
-        try {
-          ad = tt.createRewardedVideoAd({ adUnitId });
-        } catch {
-          resolve(false);
-          return;
-        }
         let settled = false;
         const finish = (ok) => {
-          var _a3, _b;
+          var _a4, _b;
           if (settled) return;
           settled = true;
-          (_a3 = ad.offClose) == null ? void 0 : _a3.call(ad, onClose);
-          (_b = ad.offError) == null ? void 0 : _b.call(ad, onError);
           resolve(ok);
+          try {
+            (_a4 = ad == null ? void 0 : ad.offClose) == null ? void 0 : _a4.call(ad, onClose);
+            (_b = ad == null ? void 0 : ad.offError) == null ? void 0 : _b.call(ad, onError);
+          } catch {
+          }
         };
-        const onClose = (res) => finish(!!(res == null ? void 0 : res.isEnded));
+        const onClose = (res) => finish((res == null ? void 0 : res.isEnded) === true);
         const onError = () => finish(false);
-        ad.onClose(onClose);
-        ad.onError(onError);
-        ad.show().catch(() => finish(false));
+        try {
+          ad = tt.createRewardedVideoAd({ adUnitId });
+          ad.onClose(onClose);
+          ad.onError(onError);
+          Promise.resolve(ad.show()).catch(onError);
+        } catch {
+          finish(false);
+        }
       });
     },
     /** 插屏广告: 每局最多 1 次, 别刷屏。 */
@@ -10822,6 +10938,9 @@
       this.downKeys = /* @__PURE__ */ new Set();
       this.state = "menu";
       this.haptics = new RideHaptics(() => this.sounds.enabled);
+      this.trialRequest = 0;
+      this.shopTrialState = "";
+      this.shopDateCheck = 0;
       this.best = 0;
       this.credited = 0;
       this.startBest = 0;
@@ -10878,6 +10997,7 @@
       var _a3;
       setLang(resolveLanguage(sys.languageCode, this.languageOverride));
       this.wallet = SaveData.load();
+      this.trials = new BikeTrials(sys.localStorage);
       this.root = makeNode("Game", this.node);
       this.sounds = new RideAudio(new CocosRideAudio(this.root), sys.localStorage);
       const panoramaLayer = makeNode("PaintedValley", this.root);
@@ -11027,6 +11147,7 @@
     }
     onDestroy() {
       var _a3;
+      this.trialRequest++;
       this.rewardFor = null;
       this.sounds.dispose();
       view.off("canvas-resize", this.resizeViewport, this);
@@ -11042,6 +11163,11 @@
       const dt = Math.max(0, Math.min(0.1, rawDt));
       if (this.state === "menu") {
         if (this.menuPanel.active) {
+          this.shopDateCheck -= dt;
+          if (this.shopDateCheck <= 0) {
+            this.shopDateCheck = 1;
+            this.refreshTrialAvailability();
+          }
           this.menuT += dt;
           this.tryT -= dt;
           if (this.tryT <= 0) {
@@ -11119,6 +11245,7 @@
     }
     onShow() {
       this.sounds.setHidden(false);
+      if (this.menuPanel.active) this.refreshTrialAvailability();
     }
     // ------------------------------------------------------------ 流程
     resetRidePresentation() {
@@ -11148,15 +11275,22 @@
       this.toastLabel.string = "";
       this.drawToast();
     }
-    startRun(replaySeed) {
+    startRun(replaySeed, trialBike) {
       var _a3;
-      const bikeId = this.wallet.ownedBikes.includes(this.wallet.equippedBike) ? this.wallet.equippedBike : "starter";
+      this.trialRequest++;
+      this.pendingTrial = void 0;
+      this.trialBike = trialBike;
+      const bikeId = trialBike != null ? trialBike : this.wallet.ownedBikes.includes(this.wallet.equippedBike) ? this.wallet.equippedBike : "starter";
       const seed = (_a3 = replaySeed != null ? replaySeed : this.selectedSeed) != null ? _a3 : this.fixedSeed || Math.random() * 1e9 >>> 0;
       this.ridePointer = null;
       this.downKeys.clear();
       this.sim = new GameSim({ seed, bikeId });
       this.catHints = new CatJumpHints(!!this.tutorial.catHintShown);
       this.resetRidePresentation();
+      if (trialBike) {
+        this.bannerT = 0;
+        this.bannerLabel.string = t("trial.start") + "\n" + t("trial.bike", { name: bikeName(trialBike) });
+      }
       this.view.best = this.best;
       this.view.wear = { ...this.wallet.equippedCosmetics };
       this.startBest = this.best;
@@ -11291,7 +11425,7 @@
       }
       SaveData.save(this.wallet);
       const why = t("over.why." + (this.voluntarilyEnded ? "quit" : this.sim.dieCause === "gap" ? "gap" : this.sim.dieCause === "obstacle" ? "obstacle" : "chaser"));
-      const next = BIKES.find((b) => !this.wallet.ownedBikes.includes(b.id));
+      const next = this.trialBike ? this.sim.bike : BIKES.find((b) => !this.wallet.ownedBikes.includes(b.id));
       this.overTitle.string = newBest ? t("over.newBest") : why;
       if (entering) {
         this.overBig.string = "0 " + t("hud.unit");
@@ -11300,6 +11434,8 @@
       }
       this.overText.string = (newBest ? why + " \xB7 " : "") + t("over.summary", { coins: this.sim.runCoins, wallet: this.wallet.coins, best: this.best });
       this.overGoal.string = !next ? t("over.allBikes") : this.wallet.coins >= next.price ? tPlain("over.goalReady", { name: bikeName(next.id) }) : tPlain("over.goalNeed", { name: bikeName(next.id), n: next.price - this.wallet.coins });
+      if (this.trialBike && next) this.overGoal.string = t(this.wallet.coins >= next.price ? "trial.ready" : "trial.goal", { name: bikeName(next.id), n: Math.max(0, next.price - this.wallet.coins) });
+      this.resultGarage.string = t(this.trialBike ? "trial.garage" : "over.garage");
       this.drawOverCard(next ? Math.min(1, this.wallet.coins / next.price) : 1);
       if (entering) this.drawArrivalPostcard();
       this.refreshRewardButtons();
@@ -11360,6 +11496,8 @@
       this.sounds.setActive(true);
     }
     showMenu(garage = false) {
+      this.trialRequest++;
+      this.pendingTrial = void 0;
       this.rewardFor = null;
       this.sounds.setActive(false);
       this.state = "menu";
@@ -11491,9 +11629,11 @@
         p.alpha = Math.max(0, Math.min(1, this.bannerT / 0.15, (2.4 - this.bannerT) / 0.35));
         const x = (this.W - width) / 2;
         const crowded = x < leftEdge + 8 || x + width > coinX - 22;
-        const y = crowded ? 94 : 28;
+        const tall = lab.string.includes("\n");
+        const y = crowded ? tall ? 106 : 94 : tall ? 38 : 28;
         lab.node.setPosition(0, this.H / 2 - y, 0);
-        plate(x, y - 17, width, 34);
+        const height = tall ? 58 : 34;
+        plate(x, y - height / 2, width, height);
         lab.color = new Color(255, 230, 174, Math.round(p.alpha * 255));
         p.alpha = 1;
       }
@@ -11594,7 +11734,7 @@
       this.fitLabel(l, w - 16);
       l.color = new Color().fromHEX(fg);
       n.on(Node.EventType.TOUCH_END, () => {
-        if (this.disabledButtons.has(n)) return;
+        if (this.pendingTrial || this.disabledButtons.has(n)) return;
         onTap();
       }, this);
       return l;
@@ -11650,7 +11790,29 @@
       this.cover.node.getComponent(UITransform).setContentSize(1600 * scale, 900 * scale);
     }
     /** 车库: 三个分页(摩托 / 骑手衣服 / 动物装扮), 每张卡上半是画好的缩略图, 下半是名字和价格。 */
+    async watchTrial(id) {
+      if (this.pendingTrial || !this.menuPanel.active || !this.trials.available(this.wallet, id)) return;
+      const request = ++this.trialRequest;
+      this.pendingTrial = id;
+      this.refreshShop();
+      const current2 = () => request === this.trialRequest && this.state === "menu" && this.menuPanel.active;
+      const granted = await this.trials.watch(this.wallet, id, () => TikTokMinis.showRewardedVideoAd(this.rewardedAdUnitId), current2);
+      if (!current2()) return;
+      this.pendingTrial = void 0;
+      if (granted) this.startRun(void 0, id);
+      else {
+        this.refreshShop();
+        this.toast(t("trial.notFinished"));
+      }
+    }
+    trialAvailability() {
+      return BIKES.filter((b) => this.trials.available(this.wallet, b.id)).map((b) => b.id).join(",");
+    }
+    refreshTrialAvailability() {
+      if (this.trialAvailability() !== this.shopTrialState) this.refreshShop();
+    }
     refreshShop() {
+      this.shopTrialState = this.trialAvailability();
       this.menuCoins.string = t("menu.myCoins", { n: this.wallet.coins });
       if (!this.menuCoinIcon) {
         const n = makeNode("coinIcon", this.menuPanel);
@@ -11687,7 +11849,7 @@
         BIKES.forEach((b, i) => {
           const owned = w.ownedBikes.includes(b.id), on = w.equippedBike === b.id, x = colX(i, BIKES.length);
           const lab = this.button(this.shopRow, `${bikeName(b.id)}
-${status(on, owned, b.price, t("shop.equipped"))}`, x, 345, cardW, 118, bg(on, owned, b.price), on ? "#3a2500" : "#ffffff", () => {
+${status(on, owned, b.price, t("shop.equipped"))}`, x, 365, cardW, 158, bg(on, owned, b.price), on ? "#3a2500" : "#ffffff", () => {
             const equip = () => {
               w.equippedBike = b.id;
               SaveData.save(w);
@@ -11700,8 +11862,18 @@ ${status(on, owned, b.price, t("shop.equipped"))}`, x, 345, cardW, 118, bg(on, o
             this.tryBike = b.id;
             this.tryT = 99;
             if (w.coins < b.price) {
-              this.tryT = 3;
-              this.toast(t("shop.notEnoughTry", { n: b.price - w.coins }));
+              const shortage = t("shop.notEnoughTry", { n: b.price - w.coins });
+              if (this.trials.available(w, b.id)) {
+                this.confirmTitle.string = bikeName(b.id);
+                this.confirmQ.string = t("shop.notEnough", { n: b.price - w.coins });
+                this.confirmAfter.string = "";
+                this.confirmButton.string = t("trial.watch");
+                this.confirmYes = () => void this.watchTrial(b.id);
+                this.confirmPanel.active = true;
+              } else {
+                this.tryT = 3;
+                this.toast(shortage);
+              }
               return;
             }
             this.askBuy(bikeName(b.id), b.price, () => {
@@ -11714,13 +11886,20 @@ ${status(on, owned, b.price, t("shop.equipped"))}`, x, 345, cardW, 118, bg(on, o
               equip();
             });
           });
-          lab.node.setPosition(0, -32, 0);
+          lab.node.setPosition(0, -12, 0);
+          if (!owned) {
+            const available = this.trials.available(w, b.id);
+            const text = this.pendingTrial === b.id ? "trial.adPlaying" : available ? "trial.watch" : "trial.used";
+            const action = this.button(this.shopRow, t(text), x, 422, cardW - 10, 36, available ? "#476c53" : "#344a3a", available ? "#fff1ce" : "#b8c4b4", () => void this.watchTrial(b.id));
+            action.fontSize = 14;
+            if (!available) this.disabledButtons.add(action.node.parent);
+          }
           const [, top, width] = ART_PARTS["bike-" + b.id].vb;
           this.thumb(this.shopRow, x, 353, Math.min((cardW - 12) / width, 63 / -top), (pp, art) => {
             if (!rigBike(pp, { id: b.id, wheelA: 0.4, bob: 0, compress: 0 })) drawBike(art, { color: b.color, id: b.id, wheelA: 0.4, bob: 0 });
           });
         });
-        this.label(this.shopRow, t("tabNote.bike"), 12, this.W / 2, 420, "#bfe6c8");
+        this.label(this.shopRow, t("tabNote.bike"), 12, this.W / 2, 466, "#bfe6c8");
       } else if (this.shopTab === "rider") {
         const outfits = [{ id: null, price: 0 }, ...COSMETICS.filter((c) => c.target === "rider")];
         outfits.forEach((c, i) => {
@@ -11954,7 +12133,10 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       this.reviveBtn = this.button(o, t("over.revive"), cx - 120, 312, 220, 50, "#f5bf65", "#302919", () => void this.watchReward("revive"));
       this.doubleBtn = this.button(o, t("over.double", { n: 0 }), cx + 120, 312, 220, 50, "#355448", "#fff0d0", () => void this.watchReward("double"));
       this.button(o, t("over.again"), cx - 120, 376, 220, 50, "#f5bf65", "#302919", () => this.startRun());
-      this.button(o, t("over.garage"), cx + 120, 376, 220, 50, "#355448", "#fff0d0", () => this.showMenu(true));
+      this.resultGarage = this.button(o, t("over.garage"), cx + 120, 376, 220, 50, "#355448", "#fff0d0", () => {
+        if (this.trialBike) this.shopTab = "bike";
+        this.showMenu(true);
+      });
       this.seedButton = this.button(o, t("over.sameTrail", { seed: 0 }), cx, 444, 306, 40, "#254238", "#f3dfad", () => this.startRun(this.sim.seed));
     }
     /** 结算卡背景(每次结算重画: 进度条长度跟着钱包变)。 */
@@ -11999,11 +12181,13 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       card.lineWidth = 1.5;
       card.roundRect(cx - w / 2, top, w, h, 12);
       card.doStroke();
-      this.label(p, t("buy.title"), 22, cx, top + 34, "#fff1ce");
+      this.confirmTitle = this.label(p, t("buy.title"), 22, cx, top + 34, "#fff1ce");
+      this.fitLabel(this.confirmTitle, w - 32);
       this.confirmQ = this.label(p, "", 17, cx, top + 84, "#fff1ce");
       this.confirmAfter = this.label(p, "", 13, cx, top + 118, "#d6dfc9");
       this.fitLabel(this.confirmQ, w - 32);
-      this.button(p, t("buy.ok"), cx - 84, top + 178, 150, 50, "#f5bf65", "#302919", () => {
+      this.fitLabel(this.confirmAfter, w - 32);
+      this.confirmButton = this.button(p, t("buy.ok"), cx - 84, top + 178, 150, 50, "#f5bf65", "#302919", () => {
         this.confirmPanel.active = false;
         const f = this.confirmYes;
         this.confirmYes = null;
@@ -12017,6 +12201,8 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       });
     }
     askBuy(name, price, onYes) {
+      this.confirmTitle.string = t("buy.title");
+      this.confirmButton.string = t("buy.ok");
       this.confirmQ.string = t("buy.question", { price, name });
       this.confirmAfter.string = t("buy.after", { left: this.wallet.coins - price });
       this.confirmYes = onYes;

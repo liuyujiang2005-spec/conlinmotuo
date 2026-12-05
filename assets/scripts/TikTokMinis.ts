@@ -21,15 +21,16 @@ type TTGame = {
     createInterstitialAd?: (opts: { adUnitId: string }) => { show: () => Promise<unknown> };
 };
 
+const host = globalThis as unknown as { TTMinis?: { game?: TTGame }; tt?: TTGame };
+
 function ttGame(): TTGame | null {
-    const g = globalThis as unknown as { TTMinis?: { game?: TTGame }; tt?: TTGame };
-    return g.TTMinis?.game ?? g.tt ?? null;
+    return host.TTMinis?.game ?? host.tt ?? null;
 }
 
 export const TikTokMinis = {
     /** 是否在 TikTok 小游戏运行环境里。 */
     get isInTikTok(): boolean {
-        return ttGame() !== null;
+        return host.TTMinis != null || host.tt != null;
     },
 
     /** 必须接 TikTok Login 才能过审。失败时返回 null, 游戏照常玩(游客模式)。 */
@@ -50,33 +51,33 @@ export const TikTokMinis = {
      * 非 TikTok 环境(编辑器预览)下直接按"看完"处理, 方便测试复活流程。
      */
     showRewardedVideoAd(adUnitId: string): Promise<boolean> {
-        const tt = ttGame();
-        if (!tt?.createRewardedVideoAd) return Promise.resolve(true);
+        const modern = host.TTMinis?.game;
+        const tt = typeof modern?.createRewardedVideoAd === 'function' ? modern : host.tt;
+        if (typeof tt?.createRewardedVideoAd !== 'function') return Promise.resolve(!TikTokMinis.isInTikTok);
         if (!adUnitId) {
             console.warn('[TikTokMinis] rewardedAdUnitId is empty, skip ad');
             return Promise.resolve(false);
         }
         return new Promise((resolve) => {
-            let ad: RewardedVideoAd;
-            try {
-                ad = tt.createRewardedVideoAd!({ adUnitId });
-            } catch {
-                resolve(false);
-                return;
-            }
+            let ad: RewardedVideoAd | undefined;
             let settled = false;
             const finish = (ok: boolean): void => {
                 if (settled) return;
                 settled = true;
-                ad.offClose?.(onClose);
-                ad.offError?.(onError);
                 resolve(ok);
+                try {
+                    ad?.offClose?.(onClose);
+                    ad?.offError?.(onError);
+                } catch { /* Some SDK versions release the instance before the callbacks return. */ }
             };
-            const onClose = (res: { isEnded?: boolean }): void => finish(!!res?.isEnded);
+            const onClose = (res: { isEnded?: boolean }): void => finish(res?.isEnded === true);
             const onError = (): void => finish(false);
-            ad.onClose(onClose);
-            ad.onError(onError);
-            ad.show().catch(() => finish(false));
+            try {
+                ad = tt.createRewardedVideoAd!({ adUnitId });
+                ad.onClose(onClose);
+                ad.onError(onError);
+                Promise.resolve(ad.show()).catch(onError);
+            } catch { finish(false); }
         });
     },
 

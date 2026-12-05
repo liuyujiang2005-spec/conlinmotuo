@@ -12,6 +12,52 @@ import { mountAnimal } from '../../assets/scripts/Animals';
 import { mapEnsure } from '../../assets/scripts/core';
 import { t } from '../../assets/scripts/i18n';
 
+// Simulate only when no TikTok host exists. A partial SDK must never grant a paid trial.
+{
+    const host = globalThis as typeof globalThis & { TTMinis?: { game?: unknown }; tt?: unknown };
+    assert.equal(TikTokMinis.isInTikTok, false);
+    assert.equal(await TikTokMinis.showRewardedVideoAd('trial'), true);
+    try {
+        for (const marker of [{TTMinis:{}}, {TTMinis:{game:{}}}, {tt:{}}]) {
+            Object.assign(host, marker);
+            assert.equal(TikTokMinis.isInTikTok, true);
+            assert.equal(await TikTokMinis.showRewardedVideoAd('trial'), false);
+            delete host.TTMinis;
+            delete host.tt;
+        }
+        host.TTMinis = {}; // Some clients expose the modern marker and a working legacy SDK.
+        for (const result of ['ended','legacy-ended','closed','missing','error','rejected','threw']) {
+            const finished = result === 'ended' || result === 'legacy-ended';
+            let close!: (data: {isEnded?: boolean}) => void;
+            let fail!: () => void;
+            const sdk = {createRewardedVideoAd: ({adUnitId}: {adUnitId: string}) => {
+                assert.equal(adUnitId, 'trial');
+                return {
+                    onClose: (callback: typeof close) => { close = callback; },
+                    onError: (callback: typeof fail) => { fail = callback; },
+                    show: () => {
+                        if (result === 'threw') throw Error('host failure');
+                        if (result === 'rejected') return Promise.reject(Error('ad unavailable'));
+                        if (result === 'error') fail();
+                        else close(result === 'missing' ? {} : {isEnded:finished});
+                        close({isEnded:true}); // A late callback must not undo cancellation.
+                        return Promise.resolve();
+                    },
+                };
+            }};
+            host.TTMinis = result === 'legacy-ended' ? {} : {game:sdk};
+            host.tt = result === 'legacy-ended' ? sdk : undefined;
+            assert.equal(await TikTokMinis.showRewardedVideoAd('trial'), finished, result);
+        }
+        delete host.tt;
+        host.TTMinis = {game:{createRewardedVideoAd: () => ({})}};
+        assert.equal(await TikTokMinis.showRewardedVideoAd('trial'), false);
+    } finally {
+        delete host.tt;
+        delete host.TTMinis;
+    }
+}
+
 // The road and its sprites share the same centred viewport after a resize.
 // Exercise both curve control points and the implicit first move in a new path.
 {
@@ -236,6 +282,55 @@ assert.ok(after.ownedBikes.includes('jungle'), 'bought jungle bike');
 assert.equal(after.equippedBike, 'jungle');
 assert.equal(after.coins, 999 - 500);
 gm.onDestroy(); gm2.onDestroy();
+
+// The garage launches the temporary bike through an actual button and rewarded-ad callback.
+{
+    const app = new Node('TrialRide');
+    const run = app.addComponent(GameManager);
+    const touchAt = (x: number, y: number): void => { touch('down', x * k, y * k, app); touch('up', x * k, y * k, app); };
+    const settle = (): Promise<void> => new Promise(finish => setTimeout(finish, 0));
+    const original = TikTokMinis.showRewardedVideoAd;
+    run.fixedSeed = 54; run.onLoad();
+    try {
+        const inventory = localStorage.getItem('jungle-moto-save-v1');
+        const goldX = W / 2 + bw + 8;
+        touchAt(W * .069 + 215, 343);
+        let ads = 0;
+        TikTokMinis.showRewardedVideoAd = async () => { ads++; return false; };
+        touchAt(goldX, 345);                  // cannot afford the gold bike
+        touchAt(W / 2 - 84, 328);             // the shortage dialog offers its own trial
+        await settle();
+        assert.equal(run.currentState, 'menu');
+        assert.equal(ads, 1);
+        assert.equal(localStorage.getItem('jungle-moto-save-v1'), inventory);
+        TikTokMinis.showRewardedVideoAd = async () => { ads++; return true; };
+        touchAt(goldX, 422); touchAt(goldX, 422);
+        await settle();
+        assert.equal(ads, 2, 'rapid taps show one ad');
+        assert.equal(run.currentState, 'running');
+        assert.equal(run.currentSim.bike.id, 'gold');
+        assert.equal(localStorage.getItem('jungle-moto-save-v1'), inventory);
+        const finish = (): void => {
+            run.currentSim.chaser.stumble(true); run.currentSim.chaser.stumble(true);
+            for (let i = 0; i < 170; i++) run.update(1/60);
+            assert.equal(run.currentState, 'over');
+        };
+        finish();
+        touchAt(W / 2 - 120, 312); await settle();
+        assert.equal(run.currentState, 'running'); assert.equal(run.currentSim.bike.id, 'gold', 'revive keeps the current ride');
+        finish();
+        touchAt(W / 2 + 120, 376);
+        assert.equal(run.currentState, 'menu');
+        touchAt(goldX, 422); await settle();
+        assert.equal(run.currentState, 'menu'); assert.equal(ads, 3, 'the already-used button cannot request another ad');
+        touchAt(W / 2 - Math.min(W*.19,170), 157);
+        assert.equal(run.currentSim.bike.id, 'jungle', 'the next ride uses the permanently equipped bike');
+        const permanent = JSON.parse(localStorage.getItem('jungle-moto-save-v1')!);
+        assert.deepEqual(permanent.ownedBikes, after.ownedBikes);
+        assert.equal(permanent.equippedBike, after.equippedBike);
+    } finally { TikTokMinis.showRewardedVideoAd = original; run.onDestroy(); }
+}
+
 // The same wall-clock finger release must grade the same landing on a 30Hz
 // screen and a high-refresh screen. Use the public touch/key handlers.
 {

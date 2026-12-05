@@ -89,7 +89,7 @@ tests/
 
 ## 导出 TikTok Minis 包
 
-1. 先在 TikTok 开发者后台建好小游戏，拿到 AppID；建激励视频广告位，把 ID 填进 Canvas 上 `GameManager` 的 `Rewarded Ad Unit Id`（复活 / 金币翻倍共用）。
+1. 先在 TikTok 开发者后台建好小游戏，拿到 AppID；建激励视频广告位，把 ID 填进 Canvas 上 `GameManager` 的 `Rewarded Ad Unit Id`（试骑、复活和金币翻倍共用）。
 2. Creator → 构建发布 → 选 TikTok 小游戏平台，按 [TikTok 官方文档](https://developers.tiktok.com/docs/en/mini-games-technical-overview) 走。
 3. 检查清单：
    - 构建后检查原生包解压体积，预算 **≤ 30MB**，包括风景、贴图与配乐。
@@ -107,7 +107,7 @@ tests/
 - 结算：看广告复活（每局 1 次）、看广告金币翻倍（原型里是模拟广告），显示离下一辆摩托还差多少。
 - 最佳纪录在路边插旗。存档 key 与 Cocos 一致：`jungle-moto-save-v1`。
 - 手机：横屏自动铺满；竖屏时整个画面转 90 度铺满屏幕，把手机横过来就是正常横屏。
-- 车库：鼠标移到没买的摩托 / 衣服 / 装扮上，左边大预览先试穿；买不起时点一下也会试穿。
+- 车库：鼠标移到没买的摩托 / 衣服 / 装扮上，左边大预览先试穿；锁定的机车可以看完激励广告试骑一局。限额按设备的本地日期计算，每辆车每天一次。复活可继续试骑，开始新一局会用回原来装备的机车。
 
 ## 验证过什么 / 没验证什么
 
