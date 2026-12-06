@@ -185,11 +185,42 @@ export function hazardSpacing(v: number): number {
     return v * (air + REACT_SEC) + 60;
 }
 
-export interface MapObstacle { k: ObstacleKind; x: number; hit: boolean }
+export interface MapObstacle {
+    k: ObstacleKind;
+    x: number;
+    hit: boolean;
+    /** World y of a vine tied underneath a bridge. Ordinary canopy vines have no upper limit. */
+    vineTopY?: number;
+}
 /** 金币: h = 离地面多高。 */
 export interface MapCoin { x: number; h: number; taken?: boolean }
 export interface MapAnimal { k: AnimalId; x: number; taken: boolean }
 export interface MapRamp { x: number; len: number }
+
+/** The endpoints are the upper wheel-contact edge, in world coordinates. */
+export interface BridgeDeck { x: number; endX: number; y: number; endY: number }
+export interface MapBambooBridge {
+    approachX: number;
+    decks: [BridgeDeck, BridgeDeck];
+    vineX: number;
+    mudX: number;
+}
+
+export function bridgeDeckSlope(deck: BridgeDeck): number {
+    return (deck.endY - deck.y) / (deck.endX - deck.x);
+}
+
+export function bridgeDeckY(deck: BridgeDeck, x: number): number {
+    return deck.y + (x - deck.x) * bridgeDeckSlope(deck);
+}
+
+export function mapBridgeDeckAt(map: GameMap, x: number): BridgeDeck | undefined {
+    if (!map.bridges?.length) return;
+    for (const bridge of map.bridges) {
+        for (const deck of bridge.decks) if (x >= deck.x && x <= deck.endX) return deck;
+    }
+    return undefined;
+}
 
 export interface GameMap {
     seed: number;
@@ -206,6 +237,8 @@ export interface GameMap {
     coins: MapCoin[];
     animals: MapAnimal[];
     ramps: MapRamp[];
+    bridges: MapBambooBridge[];
+    lastBridgeZone: number;
     lastAnimalX: number;
     previousBeat: BeatId | null;
     quietBeats: number;
@@ -237,7 +270,7 @@ export function createMap(seed: number): GameMap {
     const rng = mulberry32(seed);
     const m: GameMap = {
         seed, rng, x: -800, x0: -800, baseY: 0, ys: [],
-        gaps: [], obstacles: [], coins: [], animals: [], ramps: [],
+        gaps: [], obstacles: [], coins: [], animals: [], ramps: [], bridges: [], lastBridgeZone: -1,
         lastAnimalX: -1e9, previousBeat: null, quietBeats: 0, beatsSinceVine: 0,
         hasGeneratedVine: false, lastRegionalBeatX: -Infinity,
         p1: rng() * 6.283, p2: rng() * 6.283, p3: rng() * 6.283,
@@ -318,9 +351,9 @@ function placeJumpCoins(m: GameMap, features: JumpFeature[]): void {
 }
 
 /** Place a coin at the rider's pickup point along a ballistic wheel path. */
-function placeFlightCoin(m: GameMap, launch: number, speed: number, vy: number, x: number): void {
+function placeFlightCoin(m: GameMap, launch: number, speed: number, vy: number, x: number, startY = mapGroundY(m, launch)): void {
     const t = (x - launch) / speed;
-    const wheelY = mapGroundY(m, launch) + vy * t + .5 * GRAVITY * t * t;
+    const wheelY = startY + vy * t + .5 * GRAVITY * t * t;
     m.coins.push({ x, h: Math.max(35, mapGroundY(m, x) - wheelY + 35) });
 }
 
@@ -377,7 +410,7 @@ function placeTerracePools(m: GameMap, reserve: number): void {
     }
 }
 
-function mapAddBeat(m: GameMap): void {
+function mapAddNaturalBeat(m: GameMap): void {
     const meters = (m.x - START_X) / PX_PER_METER;
     // 速度按"现在"和"前面 3000px"取大: 跨难度段时按更快的那段留间距。
     const tier = tierIndexForDistance(meters);
@@ -536,6 +569,77 @@ function mapAddBeat(m: GameMap): void {
     placeJumpCoins(m, jumps);
 }
 
+/** A local replacement between two ordinary beat boundaries. Advance the original
+ * generator first so the random stream, the exit elevation and subsequent trail
+ * are identical when replaying a route number. The lower path has solid ground. */
+function placeBambooBridge(m: GameMap, meters: number): void {
+    const start = m.x, speed = targetSpeedForDistance(meters);
+    const approachX = start + speed * .72;
+    const firstX = approachX + speed * .31, firstEnd = approachX + speed * .99;
+    const secondX = firstEnd + speed * .33, secondEnd = firstEnd + speed * 1.05;
+    const mudX = secondEnd + speed * .38;
+    const reserveEnd = mudX + hazardSpacing(speed) + 80;
+    const terrainStart = m.ys.length;
+    const obstacles = m.obstacles.length, coins = m.coins.length, gaps = m.gaps.length;
+    const animals = m.animals.length, ramps = m.ramps.length;
+    while (m.x < reserveEnd) mapAddNaturalBeat(m);
+    m.obstacles.length = obstacles; m.coins.length = coins; m.gaps.length = gaps;
+    m.animals.length = animals; m.ramps.length = ramps;
+
+    // Blend the two existing road tangents into a continuous clearing. The low
+    // earth bank with a softly rounded crest is rideable without pressing jump.
+    const fromX = start - MAP_STEP, toX = m.x - MAP_STEP, span = toX - fromX;
+    const y0 = m.ys[terrainStart - 1], y1 = m.ys[m.ys.length - 1];
+    const entrySlope = mapSlopeBase(m, fromX), exitSlope = mapSlopeBase(m, toX);
+    const halfBank = 106;
+    for (let i = terrainStart; i < m.ys.length; i++) {
+        const x = m.x0 + i * MAP_STEP;
+        const t = (x - fromX) / span, u = 1 - t;
+        const center = (x - approachX) / halfBank;
+        const bank = Math.abs(center) < 1 ? 28 * (.5 + .5 * Math.cos(center * Math.PI)) : 0;
+        m.ys[i] = y0 * u*u*(1+2*t) + y1 * t*t*(3-2*t) +
+            span * (entrySlope*t*u*u - exitSlope*t*t*u) - bank;
+    }
+    const deck = (x: number, endX: number): BridgeDeck => ({
+        x, endX, y: mapGroundY(m, x) - 146, endY: mapGroundY(m, endX) - 146,
+    });
+    const first = deck(firstX, firstEnd), second = deck(secondX, secondEnd);
+    const vineX = first.x + (first.endX - first.x) * .48;
+    m.bridges.push({ approachX, decks: [first, second], vineX, mudX });
+    m.obstacles.push({ k: 'vine', x: vineX, hit: false, vineTopY: bridgeDeckY(first, vineX) + 7 },
+        { k: 'mud', x: mudX, hit: false });
+    // A pair of airborne coins outlines the ordinary motorbike's two takeoffs.
+    // Coins near the far end of each deck reward settling the wheels before the next jump.
+    m.coins.push({ x: approachX, h: 42 });
+    const entryVY = Math.min(0, mapGroundSlope(m, approachX) * speed) - JUMP_VELOCITY;
+    placeFlightCoin(m, approachX, speed, entryVY, approachX + speed * .22);
+    for (const deck of [first, second]) {
+        if (deck === second) {
+            const launch = first.endX - speed * .12;
+            const vy = Math.min(0, bridgeDeckSlope(first) * speed) - JUMP_VELOCITY;
+            placeFlightCoin(m, launch, speed, vy, launch + speed * .29, bridgeDeckY(first, launch));
+        }
+        for (const t of [.70, .88]) {
+            const x = deck.x + (deck.endX - deck.x) * t;
+            m.coins.push({ x, h: mapGroundY(m, x) - bridgeDeckY(deck, x) + 35 });
+        }
+    }
+    for (const x of [vineX - 52, vineX, vineX + 52]) m.coins.push({ x, h: 30 });
+    const takeoff = mudX - OBSTACLES.mud.hw - 30 - speed * .10;
+    placeFlightCoin(m, takeoff, speed, -JUMP_VELOCITY, mudX);
+}
+
+function mapAddBeat(m: GameMap): void {
+    const meters = (m.x - START_X) / PX_PER_METER;
+    const { zone, index, startM } = zoneAt(meters);
+    if (zone.id === 'bamboo' && m.lastBridgeZone !== index && meters >= startM + 155) {
+        m.lastBridgeZone = index;
+        placeBambooBridge(m, meters);
+    } else {
+        mapAddNaturalBeat(m);
+    }
+}
+
 /** 保证地图至少生成到 untilX。 */
 export function mapEnsure(m: GameMap, untilX: number): void {
     while (m.x < untilX) mapAddBeat(m);
@@ -551,6 +655,7 @@ export function mapTrim(m: GameMap, behindX: number): void {
     m.coins = m.coins.filter(keep);
     m.animals = m.animals.filter(keep);
     m.ramps = m.ramps.filter((r) => r.x + r.len > cut);
+    m.bridges = m.bridges.filter(bridge => bridge.mudX + OBSTACLES.mud.hw >= cut);
     m.gaps = m.gaps.filter((g) => g + GAP_WIDTH_PX > cut);
 }
 

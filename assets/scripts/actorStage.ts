@@ -1,5 +1,5 @@
 import type { AnimalId } from './config';
-import type { MapAnimal } from './core';
+import { bridgeDeckSlope, bridgeDeckY, mapBridgeDeckAt, type MapAnimal } from './core';
 import { bankFootprint, drawContactShade, drawWaysideShade } from './scenery';
 import type { GameSim } from './sim';
 import { drawBike, drawCat, drawDog, drawEagle, drawElephant, drawRider } from './art';
@@ -133,7 +133,14 @@ function supportPose(s: GameSim, frame: RideFrame, motion: ActorMotion, pose: Ri
         support.balance += (balance - support.balance) * settle;
         support.load = pose.absorb;
     }
-    return { ...pose, downhill:support.downhill, balance:support.balance, supportPitch:support.pitch };
+    let duck = 0;
+    if (ground && !s.bridgeDeck && !s.flying && s.map.bridges?.length) {
+        const x = s.x+s.speedNow*(s.renderAheadSec ?? 0);
+        const vine = s.map.obstacles.find(o => o.vineTopY !== undefined && !o.hit && Math.abs(x-o.x) < 150);
+        if (vine) duck = smooth(limit((150-Math.abs(x-vine.x))/105));
+    }
+    return { ...pose, tuck:Math.max(pose.tuck, .76*duck), look:(pose.look ?? 0)*(1-duck),
+        downhill:support.downhill, balance:support.balance, supportPitch:support.pitch };
 }
 
 function weightedBrace(brace: SeatBrace | undefined, amount: number): SeatBrace | undefined {
@@ -448,12 +455,19 @@ export function drawRideGroundShadow(p: PartPainter, s: GameSim, frame: RideFram
     function footprint(localX: number, localY: number, radiusY: number, width: number, height: number, opacity: number, reach: number, lead = 0): void {
         if (opacity < .01) return;
         const at = ridePoint(frame, localX, localY), wx = center + at.x + lead;
-        const support = bankFootprint(s.map.gaps,wx,width);
+        const footY = s.y + at.y + radiusY;
+        const deck = mapBridgeDeckAt(s.map,wx);
+        let support = bankFootprint(s.map.gaps,wx,width);
+        let y = trackSurface(s,support.x), grade = s.groundSlope(support.x);
+        if (deck && (s.bridgeDeck === deck || footY <= bridgeDeckY(deck,wx) + 2)) {
+            const left = Math.max(deck.x, wx-width), right = Math.min(deck.endX, wx+width);
+            support = {x:(left+right)/2, half:(right-left)/2};
+            y = bridgeDeckY(deck,support.x); grade = bridgeDeckSlope(deck);
+        }
         if (support.half < 1) return;
-        const x = support.x, y = trackSurface(s,x);
-        const clearance = Math.max(0,y-(s.y+at.y+radiusY));
+        const x = support.x, clearance = Math.max(0,y-footY);
         const closeness = 1-smooth(clearance/reach);
-        drawContactShade(p,screenX+x-center,y-cameraY+1.3,Math.atan(s.groundSlope(x)),
+        drawContactShade(p,screenX+x-center,y-cameraY+1.3,Math.atan(grade),
             support.half,height+(1-closeness)*1.5,opacity*closeness*support.half/width);
     }
     if (s.ridingElephant) {

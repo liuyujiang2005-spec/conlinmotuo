@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { registerBambooBridgeChecks } from './bamboo-bridge.mjs';
 import { registerCourseFeelChecks } from './course-feel.mjs';
 import { registerRideActorChecks } from './ride-actors.mjs';
 import { registerCanvasResolutionChecks } from './canvas-resolution.mjs';
@@ -910,6 +911,7 @@ await checkAsync('an interrupted, rejected, duplicated or stale ad cannot spend 
 registerDailyChecks(check, rideArt);
 await registerDailyPersistenceChecks(checkAsync, rideArt);
 registerCourseFeelChecks(check, core, config, simMod, botStep, rideArt);
+registerBambooBridgeChecks(check, core, config, simMod, animals, rideArt);
 await registerRideAudioChecks(check, root, checkAsync);
 
 check('Cocos preview: palette changes reuse canvases and keep the visible working set', () => {

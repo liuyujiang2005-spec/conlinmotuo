@@ -41,6 +41,9 @@ import {
     MUD_SLOW_SEC,
     OBSTACLES,
     createMap,
+    bridgeDeckSlope,
+    bridgeDeckY,
+    mapBridgeDeckAt,
     judgeFlipLanding,
     mapEnsure,
     mapGapAt,
@@ -48,6 +51,7 @@ import {
     mapGroundY,
     mapTrim,
     obstacleContact,
+    type BridgeDeck,
     type GameMap,
     type MapObstacle,
     type ObstacleKind,
@@ -70,6 +74,17 @@ export const ELEPHANT_GAP_DISMOUNT_PX = 220;
 export function eagleRideY(y: number, ground: number, time: number, dt: number): number {
     const target = ground - EAGLE_FLY_HEIGHT + Math.sin(time * 3) * 8;
     return y + (target - y) * Math.min(1, dt * 6);
+}
+
+/** A one-way board catches wheels only where their flight crosses its finite top.
+ * Checking the height at the leading edge also keeps a short jump from snapping up the side. */
+export function landingBridgeDeck(map: GameMap | undefined, fromX: number, fromY: number, x: number, y: number): BridgeDeck | undefined {
+    if (!map?.bridges?.length) return;
+    const deck = mapBridgeDeckAt(map, x);
+    if (!deck || y < bridgeDeckY(deck, x)) return;
+    const start = Math.max(fromX, deck.x);
+    const entryY = start === fromX ? fromY : fromY + (y - fromY) * (start - fromX) / (x - fromX);
+    return entryY <= bridgeDeckY(deck, start) ? deck : undefined;
 }
 
 export function advanceFlipAngle(angle: number, turning: boolean, dt: number): number {
@@ -137,6 +152,8 @@ export class GameSim {
     y = 0;
     vy = 0;
     grounded = true;
+    /** Upper board currently supporting the wheels; groundY always describes the lower trail. */
+    bridgeDeck?: BridgeDeck;
     /** 掉进断崖中。 */
     falling = false;
     fallFromY = 0;
@@ -231,6 +248,7 @@ export class GameSim {
         const coyote = !this.grounded && !this.jumped && this.airT < COYOTE_SEC;
         if (this.grounded || coyote) {
             this.jumpFromX = this.x;
+            this.bridgeDeck = undefined;
             // 在跳台上坡段起跳: 保留往上的速度, 跳得更高。
             this.vy = Math.min(0, this.vy) - jv;
             this.grounded = false;
@@ -287,6 +305,7 @@ export class GameSim {
         this.speedNow += (target - this.speedNow) * Math.min(1, dt * rate);
         const speed = this.falling ? 0 : this.speedNow;
         this.distanceM += (speed * dt) / PX_PER_METER;
+        const fromX = this.x;
         this.x += speed * dt;
         if (!this.falling) {
             const wasWarned = this.chaser.warned;
@@ -336,12 +355,15 @@ export class GameSim {
 
         if (this.flying) {
             // 老鹰飞: 贴着地形上方平滑飞。
+            this.bridgeDeck = undefined;
             this.y = eagleRideY(this.y, gy, this.time, dt);
             this.vy = 0;
             this.grounded = false;
             this.flipAngle = 0;
         } else if (this.grounded) {
-            if (this.isGapAt(x)) {
+            if (this.bridgeDeck && (x < this.bridgeDeck.x || x > this.bridgeDeck.endX)) this.bridgeDeck = undefined;
+            const surface = this.bridgeDeck ? bridgeDeckY(this.bridgeDeck, x) : gy;
+            if (!this.bridgeDeck && this.isGapAt(x)) {
                 this.grounded = false;
                 this.falling = true;
                 this.fallFromY = gy;
@@ -349,29 +371,32 @@ export class GameSim {
             } else {
                 // 贴地跑: 地面掉得比重力还快(冲出跳台 / 坡顶 / 台阶)就自然腾空。
                 const free = this.y + (this.vy + GRAVITY * dt) * dt;
-                if (free < gy - 2) {
+                if (free < surface - 2) {
                     this.grounded = false;
                     this.vy += GRAVITY * dt;
                     this.y = free;
                 } else {
-                    this.vy = (gy - this.y) / dt;
-                    this.y = gy;
+                    this.vy = (surface - this.y) / dt;
+                    this.y = surface;
                 }
             }
         } else {
+            const fromY = this.y;
             this.vy += GRAVITY * dt;
             this.y += this.vy * dt;
             // 翻跟头: 空中按住就转; 松手时已接近摆正就停, 否则把这圈转完。
             if (this.canFlip && !this.falling) {
                 this.flipAngle = advanceFlipAngle(this.flipAngle, this.holding && this.holdT >= FLIP_HOLD_SEC, dt);
             }
-            if (!this.falling && this.y >= gy) {
-                const g = this.gapAt(x);
+            const deck = this.falling ? undefined : landingBridgeDeck(this.map, fromX, fromY, x, this.y);
+            if (!this.falling && (deck || this.y >= gy)) {
+                const g = deck ? null : this.gapAt(x);
                 if (g !== null) {
                     this.falling = true; // 没跳过去: 继续往断崖里掉
                     this.fallFromY = this.groundY(g);
                 } else {
-                    this.land(gy);
+                    this.bridgeDeck = deck;
+                    this.land(deck ? bridgeDeckY(deck, x) : gy);
                     if (this.jumpBufT > 0 && this.state === 'running') {
                         this.jump(); // 落地前按的跳: 落地就跳
                         this.holdT = 0;
@@ -421,6 +446,7 @@ export class GameSim {
 
     private resetPose(): void {
         this.stepRemainder = 0;
+        this.bridgeDeck = undefined;
         this.jumpFromX = null;
         this.y = this.groundY(this.x);
         this.vy = this.groundSlope(this.x) * (this.speedNow || targetSpeedForDistance(this.distanceM));
@@ -462,10 +488,11 @@ export class GameSim {
     }
 
     private land(gy: number): void {
-        const impact = Math.max(0, this.vy - this.groundSlope(this.x) * this.speedNow);
+        const slope = this.bridgeDeck ? bridgeDeckSlope(this.bridgeDeck) : this.groundSlope(this.x);
+        const impact = Math.max(0, this.vy - slope * this.speedNow);
         this.y = gy;
         // 落地后竖直速度 = 顺着坡的速度(设 0 的话下一帧地面"掉下去", 会误判成腾空、一路弹跳)。
-        this.vy = this.groundSlope(this.x) * this.speedNow;
+        this.vy = slope * this.speedNow;
         this.grounded = true;
         this.mount.doubleJumpUsed = false;
         this.jumped = false;
@@ -542,7 +569,12 @@ export class GameSim {
             for (const o of m.obstacles) {
                 if (o.hit) continue;
                 if (Math.abs(o.x - x) >= OBSTACLES[o.k].hw + halfW) continue;
-                const c = obstacleContact(o.k, this.groundY(o.x) - this.y, this.grounded);
+                if (o.vineTopY !== undefined) {
+                    const deck = mapBridgeDeckAt(m, o.x);
+                    const top = o.vineTopY + (deck ? (x - o.x) * bridgeDeckSlope(deck) : 0);
+                    if (this.y <= top) continue;
+                }
+                const c = obstacleContact(o.k, this.groundY(o.x) - this.y, this.grounded && !this.bridgeDeck);
                 if (c === 'mud') {
                     o.hit = true;
                     const slowed = !this.ridingElephant;

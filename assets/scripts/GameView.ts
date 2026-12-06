@@ -10,6 +10,7 @@ import { bikeGeometry, HOP_SECONDS, PLAYER_ART_SCALE, emissionPoint, landingLoad
 import { drawRoadsideAnimal, drawRideActors, drawRideGroundShadow, drawLeavingCompanion, drawRideShield, startActorBoarding, startEaglePerch, leavingAnimal, stepLeavingAnimal, strideAdvance, type LeavingAnimal, type ActorMotion } from './actorStage';
 import { ART_PARTS } from './artParts';
 import { drawCutbank } from './trailStrata';
+import { drawBambooBridges, drawBridgeVines } from './bambooBridge';
 import { drawTrailRamp } from './trailRamp';
 import { drawCliffWarning, drawWaysideShade, drawRecordPennant, drawZoneGate, waysideFoot, drawDistantPeaks, drawRavineDepth, drawRavineLips, earthGlaze, drawTrailEdge, drawTrailFireflies, drawTrailWind, drawValleySlope, drawValleyWater, drawValleyBirds, drawVineTrunk, drawVergeLeaves, drawValleyDetails, lightValley, paintValleyPanorama, visitEarthTiles, visitLandmarks, visitSediment, visitTrailMaterial, visitHangingVines, obstacleNightShade, waysideBase, waysidePlant, waysideSway } from './scenery';
 import { t, zoneName } from './i18n';
@@ -684,6 +685,7 @@ export class GameView {
     private drawRamps(s: GameSim): void {
         const p = this.pen;
         p.save(); p.translate(-this.scrollX,-this.camY);
+        drawBambooBridges(this.art,s,this.vx0,this.vx1,c=>this.tc(c));
         for (const ramp of s.map.ramps) {
             if (ramp.x+ramp.len < this.vx0 || ramp.x > this.vx1) continue;
             drawTrailRamp(this.art,s,ramp,c=>this.tc(c));
@@ -734,6 +736,7 @@ export class GameView {
         const vis = (x: number): boolean => x > this.vx0 - 80 && x < this.vx1 + 80;
         for (const o of s.map.obstacles) {
             if ((o.hit && o.k !== 'mud') || !vis(o.x)) continue;
+            if (o.vineTopY !== undefined) continue; // The hanging vine grows from the bridge sill.
             const charging = o.k === 'boar' && boarIsCharging(o.x, s.x);
             const worldX = charging ? boarXAfter(o.x, s.renderAheadSec) : o.x;
             const x = this.SX(worldX), y = this.SY(s.groundY(worldX)), tilt = Math.atan(s.groundSlope(worldX));
@@ -836,6 +839,10 @@ export class GameView {
             const x = this.SX(o.x);
             if (o.x < this.vx0 - 80 || o.x > this.vx1 + 80) continue;
             const y = this.SY(mapGroundY(m, o.x)), top = y - VINE_CLEARANCE - 64, bottom = y - VINE_CLEARANCE;
+            if (o.vineTopY !== undefined) {
+                drawBridgeVines(this.art,x,this.SY(o.vineTopY),bottom,this.motionPreference?.matches ? 0 : this.time,c=>this.tc(c));
+                continue;
+            }
             if (this.sprites.has('ob-vine')) {
                 // The thin lianas retain a rim of light against the nocturnal valley.
                 const tint = this.sprites.tint, rim = this.tod.night * (1-obstacleNightShade('ob-vine'));

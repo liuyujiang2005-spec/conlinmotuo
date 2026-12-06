@@ -16,6 +16,7 @@ export * from '../assets/scripts/ridePose';
 export * from '../assets/scripts/actorStage';
 export * from '../assets/scripts/garageArt';
 export * from '../assets/scripts/scenery';
+export { drawBambooBridges, drawBridgeVines } from '../assets/scripts/bambooBridge';
 export { drawTrailRamp } from '../assets/scripts/trailRamp';
 export * from '../assets/scripts/trailDebris';
 export { drawCutbank } from '../assets/scripts/trailStrata';

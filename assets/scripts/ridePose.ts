@@ -1,6 +1,6 @@
-import { advanceFlipAngle, eagleRideY, SIM_STEP, type GameSim } from './sim';
+import { advanceFlipAngle, eagleRideY, landingBridgeDeck, SIM_STEP, type GameSim } from './sim';
 import { FLIP_HOLD_SEC, GRAVITY, type AnimalId } from './config';
-import { MAP_STEP } from './core';
+import { MAP_STEP, bridgeDeckSlope, bridgeDeckY } from './core';
 
 export const PLAYER_ART_SCALE = 1.2;
 export const REAR_AXLE_X = -26;
@@ -86,6 +86,9 @@ export function trackSurface(s: GameSim, x: number): number {
  * cannot contribute a height sample. Both the camera and the rig may use it. */
 export function wheelContact(s: GameSim, visualAngle: number): { angle: number; height: number } {
     const center = s.x + s.speedNow * (s.renderAheadSec ?? 0);
+    if (s.bridgeDeck) {
+        return { angle: Math.atan(bridgeDeckSlope(s.bridgeDeck)), height: bridgeDeckY(s.bridgeDeck, center) - s.y };
+    }
     const reach = PLAYER_ART_SCALE * Math.cos(visualAngle);
     const g = bikeGeometry(s.ridingElephant ? null : s.bike?.id);
     let rearX = center + g.rear * reach, frontX = center + g.front * reach;
@@ -128,6 +131,8 @@ export function rideRenderY(s: GameSim): number {
         return eagleRideY(s.y, s.groundY(nextX), s.time + SIM_STEP, ahead);
     }
     const x = s.x + s.speedNow * ahead, y = s.y + (s.vy + GRAVITY * SIM_STEP) * ahead;
+    const deck = landingBridgeDeck(s.map, s.x, s.y, x, y);
+    if (deck) return bridgeDeckY(deck, x);
     return s.isGapAt(x) ? y : Math.min(y, s.groundY(x));
 }
 
@@ -252,7 +257,11 @@ export function presentedRideFrame(s: GameSim, frame: RideFrame, rotation: RideR
         const g = bikeGeometry(s.bike?.id);
         for (const [x,y,r] of [[g.rear,-g.tyre,g.tyre],[g.front,-g.tyre,g.tyre],[0,-72,8]]) {
             const at = ridePoint(corrected,x,y), wx = s.x+s.speedNow*ahead+at.x;
-            if (!s.isGapAt(wx)) sunk = Math.max(sunk,s.y+at.y+r*frame.size-s.groundY(wx));
+            if (!s.isGapAt(wx)) {
+                const deck = s.bridgeDeck;
+                const floor = deck && wx >= deck.x && wx <= deck.endX ? bridgeDeckY(deck,wx) : s.groundY(wx);
+                sunk = Math.max(sunk,s.y+at.y+r*frame.size-floor);
+            }
         }
         corrected.y -= Math.min(27,sunk)*ease(ramp(age/.13))*Math.min(1,Math.abs(wrapped(target-angle))*2);
         frame = corrected;

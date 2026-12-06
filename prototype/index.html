@@ -1574,6 +1574,7 @@ function drawTimeOverlay() {
 
 function drawRamps() {
   ctx.save(); ctx.translate(-game.scrollX,-game.camY);
+  S.drawBambooBridges(CA, cur(), VIEW.x0, VIEW.x1, tint);
   for (const ramp of game.map.ramps) {
     if (ramp.x+ramp.len < VIEW.x0 || ramp.x > VIEW.x1) continue;
     S.drawTrailRamp(CA,cur(),ramp,tint);
@@ -1648,6 +1649,10 @@ function drawVines() {
     if (o.k !== 'vine' || o.hit) continue;
     const x = SX(o.x);
     if (o.x < VIEW.x0 - 100 || o.x > VIEW.x1 + 100) continue;
+    if (o.vineTopY !== undefined) {
+      S.drawBridgeVines(CA,x,SY(o.vineTopY),SY(groundY(o.x))-VINE_CLEARANCE,motionPreference.matches ? 0 : game.time,tint);
+      continue;
+    }
     if (PARTS['ob-vine']) {
       const ground = SY(groundY(o.x));
       S.visitHangingVines(o.x, game.time, motionPreference.matches, (dx,dy,angle,sx,sy) =>
@@ -1711,6 +1716,7 @@ function drawObjects() {
   const vis = (x) => x > VIEW.x0 - 80 && x < VIEW.x1 + 80;
   for (const o of m.obstacles) {
     if ((o.hit && o.k !== 'mud') || !vis(o.x)) continue;
+    if (o.vineTopY !== undefined) continue; // The hanging vine grows from the bridge sill.
     const charging = o.k === 'boar' && S.boarIsCharging(o.x, playerWorldX());
     const worldX = charging ? S.boarXAfter(o.x, cur().renderAheadSec) : o.x;
     const d = OBST[o.k], x = SX(worldX), y = SY(groundY(worldX)), tilt = Math.atan(groundSlope(worldX));

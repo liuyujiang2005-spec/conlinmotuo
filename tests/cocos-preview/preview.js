@@ -2577,6 +2577,20 @@
     const air = 2 * (jv + (BASE_SLOPE + SLOPE_VAR) * v) / GRAVITY;
     return v * (air + REACT_SEC) + 60;
   }
+  function bridgeDeckSlope(deck) {
+    return (deck.endY - deck.y) / (deck.endX - deck.x);
+  }
+  function bridgeDeckY(deck, x) {
+    return deck.y + (x - deck.x) * bridgeDeckSlope(deck);
+  }
+  function mapBridgeDeckAt(map, x) {
+    var _a3;
+    if (!((_a3 = map.bridges) == null ? void 0 : _a3.length)) return;
+    for (const bridge of map.bridges) {
+      for (const deck of bridge.decks) if (x >= deck.x && x <= deck.endX) return deck;
+    }
+    return void 0;
+  }
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function() {
@@ -2604,6 +2618,8 @@
       coins: [],
       animals: [],
       ramps: [],
+      bridges: [],
+      lastBridgeZone: -1,
       lastAnimalX: -1e9,
       previousBeat: null,
       quietBeats: 0,
@@ -2681,9 +2697,9 @@
       }
     }
   }
-  function placeFlightCoin(m, launch, speed, vy, x) {
+  function placeFlightCoin(m, launch, speed, vy, x, startY = mapGroundY(m, launch)) {
     const t2 = (x - launch) / speed;
-    const wheelY = mapGroundY(m, launch) + vy * t2 + 0.5 * GRAVITY * t2 * t2;
+    const wheelY = startY + vy * t2 + 0.5 * GRAVITY * t2 * t2;
     m.coins.push({ x, h: Math.max(35, mapGroundY(m, x) - wheelY + 35) });
   }
   function placeRampCoins(m, lip, gapLip) {
@@ -2726,7 +2742,7 @@
       placeFlightCoin(m, launch, speed, vy, x);
     }
   }
-  function mapAddBeat(m) {
+  function mapAddNaturalBeat(m) {
     const meters = (m.x - START_X) / PX_PER_METER;
     const tier = tierIndexForDistance(meters);
     const v = Math.max(speedForDistance(meters), speedForDistance(meters + MAP_LOOKAHEAD_PX / PX_PER_METER));
@@ -2981,6 +2997,74 @@
     }
     placeJumpCoins(m, jumps);
   }
+  function placeBambooBridge(m, meters) {
+    const start = m.x, speed = targetSpeedForDistance(meters);
+    const approachX = start + speed * 0.72;
+    const firstX = approachX + speed * 0.31, firstEnd = approachX + speed * 0.99;
+    const secondX = firstEnd + speed * 0.33, secondEnd = firstEnd + speed * 1.05;
+    const mudX = secondEnd + speed * 0.38;
+    const reserveEnd = mudX + hazardSpacing(speed) + 80;
+    const terrainStart = m.ys.length;
+    const obstacles = m.obstacles.length, coins = m.coins.length, gaps = m.gaps.length;
+    const animals = m.animals.length, ramps = m.ramps.length;
+    while (m.x < reserveEnd) mapAddNaturalBeat(m);
+    m.obstacles.length = obstacles;
+    m.coins.length = coins;
+    m.gaps.length = gaps;
+    m.animals.length = animals;
+    m.ramps.length = ramps;
+    const fromX = start - MAP_STEP, toX = m.x - MAP_STEP, span = toX - fromX;
+    const y0 = m.ys[terrainStart - 1], y1 = m.ys[m.ys.length - 1];
+    const entrySlope = mapSlopeBase(m, fromX), exitSlope = mapSlopeBase(m, toX);
+    const halfBank = 106;
+    for (let i = terrainStart; i < m.ys.length; i++) {
+      const x = m.x0 + i * MAP_STEP;
+      const t2 = (x - fromX) / span, u = 1 - t2;
+      const center = (x - approachX) / halfBank;
+      const bank = Math.abs(center) < 1 ? 28 * (0.5 + 0.5 * Math.cos(center * Math.PI)) : 0;
+      m.ys[i] = y0 * u * u * (1 + 2 * t2) + y1 * t2 * t2 * (3 - 2 * t2) + span * (entrySlope * t2 * u * u - exitSlope * t2 * t2 * u) - bank;
+    }
+    const deck = (x, endX) => ({
+      x,
+      endX,
+      y: mapGroundY(m, x) - 146,
+      endY: mapGroundY(m, endX) - 146
+    });
+    const first = deck(firstX, firstEnd), second = deck(secondX, secondEnd);
+    const vineX = first.x + (first.endX - first.x) * 0.48;
+    m.bridges.push({ approachX, decks: [first, second], vineX, mudX });
+    m.obstacles.push(
+      { k: "vine", x: vineX, hit: false, vineTopY: bridgeDeckY(first, vineX) + 7 },
+      { k: "mud", x: mudX, hit: false }
+    );
+    m.coins.push({ x: approachX, h: 42 });
+    const entryVY = Math.min(0, mapGroundSlope(m, approachX) * speed) - JUMP_VELOCITY;
+    placeFlightCoin(m, approachX, speed, entryVY, approachX + speed * 0.22);
+    for (const deck2 of [first, second]) {
+      if (deck2 === second) {
+        const launch = first.endX - speed * 0.12;
+        const vy = Math.min(0, bridgeDeckSlope(first) * speed) - JUMP_VELOCITY;
+        placeFlightCoin(m, launch, speed, vy, launch + speed * 0.29, bridgeDeckY(first, launch));
+      }
+      for (const t2 of [0.7, 0.88]) {
+        const x = deck2.x + (deck2.endX - deck2.x) * t2;
+        m.coins.push({ x, h: mapGroundY(m, x) - bridgeDeckY(deck2, x) + 35 });
+      }
+    }
+    for (const x of [vineX - 52, vineX, vineX + 52]) m.coins.push({ x, h: 30 });
+    const takeoff = mudX - OBSTACLES.mud.hw - 30 - speed * 0.1;
+    placeFlightCoin(m, takeoff, speed, -JUMP_VELOCITY, mudX);
+  }
+  function mapAddBeat(m) {
+    const meters = (m.x - START_X) / PX_PER_METER;
+    const { zone, index, startM } = zoneAt(meters);
+    if (zone.id === "bamboo" && m.lastBridgeZone !== index && meters >= startM + 155) {
+      m.lastBridgeZone = index;
+      placeBambooBridge(m, meters);
+    } else {
+      mapAddNaturalBeat(m);
+    }
+  }
   function mapEnsure(m, untilX) {
     while (m.x < untilX) mapAddBeat(m);
   }
@@ -2996,6 +3080,7 @@
     m.coins = m.coins.filter(keep);
     m.animals = m.animals.filter(keep);
     m.ramps = m.ramps.filter((r) => r.x + r.len > cut2);
+    m.bridges = m.bridges.filter((bridge) => bridge.mudX + OBSTACLES.mud.hw >= cut2);
     m.gaps = m.gaps.filter((g) => g + GAP_WIDTH_PX > cut2);
   }
   function mapGroundY(m, x) {
@@ -3497,6 +3582,15 @@
     const target = ground - EAGLE_FLY_HEIGHT + Math.sin(time * 3) * 8;
     return y + (target - y) * Math.min(1, dt * 6);
   }
+  function landingBridgeDeck(map, fromX, fromY, x, y) {
+    var _a3;
+    if (!((_a3 = map == null ? void 0 : map.bridges) == null ? void 0 : _a3.length)) return;
+    const deck = mapBridgeDeckAt(map, x);
+    if (!deck || y < bridgeDeckY(deck, x)) return;
+    const start = Math.max(fromX, deck.x);
+    const entryY = start === fromX ? fromY : fromY + (y - fromY) * (start - fromX) / (x - fromX);
+    return entryY <= bridgeDeckY(deck, start) ? deck : void 0;
+  }
   function advanceFlipAngle(angle, turning, dt) {
     if (turning) return angle + FLIP_DEG_PER_SEC * dt;
     if (angle % 360 <= FLIP_SAFE_DEG) return angle;
@@ -3610,6 +3704,7 @@
       const coyote = !this.grounded && !this.jumped && this.airT < COYOTE_SEC;
       if (this.grounded || coyote) {
         this.jumpFromX = this.x;
+        this.bridgeDeck = void 0;
         this.vy = Math.min(0, this.vy) - jv;
         this.grounded = false;
         this.jumped = true;
@@ -3658,6 +3753,7 @@
       this.speedNow += (target - this.speedNow) * Math.min(1, dt * rate);
       const speed = this.falling ? 0 : this.speedNow;
       this.distanceM += speed * dt / PX_PER_METER;
+      const fromX = this.x;
       this.x += speed * dt;
       if (!this.falling) {
         const wasWarned = this.chaser.warned;
@@ -3703,40 +3799,46 @@
         }
       }
       if (this.flying) {
+        this.bridgeDeck = void 0;
         this.y = eagleRideY(this.y, gy, this.time, dt);
         this.vy = 0;
         this.grounded = false;
         this.flipAngle = 0;
       } else if (this.grounded) {
-        if (this.isGapAt(x)) {
+        if (this.bridgeDeck && (x < this.bridgeDeck.x || x > this.bridgeDeck.endX)) this.bridgeDeck = void 0;
+        const surface = this.bridgeDeck ? bridgeDeckY(this.bridgeDeck, x) : gy;
+        if (!this.bridgeDeck && this.isGapAt(x)) {
           this.grounded = false;
           this.falling = true;
           this.fallFromY = gy;
           this.vy = Math.max(0, this.vy);
         } else {
           const free = this.y + (this.vy + GRAVITY * dt) * dt;
-          if (free < gy - 2) {
+          if (free < surface - 2) {
             this.grounded = false;
             this.vy += GRAVITY * dt;
             this.y = free;
           } else {
-            this.vy = (gy - this.y) / dt;
-            this.y = gy;
+            this.vy = (surface - this.y) / dt;
+            this.y = surface;
           }
         }
       } else {
+        const fromY = this.y;
         this.vy += GRAVITY * dt;
         this.y += this.vy * dt;
         if (this.canFlip && !this.falling) {
           this.flipAngle = advanceFlipAngle(this.flipAngle, this.holding && this.holdT >= FLIP_HOLD_SEC, dt);
         }
-        if (!this.falling && this.y >= gy) {
-          const g = this.gapAt(x);
+        const deck = this.falling ? void 0 : landingBridgeDeck(this.map, fromX, fromY, x, this.y);
+        if (!this.falling && (deck || this.y >= gy)) {
+          const g = deck ? null : this.gapAt(x);
           if (g !== null) {
             this.falling = true;
             this.fallFromY = this.groundY(g);
           } else {
-            this.land(gy);
+            this.bridgeDeck = deck;
+            this.land(deck ? bridgeDeckY(deck, x) : gy);
             if (this.jumpBufT > 0 && this.state === "running") {
               this.jump();
               this.holdT = 0;
@@ -3786,6 +3888,7 @@
     }
     resetPose() {
       this.stepRemainder = 0;
+      this.bridgeDeck = void 0;
       this.jumpFromX = null;
       this.y = this.groundY(this.x);
       this.vy = this.groundSlope(this.x) * (this.speedNow || targetSpeedForDistance(this.distanceM));
@@ -3823,9 +3926,10 @@
       return false;
     }
     land(gy) {
-      const impact = Math.max(0, this.vy - this.groundSlope(this.x) * this.speedNow);
+      const slope = this.bridgeDeck ? bridgeDeckSlope(this.bridgeDeck) : this.groundSlope(this.x);
+      const impact = Math.max(0, this.vy - slope * this.speedNow);
       this.y = gy;
-      this.vy = this.groundSlope(this.x) * this.speedNow;
+      this.vy = slope * this.speedNow;
       this.grounded = true;
       this.mount.doubleJumpUsed = false;
       this.jumped = false;
@@ -3904,7 +4008,12 @@
         for (const o of m.obstacles) {
           if (o.hit) continue;
           if (Math.abs(o.x - x) >= OBSTACLES[o.k].hw + halfW) continue;
-          const c = obstacleContact(o.k, this.groundY(o.x) - this.y, this.grounded);
+          if (o.vineTopY !== void 0) {
+            const deck = mapBridgeDeckAt(m, o.x);
+            const top = o.vineTopY + (deck ? (x - o.x) * bridgeDeckSlope(deck) : 0);
+            if (this.y <= top) continue;
+          }
+          const c = obstacleContact(o.k, this.groundY(o.x) - this.y, this.grounded && !this.bridgeDeck);
           if (c === "mud") {
             o.hit = true;
             const slowed = !this.ridingElephant;
@@ -4567,6 +4676,9 @@
   function wheelContact(s, visualAngle) {
     var _a3, _b;
     const center = s.x + s.speedNow * ((_a3 = s.renderAheadSec) != null ? _a3 : 0);
+    if (s.bridgeDeck) {
+      return { angle: Math.atan(bridgeDeckSlope(s.bridgeDeck)), height: bridgeDeckY(s.bridgeDeck, center) - s.y };
+    }
     const reach = PLAYER_ART_SCALE * Math.cos(visualAngle);
     const g = bikeGeometry(s.ridingElephant ? null : (_b = s.bike) == null ? void 0 : _b.id);
     let rearX = center + g.rear * reach, frontX = center + g.front * reach;
@@ -4606,6 +4718,8 @@
       return eagleRideY(s.y, s.groundY(nextX), s.time + SIM_STEP, ahead);
     }
     const x = s.x + s.speedNow * ahead, y = s.y + (s.vy + GRAVITY * SIM_STEP) * ahead;
+    const deck = landingBridgeDeck(s.map, s.x, s.y, x, y);
+    if (deck) return bridgeDeckY(deck, x);
     return s.isGapAt(x) ? y : Math.min(y, s.groundY(x));
   }
   function rideFlip(s) {
@@ -4725,7 +4839,11 @@
       const g = bikeGeometry((_b = s.bike) == null ? void 0 : _b.id);
       for (const [x, y, r] of [[g.rear, -g.tyre, g.tyre], [g.front, -g.tyre, g.tyre], [0, -72, 8]]) {
         const at = ridePoint(corrected, x, y), wx = s.x + s.speedNow * ahead + at.x;
-        if (!s.isGapAt(wx)) sunk = Math.max(sunk, s.y + at.y + r * frame2.size - s.groundY(wx));
+        if (!s.isGapAt(wx)) {
+          const deck = s.bridgeDeck;
+          const floor = deck && wx >= deck.x && wx <= deck.endX ? bridgeDeckY(deck, wx) : s.groundY(wx);
+          sunk = Math.max(sunk, s.y + at.y + r * frame2.size - floor);
+        }
       }
       corrected.y -= Math.min(27, sunk) * ease(ramp(age / 0.13)) * Math.min(1, Math.abs(wrapped(target - angle)) * 2);
       frame2 = corrected;
@@ -5502,11 +5620,11 @@
     a.setFill(`rgba(242,241,219,${(0.04 + steady * 0.08 + burst * 0.09).toFixed(3)})`);
     a.beginPath();
     for (let i = 0; i < winds.length; i++) {
-      const stroke = winds[i], appear = Math.min(1, (3 + steady * 5 + burst * 4 - i) * amount);
+      const stroke2 = winds[i], appear = Math.min(1, (3 + steady * 5 + burst * 4 - i) * amount);
       if (appear <= 0) break;
-      const travel = scroll * stroke.rate + stroke.phase * period;
-      const x = width + 60 - (travel % period + period) % period, y = height * stroke.lane;
-      const len = (15 + steady * 24 + burst * 23) * stroke.size * appear;
+      const travel = scroll * stroke2.rate + stroke2.phase * period;
+      const x = width + 60 - (travel % period + period) % period, y = height * stroke2.lane;
+      const len = (15 + steady * 24 + burst * 23) * stroke2.size * appear;
       a.moveTo(x, y);
       a.lineTo(x + len, y + 0.11 * len);
       a.lineTo(x + len * 0.79, y + 0.087 * len + 1.2 * appear);
@@ -6966,7 +7084,7 @@
     const hasMantle = p.has(mantle);
     p.save();
     p.rotate(-0.51 * fold);
-    function stroke(phase, far) {
+    function stroke2(phase, far) {
       const beat = Math.sin(phase), recovery = 0.5 + 0.5 * Math.cos(phase - 0.32);
       p.save();
       p.translate(far ? -0.4 : -2, -15);
@@ -6988,11 +7106,11 @@
       p.restore();
     }
     p.dim(true);
-    stroke(flap - 0.09, true);
+    stroke2(flap - 0.09, true);
     p.dim(false);
     p.part("eagle-body");
     if (wear === "eagle-band" && p.has("eagle-band")) p.part("eagle-band");
-    stroke(flap, false);
+    stroke2(flap, false);
     p.restore();
     return true;
   }
@@ -7207,7 +7325,7 @@
     };
   }
   function supportPose(s, frame2, motion, pose) {
-    var _a3;
+    var _a3, _b, _c, _d;
     const time = ridePresentationTime(s);
     const ground = s.grounded && !s.falling;
     const pitch = ground ? Math.max(-0.78, Math.min(0.78, turn(frame2.angle))) : 0;
@@ -7225,7 +7343,20 @@
       support.balance += (balance - support.balance) * settle;
       support.load = pose.absorb;
     }
-    return { ...pose, downhill: support.downhill, balance: support.balance, supportPitch: support.pitch };
+    let duck = 0;
+    if (ground && !s.bridgeDeck && !s.flying && ((_b = s.map.bridges) == null ? void 0 : _b.length)) {
+      const x = s.x + s.speedNow * ((_c = s.renderAheadSec) != null ? _c : 0);
+      const vine = s.map.obstacles.find((o) => o.vineTopY !== void 0 && !o.hit && Math.abs(x - o.x) < 150);
+      if (vine) duck = smooth(limit((150 - Math.abs(x - vine.x)) / 105));
+    }
+    return {
+      ...pose,
+      tuck: Math.max(pose.tuck, 0.76 * duck),
+      look: ((_d = pose.look) != null ? _d : 0) * (1 - duck),
+      downhill: support.downhill,
+      balance: support.balance,
+      supportPitch: support.pitch
+    };
   }
   function weightedBrace(brace, amount) {
     if (!brace || amount <= 0) return;
@@ -7631,16 +7762,24 @@
     function footprint(localX, localY, radiusY, width, height, opacity, reach, lead = 0) {
       if (opacity < 0.01) return;
       const at = ridePoint(frame2, localX, localY), wx = center + at.x + lead;
-      const support = bankFootprint(s.map.gaps, wx, width);
+      const footY = s.y + at.y + radiusY;
+      const deck = mapBridgeDeckAt(s.map, wx);
+      let support = bankFootprint(s.map.gaps, wx, width);
+      let y = trackSurface(s, support.x), grade = s.groundSlope(support.x);
+      if (deck && (s.bridgeDeck === deck || footY <= bridgeDeckY(deck, wx) + 2)) {
+        const left = Math.max(deck.x, wx - width), right = Math.min(deck.endX, wx + width);
+        support = { x: (left + right) / 2, half: (right - left) / 2 };
+        y = bridgeDeckY(deck, support.x);
+        grade = bridgeDeckSlope(deck);
+      }
       if (support.half < 1) return;
-      const x = support.x, y = trackSurface(s, x);
-      const clearance = Math.max(0, y - (s.y + at.y + radiusY));
+      const x = support.x, clearance = Math.max(0, y - footY);
       const closeness = 1 - smooth(clearance / reach);
       drawContactShade(
         p,
         screenX + x - center,
         y - cameraY + 1.3,
-        Math.atan(s.groundSlope(x)),
+        Math.atan(grade),
         support.half,
         height + (1 - closeness) * 1.5,
         opacity * closeness * support.half / width
@@ -8403,6 +8542,251 @@
       pigment(deep, 0.83),
       rgba([17, 12, 4], 0.39)
     ];
+  }
+
+  // assets/scripts/bambooBridge.ts
+  function stroke(p, color, width, x, y, endX, endY) {
+    p.setStroke(color, width);
+    p.beginPath();
+    p.moveTo(x, y);
+    p.lineTo(endX, endY);
+    p.stroke();
+  }
+  function bridgeColors(tint) {
+    return {
+      shadow: tint("#454634"),
+      bamboo: tint("#89784b"),
+      light: tint("#c6aa6b"),
+      joint: tint("#675739"),
+      split: tint("#f2d399"),
+      cord: tint("#a68c61"),
+      far: tint("#797957"),
+      top: tint("#bea775"),
+      honey: tint("#ceb47f")
+    };
+  }
+  function pole(p, colors, x, y, endX, endY, width) {
+    const dx = endX - x, dy = endY - y;
+    const length = Math.hypot(dx, dy);
+    if (length < 1) return;
+    p.save();
+    p.translate(x, y);
+    p.rotate(Math.atan2(dy, dx));
+    const r = width / 2;
+    p.setFill(colors.bamboo);
+    p.beginPath();
+    p.moveTo(0, -r);
+    p.lineTo(length, -r * 0.78);
+    p.lineTo(length, r * 0.78);
+    p.lineTo(0, r);
+    p.closePath();
+    p.fill();
+    stroke(p, colors.shadow, 1.1, 0, r - 0.7, length, r * 0.78 - 0.6);
+    stroke(p, colors.light, 0.85, 1, -r + 0.8, length - 1, -r * 0.78 + 0.7);
+    p.setStroke(colors.joint, 1.5);
+    p.beginPath();
+    for (let at = 14; at < length - 2; at += 26) {
+      const radius = r * (1 - 0.22 * at / length);
+      p.moveTo(at - 0.6, -radius);
+      p.quadraticCurveTo(at + 1, 0, at, radius);
+    }
+    p.stroke();
+    p.restore();
+  }
+  function lashing(p, colors, x, y, width) {
+    p.setStroke(colors.joint, 4.7);
+    p.beginPath();
+    p.moveTo(x - width, y + 1);
+    p.lineTo(x + width, y - 1);
+    p.stroke();
+    p.setStroke(colors.cord, 1.1);
+    p.beginPath();
+    for (const offset of [-1.65, 0.35, 2.25]) {
+      p.moveTo(x - width, y + offset + 1);
+      p.quadraticCurveTo(x - 1.4, y + offset + 0.3, x + width, y + offset - 1.25);
+    }
+    p.stroke();
+  }
+  function trestle(p, colors, sim, deck, x) {
+    const surface = bridgeDeckY(deck, x), foot = sim.groundY(x - 6);
+    stroke(p, colors.far, 4.5, x + 8, surface + 5, x + 17, sim.groundY(x + 17) - 5);
+    pole(p, colors, x - 6, foot + 1, x, surface + 4, 6.3);
+    pole(p, colors, x - 1.2, surface + 37, x - 25, bridgeDeckY(deck, x - 25) + 7, 4.5);
+    pole(p, colors, x - 1.2, surface + 37, x + 27, bridgeDeckY(deck, x + 27) + 7, 4.5);
+    lashing(p, colors, x - 1.2, surface + 35, 3.6);
+  }
+  function deckArt(p, sim, deck, colors, brokenLeft) {
+    const length = deck.endX - deck.x, slope = (deck.endY - deck.y) / length;
+    const pierInset = Math.min(44, length * 0.22);
+    const span = length - 2 * pierInset, bays = Math.max(1, Math.ceil(span / 174));
+    const pierAt = (i) => pierInset + span * i / bays + Math.sin(Math.PI * i / bays) * Math.min(38, span * 0.11);
+    for (let i = 0; i <= bays; i++) trestle(p, colors, sim, deck, deck.x + pierAt(i));
+    p.save();
+    p.translate(deck.x, deck.y);
+    p.rotate(Math.atan(slope));
+    const end = Math.hypot(length, deck.endY - deck.y);
+    const left = brokenLeft ? 24 : 12, right = end - (brokenLeft ? 12 : 24);
+    const railBays = Math.max(1, Math.ceil((right - left) / 122));
+    p.setStroke(colors.far, 2.7);
+    p.beginPath();
+    for (let i = 0; i <= railBays; i++) {
+      const x = left + (right - left) * i / railBays;
+      p.moveTo(x, -3.4);
+      p.lineTo(x - 1, -20);
+    }
+    p.stroke();
+    p.setStroke(colors.cord, 1.55);
+    p.beginPath();
+    p.moveTo(left - 1, -18.2);
+    for (let i = 0; i < railBays; i++) {
+      const x = left + (right - left) * i / railBays, next = left + (right - left) * (i + 1) / railBays;
+      p.quadraticCurveTo((x + next) / 2, -10.6, next - 1, -18.2);
+    }
+    p.stroke();
+    const bite = brokenLeft ? 5 : 0, cut2 = brokenLeft ? end : end - 5;
+    pole(p, colors, bite, 6.8, cut2, 6.8, 7);
+    p.setFill(colors.top);
+    p.beginPath();
+    p.moveTo(0, 0);
+    p.lineTo(6, -4.5);
+    p.lineTo(end - 1, -4.5);
+    p.lineTo(end, 0);
+    p.lineTo(end - 0.5, 3.9);
+    p.lineTo(0, 3.9);
+    p.closePath();
+    p.fill();
+    p.setStroke(colors.joint, 0.9);
+    p.beginPath();
+    for (let x = 9; x < end - 2; x += 11) {
+      p.moveTo(x + 3.5, -3.7);
+      p.lineTo(x, 0.3);
+      p.lineTo(x, 3.3);
+    }
+    p.stroke();
+    stroke(p, colors.honey, 0.85, 6, -3.8, end - 2, -3.8);
+    stroke(p, colors.split, 1.25, 1, 0.35, end - 0.9, 0.35);
+    for (let i = 0; i <= bays; i++) lashing(p, colors, pierAt(i) * end / length, 6.4, 4);
+    p.save();
+    p.translate(brokenLeft ? 0 : end, 0);
+    p.scale(brokenLeft ? -1 : 1, 1);
+    p.setFill(colors.bamboo);
+    p.beginPath();
+    p.moveTo(-17, 6);
+    p.lineTo(-10, 7.2);
+    p.lineTo(-1, 18);
+    p.lineTo(-6, 16);
+    p.lineTo(-9, 13);
+    p.lineTo(-7, 22);
+    p.lineTo(-13, 15);
+    p.closePath();
+    p.fill();
+    p.setFill(colors.split);
+    p.beginPath();
+    p.moveTo(-12.6, 7);
+    p.lineTo(-9.7, 8.5);
+    p.lineTo(-2.4, 17.1);
+    p.lineTo(-7.3, 14);
+    p.closePath();
+    p.moveTo(-12.8, 10.1);
+    p.lineTo(-10.1, 12);
+    p.lineTo(-7.7, 19.8);
+    p.closePath();
+    p.fill();
+    p.setFill(colors.light);
+    p.beginPath();
+    p.moveTo(-11.5, 3.4);
+    p.lineTo(2.7, 4.6);
+    p.lineTo(-2.2, 5.8);
+    p.lineTo(1.4, 9.2);
+    p.lineTo(-9.4, 7.4);
+    p.closePath();
+    p.fill();
+    p.setFill(colors.split);
+    p.beginPath();
+    p.ellipse(-2.7, 6.9, 2.2, 3.4, 0);
+    p.fill();
+    p.setFill(colors.joint);
+    p.beginPath();
+    p.ellipse(-2.7, 7.1, 1.2, 2.1, 0);
+    p.fill();
+    for (const [color, width] of [[colors.shadow, 2.8], [colors.cord, 1.55]]) {
+      p.setStroke(color, width);
+      p.beginPath();
+      p.moveTo(-23, -18);
+      p.quadraticCurveTo(-18, -12, -17, -3);
+      p.quadraticCurveTo(-19, 5, -16.5, 9);
+      p.quadraticCurveTo(-10, 14, -14.3, 21);
+      p.quadraticCurveTo(-16.8, 26, -12, 28.4);
+      p.stroke();
+    }
+    stroke(p, colors.light, 0.9, -12.3, 27.4, -10.7, 31.1);
+    stroke(p, colors.light, 0.8, -12.3, 27.4, -14, 30.7);
+    p.restore();
+    p.restore();
+  }
+  function approachMat(p, sim, lip, colors) {
+    const start = lip - 59;
+    p.setFill(colors.joint);
+    p.beginPath();
+    p.moveTo(start, sim.groundY(start));
+    for (let x = start + 3; x <= lip; x += 3) p.lineTo(x, sim.groundY(x));
+    p.lineTo(lip, sim.groundY(lip));
+    p.lineTo(lip - 2, sim.groundY(lip - 2) + 5);
+    for (let x = lip - 5; x > start; x -= 3) p.lineTo(x, sim.groundY(x) + 4);
+    p.closePath();
+    p.fill();
+    p.setStroke(colors.honey, 2.2);
+    p.beginPath();
+    for (let x = start + 3; x < lip - 1; x += 6.4) {
+      const y = sim.groundY(x);
+      p.moveTo(x, y + 2.9);
+      p.lineTo(x + 2.7, sim.groundY(x + 2.7) + 0.6);
+    }
+    p.stroke();
+    stroke(p, colors.light, 1.1, lip - 5, sim.groundY(lip - 5), lip, sim.groundY(lip));
+  }
+  function drawBambooBridges(p, sim, left, right, tint) {
+    var _a3;
+    for (const bridge of (_a3 = sim.map.bridges) != null ? _a3 : []) {
+      if (bridge.decks[1].endX + 16 < left || bridge.approachX - 59 > right) continue;
+      const colors = bridgeColors(tint);
+      if (bridge.approachX >= left && bridge.approachX - 59 <= right) approachMat(p, sim, bridge.approachX, colors);
+      for (let i = 0; i < bridge.decks.length; i++) {
+        const deck = bridge.decks[i];
+        if (deck.endX + 16 >= left && deck.x - 16 <= right) deckArt(p, sim, deck, colors, i === 1);
+      }
+    }
+  }
+  function drawBridgeVines(p, x, top, bottom, time, tint) {
+    const length = bottom - top;
+    if (length <= 0) return;
+    const shadow = tint("#374c31"), green = tint("#749245"), sunlight = tint("#bcbd6c");
+    function leaf(baseX, baseY, reach, drop) {
+      p.setFill(green);
+      p.setStroke(shadow, 0.9);
+      p.beginPath();
+      p.moveTo(baseX, baseY);
+      p.quadraticCurveTo(baseX + reach * 0.63, baseY - 2, baseX + reach, baseY + drop);
+      p.quadraticCurveTo(baseX + reach * 0.29, baseY + drop + 2, baseX, baseY);
+      p.closePath();
+      p.fill();
+      p.stroke();
+      stroke(p, sunlight, 0.8, baseX + 0.5, baseY + 0.6, baseX + reach * 0.73, baseY + drop * 0.65);
+    }
+    for (let i = -2; i <= 2; i++) {
+      const root2 = x + i * 8, end = top + length * (1 - 0.14 * Math.abs(i));
+      const sway = Math.sin(time * 1.65 + i * 0.7) * Math.min(3.2, length * 0.075);
+      const bend = i % 2 === 0 ? -5 : 5, mid = (top + end) * 0.5;
+      p.setStroke(shadow, 2.1);
+      p.beginPath();
+      p.moveTo(root2, top);
+      p.quadraticCurveTo(root2 + bend, mid - 5, root2 + 1, mid + 2);
+      p.quadraticCurveTo(root2 - bend * 0.5 + sway, end - 5, root2 + sway, end);
+      p.stroke();
+      leaf(root2 + bend * 0.37, top + (end - top) * 0.27, bend * 1.9, -2 + i * 0.5);
+      leaf(root2 + 1, mid + 1, -bend * 2, 5.6);
+      if (i % 2 === 0) leaf(root2 - bend * 0.21 + sway * 0.6, end - 9, bend * 1.25, 4.6);
+    }
   }
 
   // assets/scripts/trailRamp.ts
@@ -9294,11 +9678,11 @@
     if (at && drySurface(s, at.x)) return soilChip("roll", false, 0.12, 0, at.x, at.floor, s.groundSlope(at.x), Math.random);
   }
   var wetCrossings = [[-0.94, -0.71, -0.16, 0.44], [-0.86, -0.21, 0.36, 0.82]];
-  function wetStroke(s, zone, front, stroke, x, ground, room, impact) {
+  function wetStroke(s, zone, front, stroke2, x, ground, room, impact) {
     const slope = s.groundSlope(x), paddy = zone === "terraces";
-    const lead = stroke === 0 && front, elephant = s.ridingElephant;
-    let material = paddy && stroke % 2 === 0 ? "water" : "mud";
-    let variant = lead ? 4 : stroke, r, vx = 0, vy = 0, grav = 0, vr = 0, life;
+    const lead = stroke2 === 0 && front, elephant = s.ridingElephant;
+    let material = paddy && stroke2 % 2 === 0 ? "water" : "mud";
+    let variant = lead ? 4 : stroke2, r, vx = 0, vy = 0, grav = 0, vr = 0, life;
     if (impact > 0) {
       material = paddy ? "water" : "mud";
       variant = (elephant ? 6 : 4) + (front ? 0 : 1);
@@ -9308,14 +9692,14 @@
       vy = vx * slope - lift;
       grav = 1110;
       life = 0.26 + 0.13 * impact;
-    } else if (stroke === 2) {
+    } else if (stroke2 === 2) {
       material = paddy ? "water-ring" : "wet-print";
       variant = elephant ? 1 : 0;
       r = Math.min(room * 0.78, elephant ? 11 : 13);
       life = paddy ? 0.37 : 0.46;
     } else {
-      const size = front && stroke < 2 ? 6 + Math.random() * 2.4 : 2.6 + Math.random() * 2.8;
-      r = size * (paddy && stroke % 2 === 0 ? 0.86 : 1) * (lead ? 1.04 : front ? 0.88 : 0.76);
+      const size = front && stroke2 < 2 ? 6 + Math.random() * 2.4 : 2.6 + Math.random() * 2.8;
+      r = size * (paddy && stroke2 % 2 === 0 ? 0.86 : 1) * (lead ? 1.04 : front ? 0.88 : 0.76);
       vx = s.speedNow * (front ? lead ? 1.24 : 0.88 : -0.2) + (Math.random() - 0.3) * 30;
       vy = vx * slope - (lead ? 136 : front ? 106 : 95) - size * (elephant ? 11 : 8);
       grav = lead ? 820 : 785;
@@ -9391,9 +9775,9 @@
         const marks = wetCrossings[pair], first = this.stages[pair];
         while (this.stages[pair] < marks.length && position >= marks[this.stages[pair]]) this.stages[pair]++;
         if (this.stages[pair] === first) continue;
-        const stroke = this.stages[pair] - 1, room = half - Math.abs(x - this.center);
-        if (!loaded && stroke === 2 && room < 3) continue;
-        particles.push(wetStroke(s, this.zone, front, stroke, x, floor, room, loaded ? this.impact : 0));
+        const stroke2 = this.stages[pair] - 1, room = half - Math.abs(x - this.center);
+        if (!loaded && stroke2 === 2 && room < 3) continue;
+        particles.push(wetStroke(s, this.zone, front, stroke2, x, floor, room, loaded ? this.impact : 0));
         if (loaded) this.loaded[pair] = true;
       }
       return this.stages[0] < 4 || this.stages[1] < 4;
@@ -10387,6 +10771,7 @@
       const p = this.pen;
       p.save();
       p.translate(-this.scrollX, -this.camY);
+      drawBambooBridges(this.art, s, this.vx0, this.vx1, (c) => this.tc(c));
       for (const ramp2 of s.map.ramps) {
         if (ramp2.x + ramp2.len < this.vx0 || ramp2.x > this.vx1) continue;
         drawTrailRamp(this.art, s, ramp2, (c) => this.tc(c));
@@ -10444,6 +10829,7 @@
       const vis = (x) => x > this.vx0 - 80 && x < this.vx1 + 80;
       for (const o of s.map.obstacles) {
         if (o.hit && o.k !== "mud" || !vis(o.x)) continue;
+        if (o.vineTopY !== void 0) continue;
         const charging = o.k === "boar" && boarIsCharging(o.x, s.x);
         const worldX = charging ? boarXAfter(o.x, s.renderAheadSec) : o.x;
         const x = this.SX(worldX), y = this.SY(s.groundY(worldX)), tilt = Math.atan(s.groundSlope(worldX));
@@ -10574,17 +10960,21 @@
       p.blobs([[-20, top - 34, 16, 10], [30, top - 36, 14, 9]], "#3f9a4a");
     }
     drawVines(m) {
-      var _a3;
+      var _a3, _b;
       const p = this.pen;
       for (const o of m.obstacles) {
         if (o.k !== "vine" || o.hit) continue;
         const x = this.SX(o.x);
         if (o.x < this.vx0 - 80 || o.x > this.vx1 + 80) continue;
         const y = this.SY(mapGroundY(m, o.x)), top = y - VINE_CLEARANCE - 64, bottom = y - VINE_CLEARANCE;
+        if (o.vineTopY !== void 0) {
+          drawBridgeVines(this.art, x, this.SY(o.vineTopY), bottom, ((_a3 = this.motionPreference) == null ? void 0 : _a3.matches) ? 0 : this.time, (c) => this.tc(c));
+          continue;
+        }
         if (this.sprites.has("ob-vine")) {
           const tint = this.sprites.tint, rim = this.tod.night * (1 - obstacleNightShade("ob-vine"));
           this.sprites.tint = [tint[0] + (255 - tint[0]) * rim, tint[1] + (255 - tint[1]) * rim, tint[2] + (255 - tint[2]) * rim];
-          visitHangingVines(o.x, this.time, !!((_a3 = this.motionPreference) == null ? void 0 : _a3.matches), (dx, dy, angle, sx, sy) => {
+          visitHangingVines(o.x, this.time, !!((_b = this.motionPreference) == null ? void 0 : _b.matches), (dx, dy, angle, sx, sy) => {
             this.sprites.save();
             this.sprites.translate(x + dx, y + dy);
             this.sprites.rotate(angle);
@@ -10854,7 +11244,7 @@
     for (const obstacle of sim.map.obstacles) {
       if (obstacle.hit || obstacle.x < sim.x + 16 || obstacle.x > front) continue;
       front = obstacle.x;
-      key2 = obstacle.k === "vine" ? "vine" : "";
+      key2 = obstacle.k === "vine" && obstacle.vineTopY === void 0 ? "vine" : "";
       item = obstacle;
     }
     for (const lip of sim.map.gaps) {

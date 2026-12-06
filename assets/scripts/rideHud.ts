@@ -15,7 +15,7 @@ export function nearestTrailHint(sim: GameSim, seen: Record<string, number>, sho
     for (const obstacle of sim.map.obstacles) {
         if (obstacle.hit || obstacle.x < sim.x + 16 || obstacle.x > front) continue;
         front = obstacle.x;
-        key = obstacle.k === 'vine' ? 'vine' : '';
+        key = obstacle.k === 'vine' && obstacle.vineTopY === undefined ? 'vine' : '';
         item = obstacle;
     }
     for (const lip of sim.map.gaps) {
