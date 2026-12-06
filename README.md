@@ -58,7 +58,7 @@ tests/
 
 ## 界面语言
 
-中文、泰文和英文文案分别在 `assets/scripts/lang/zh.ts`、`th.ts` 和 `en.ts`。用 `t('key')` 取文案。泰语和中文设备自动使用相应语言，其他设备使用英文。两个浏览器入口都支持 `?lang=en`、`?lang=th` 和 `?lang=zh`。固定语言的构建可修改 `i18n.ts` 中的 `DEFAULT_LANG`。修改文案后运行 `npm run build:art`、`npm run build:sim` 和 `npm run build:cocos-preview` 更新入口。
+游戏提供泰语和英语，翻译分别在 `assets/scripts/lang/th.ts` 和 `en.ts`。首次进入默认泰语，玩家在首页选择后会记住偏好。调试网页和 Cocos 预览可使用 `?lang=th` 或 `?lang=en` 临时指定语言。用 `t('key')` 获取文案；修改语言表后运行 `npm run build:art`、`npm run build:sim` 和 `npm run build:cocos-preview`。
 
 ## 锁定规则（改代码前先看）
 
@@ -96,7 +96,7 @@ tests/
    - 构建后检查原生包解压体积，预算 **≤ 30MB**，包括风景、贴图与配乐。
    - 必须接 TikTok Login（`TikTokMinis.login()`，`GameManager` 启动时已调用；失败不拦着玩）。
    - 广告用 `TTMinis.game.createRewardedVideoAd` → `show()` → `onClose({ isEnded })`（已按官方文档封装，上线前再对一遍最新签名）。不在 TikTok 里运行时按“看完”处理，方便调试。
-   - 当前界面支持中文、泰文和英文。
+   - 首次进入显示泰语；在首页切换为英语后重新打开，检查所选语言是否保留。
    - 在 DevTool 和真机 TikTok App 里都验证过。
    - 不能直接传 HTML / 网页包（2026-08-28 起 HTML 已停接）。
 

@@ -3,14 +3,15 @@ import { GameManager } from '../../assets/scripts/GameManager';
 import { SaveData } from '../../assets/scripts/SaveData';
 import { newWallet } from '../../assets/scripts/core';
 import { mountAnimal } from '../../assets/scripts/Animals';
-import { bikeName, setLang, t } from '../../assets/scripts/i18n';
+import { bikeName, getLang, LANGUAGE_KEY, setLang, t } from '../../assets/scripts/i18n';
 import { Label, mockScreen, Node, resizeScreen, touch, UITransform } from './cc-mock';
 
 export function checkLandscapeLayout(): void {
     const app = new Node('LayoutTest');
     const gm = app.addComponent(GameManager);
     gm.fixedSeed = 947;
-    gm.languageOverride = 'th';
+    const savedLanguage = localStorage.getItem(LANGUAGE_KEY);
+    localStorage.removeItem(LANGUAGE_KEY);
     SaveData.save({ ...newWallet(), coins: 2000 });
     const notch = { left: 44, right: 26, top: 0, bottom: 12 };
     resizeScreen(845, 390, notch);
@@ -38,6 +39,20 @@ export function checkLandscapeLayout(): void {
 
     try {
         assertControlsFit(notch.left, notch.right, notch.bottom);
+        assert.equal(getLang(), 'th', 'fresh players start in Thai');
+        const originalWallet = localStorage.getItem('jungle-moto-save-v1');
+        const thaiTitle = t('game.title');
+        const visibleText = () => nodes(app).map(n => n.getComponent<Label>(Label)?.string);
+        for (const lang of ['en','th','en'] as const) {
+            tap(t('language.' + lang));
+            assert.equal(getLang(), lang);
+            assert.equal(localStorage.getItem(LANGUAGE_KEY), lang);
+            assert.ok(visibleText().includes(t('game.title')));
+            assert.ok(visibleText().includes(t('dailyTasks.title')));
+            assert.equal(visibleText().includes(thaiTitle), lang === 'th');
+            assert.equal(localStorage.getItem('jungle-moto-save-v1'), originalWallet);
+            assertControlsFit(notch.left, notch.right, notch.bottom);
+        }
         tap(t('menu.garage'));
         tap(t('tab.pet'));
         const petCards = () => nodes(app).filter(n => n.name === 'btn' && n.children[0].getComponent<Label>(Label)!.string.includes('\n'));
@@ -89,16 +104,19 @@ export function checkLandscapeLayout(): void {
             const width = label.node.getComponent<UITransform>(UITransform)!.width * scale;
             assert.ok(x + width + 8 * scale < mockScreen.width - inset, 'the complete crew stays inside the safe area');
         }
-        for (const lang of ['zh','th','en'] as const) {
+        for (const lang of ['th','en'] as const) {
             setLang(lang); resizeScreen(667,375,notch);
             checkCrewStatus([t('hud.catJump'),t('hud.dogGuard'),t('animal.eagle')].join(' · '), notch.right);
         }
         crew.mount = mountAnimal(crew.mount,'elephant');
-        for (const lang of ['zh','th','en'] as const) {
+        for (const lang of ['th','en'] as const) {
             setLang(lang); resizeScreen(800,600);
             checkCrewStatus([t('hud.rideElephant'),t('animal.cat'),t('animal.dog'),t('animal.eagle')].join(' · '), 0);
         }
     } finally {
-        gm.onDestroy(); setLang('zh'); resizeScreen(1280, 720);
+        gm.onDestroy(); resizeScreen(1280, 720);
+        if (savedLanguage !== null) localStorage.setItem(LANGUAGE_KEY, savedLanguage);
+        else localStorage.removeItem(LANGUAGE_KEY);
+        setLang('th');
     }
 }

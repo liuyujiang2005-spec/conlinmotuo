@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import './build-gallery.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Keep the title as a progressive JPEG so it begins painting while the road assets download.
@@ -22,16 +23,16 @@ const preloads = Object.keys(openingPaint).map(hostedImage);
 
 // A readable, tappable title precedes the simulation download on a slow connection.
 const languages = await build({ entryPoints: [path.join(root, 'assets/scripts/i18n.ts')], bundle: true, write: false, format: 'esm' });
-const { DEFAULT_LANG, LANGS } = await import('data:text/javascript;base64,' + Buffer.from(languages.outputFiles[0].contents).toString('base64'));
-const titleKeys = ['proto.pageTitle', 'game.title', 'game.titleThai', 'game.titleEn', 'menu.location', 'menu.ride', 'menu.garage',
+const { LANGS } = await import('data:text/javascript;base64,' + Buffer.from(languages.outputFiles[0].contents).toString('base64'));
+const titleKeys = ['proto.pageTitle', 'game.title', 'language.label', 'language.th', 'language.en', 'menu.location', 'menu.ride', 'menu.garage',
     'menu.keys', 'menu.controls', 'menu.preparing'];
 const titleCopy = Object.fromEntries(Object.entries(LANGS).map(([lang, table]) =>
     [lang, Object.fromEntries(titleKeys.map(key => [key, table[key]]))]));
-const trailheadPack = { defaultLang: DEFAULT_LANG, copy: titleCopy, preloads };
+const trailheadPack = { copy: titleCopy, preloads };
 await build({
     stdin: {
-        contents: `import { resolveLanguage } from './assets/scripts/i18n';
-            window.JMTrailhead = { ...${JSON.stringify(trailheadPack)}, resolveLanguage };
+        contents: `import { readLanguage, saveLanguage } from './assets/scripts/i18n';
+            window.JMTrailhead = { ...${JSON.stringify(trailheadPack)}, readLanguage, saveLanguage };
             window.dispatchEvent(new Event('trailhead-copy'));`,
         resolveDir: root,
     },

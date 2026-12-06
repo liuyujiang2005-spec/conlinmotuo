@@ -40,7 +40,7 @@ export function registerRideActorChecks(check, art) {
     check('the one cat control hint waits for a visible airtime and stays retired across pickups and runs', () => {
         const previous = art.getLang();
         try {
-            for (const [lang, space] of [['zh','空格'], ['th','สเปซบาร์']]) {
+            for (const [lang, space] of [['en','Space'], ['th','สเปซบาร์']]) {
                 art.setLang(lang);
                 const s = new art.GameSim({seed:6});
                 const learned = {jumped:false, flipped:false};

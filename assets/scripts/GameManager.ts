@@ -16,7 +16,7 @@ import { resetStone } from './rollingStone';
 import { resetRideCamera } from './rideCamera';
 import { Pen, PenArt } from './Pen';
 import { SpritePainter } from './SpritePainter';
-import { bikeName, cosmeticFullName, cosmeticName, getLang, resolveLanguage, setLang, t, tierName, tPlain, zoneName } from './i18n';
+import { bikeName, cosmeticFullName, cosmeticName, getLang, readLanguage, saveLanguage, setLang, t, tierName, tPlain, zoneName, type Lang } from './i18n';
 import { ART_PARTS } from './artParts';
 import { garageAnimal, garageMotor, garageSurface, garageTrack, garageValley } from './garageArt';
 import { rigBike, rigCat, rigDog, rigEagle, rigElephant, rigRider } from './rig';
@@ -47,6 +47,7 @@ export class GameManager extends Component {
     /** A selected route, including route zero, takes priority over the editor's random default. */
     public selectedSeed?: number;
     public languageOverride?: string;
+    public onLanguageSelected?: () => void;
 
     private readonly rideInput = new RideInputClock();
     private lastRunX = 0;
@@ -169,7 +170,7 @@ export class GameManager extends Component {
 
     // ------------------------------------------------------------ 生命周期
     onLoad(): void {
-        setLang(resolveLanguage(sys.languageCode, this.languageOverride));
+        setLang(readLanguage(sys.localStorage, this.languageOverride));
         this.wallet = SaveData.load();
         this.trials = new BikeTrials(sys.localStorage);
         this.daily = new DailyChallenges(this.wallet, wallet => SaveData.save(wallet), undefined, SaveData.persistence);
@@ -305,12 +306,7 @@ export class GameManager extends Component {
             move(this.hud.coins.node, shift); move(this.soundButton.node.parent!, shift);
             move(this.pauseButton.node.parent!, shift); move(this.controlGuard, shift);
             this.hudPen.W = this.toastPen.W = this.overPen.W = this.W;
-            this.menuPanel.destroyAllChildren(); this.trailhead.destroyAllChildren();
-            this.previewNode = null; this.menuCoinIcon = null; this.dailyVersion = '';
-            this.buildMenu(this.menuPanel); this.buildTrailhead(this.trailhead);
-            this.trailRecord.string = this.best ? t('menu.record', { n: this.best }) : '';
-            if (this.menuPanel.active) this.refreshShop();
-            if (this.state === 'menu') this.refreshDailyBoard();
+            this.rebuildMenus();
             if (this.toastLabel.string) this.drawToast();
         } else this.updateCover();
         if (Math.abs(worldW - oldWorldW) > 0.05 && (this.state === 'paused' || this.state === 'over')) this.view.draw(this.sim, []);
@@ -949,6 +945,30 @@ export class GameManager extends Component {
         });
     }
 
+    private rebuildMenus(): void {
+        this.menuPanel.destroyAllChildren(); this.trailhead.destroyAllChildren();
+        this.previewNode = null; this.menuCoinIcon = null; this.dailyVersion = '';
+        this.buildMenu(this.menuPanel); this.buildTrailhead(this.trailhead);
+        this.trailRecord.string = this.best ? t('menu.record', { n: this.best }) : '';
+        if (this.menuPanel.active) this.refreshShop();
+        if (this.state === 'menu') this.refreshDailyBoard();
+    }
+
+    private chooseLanguage(lang: Lang): void {
+        const changed = getLang() !== lang;
+        saveLanguage(sys.localStorage, lang);
+        this.languageOverride = undefined;
+        if (changed) {
+            setLang(lang);
+            this.rebuildMenus();
+            this.overPanel.destroyAllChildren(); this.overArt = null; this.buildOver(this.overPanel);
+            this.confirmPanel.destroyAllChildren(); this.buildConfirm(this.confirmPanel);
+            this.pausePanel.destroyAllChildren(); this.buildPause(this.pausePanel);
+            this.toastLabel.string = ''; this.toastT = 0; this.drawToast();
+        }
+        this.onLanguageSelected?.();
+    }
+
     private buildTrailhead(panel = this.panel('Trailhead')): void {
         this.trailhead = panel;
         const pic = makeNode('TrailheadArt', panel);
@@ -959,7 +979,16 @@ export class GameManager extends Component {
         this.label(panel, t('menu.location'), 16, x, 134, '#f7daa2', 'left');
         const title = this.label(panel, t('game.title'), Math.min(72, this.W * 0.077), x - 3, 198, '#fff2ce', 'left');
         this.fitLabel(title, Math.min(this.W - x * 2, 550));
-        this.label(panel, t(getLang() === 'th' ? 'game.titleEn' : 'game.titleThai'), 28, x, 257, '#e1c385', 'left');
+        const right = this.W - 20;
+        const picker = new Pen(makeNode('LanguageBackground', panel).addComponent(Graphics));
+        picker.W = this.W; picker.H = this.H; picker.fill = 'rgba(21,47,38,.94)';
+        picker.roundRect(right - 285, 13, 289, 52, 20); picker.doFill();
+        this.fitLabel(this.label(panel, t('language.label'), 15, right - 205, 39, '#fff2ce', 'right'), 70);
+        for (const [i, lang] of (['th', 'en'] as const).entries()) {
+            const active = getLang() === lang;
+            this.button(panel, t('language.' + lang), right - 147 + i * 100, 39, 94, 44,
+                active ? '#f6bf60' : '#254238', active ? '#302919' : '#fff2d4', () => this.chooseLanguage(lang));
+        }
         this.button(panel, '▶  ' + t('menu.ride'), x + 75, 343, 150, 54, '#f6bf60', '#302919', () => this.startRun());
         this.button(panel, t('menu.garage'), x + 215, 343, 104, 54, '#345246', '#fff2d4', () => this.showMenu(true));
         this.label(panel, t(this.keyboardHints ? 'menu.keys' : 'menu.controls'), 15, x, 396, '#f0e8d1', 'left');
@@ -1208,8 +1237,8 @@ export class GameManager extends Component {
         actors.begin(); this.view.drawPostcardRider(actors, this.sim); actors.end();
     }
 
-    private buildOver(): void {
-        const o = this.overPanel = this.panel('Over');
+    private buildOver(o = this.panel('Over')): void {
+        this.overPanel = o;
         const cx = this.W / 2;
         // 实际区域与骑手插画、大号里程及下一辆车的金币进度。
         const cardNode = makeNode('card', o);
@@ -1247,8 +1276,8 @@ export class GameManager extends Component {
     }
 
     /** 购买确认框: 点没买的东西先弹这个, 点“购买”才真的扣金币。 */
-    private buildConfirm(): void {
-        const p = this.confirmPanel = this.panel('Confirm');
+    private buildConfirm(p = this.panel('Confirm')): void {
+        this.confirmPanel = p;
         const cx = this.W / 2, top = 150, w = 380, h = 230;
         const card = new Pen(makeNode('card', p).addComponent(Graphics)); card.W = this.W; card.H = this.H;
         card.fill = 'rgba(0,0,0,.25)'; card.roundRect(cx - w / 2 + 4, top + 6, w, h, 12); card.doFill();
@@ -1278,8 +1307,8 @@ export class GameManager extends Component {
         this.confirmPanel.active = true;
     }
 
-    private buildPause(): void {
-        const p = this.pausePanel = this.panel('Pause');
+    private buildPause(p = this.panel('Pause')): void {
+        this.pausePanel = p;
         const cx = this.W / 2;
         // 暂停时保留这一局的区域、里程和金币。
         const card = new Pen(makeNode('card', p).addComponent(Graphics)); card.W = this.W; card.H = this.H;

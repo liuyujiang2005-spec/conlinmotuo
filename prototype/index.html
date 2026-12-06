@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -32,7 +32,7 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
 </script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0d2b16; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #fff; }
+  body { background: #0d2b16; font-family: system-ui, -apple-system, "Thonburi", "Leelawadee UI", sans-serif; color: #fff; }
   html, body { height: 100%; overflow: hidden; }
   /* 游戏画面按 16:9 铺满整个窗口（不再限制 960 宽） */
   #wrap { height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -198,10 +198,10 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
 </head>
 <body>
 <div id="wrap">
-  <h1><span data-i18n="game.titleThai"></span> <small data-i18n="proto.h1"></small></h1>
+  <h1 data-i18n="game.title"></h1>
   <div id="note" data-i18n="proto.note"></div>
   <div id="stage">
-    <canvas id="game" width="960" height="540" tabindex="-1"></canvas>
+    <canvas id="game" width="960" height="540" tabindex="-1" data-i18n-aria="game.title"></canvas>
     <div id="hud"><div class="trail-meter"><div class="run-count"><b id="hudDist">0</b><small data-i18n="hud.unit"></small></div><small id="hudPlace"></small></div><span id="hudCoins"><i class="coin"></i><b id="hudCoinsN">0</b></span><span id="hudBest"></span></div>
     <div id="companionHud" hidden></div>
     <div id="chaserLabel"><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" style="vertical-align:-0.25em" aria-hidden="true"><path d="M3 15q-1-6 5-9 5-3 10 0 5 4 3 10-2 5-9 5-8 0-9-6z" fill="#8f887a" stroke="#2b1b10" stroke-width="1.6"/><path d="M8 10l3 3 3-4M11 13l0 4" fill="none" stroke="#2b1b10" stroke-width="1.2" stroke-linecap="round"/><path d="M10 5.6q4-1 7 1" fill="none" stroke="#6f9440" stroke-width="2.4" stroke-linecap="round"/></svg> <span data-i18n="hud.chaser"></span></div>
@@ -230,7 +230,6 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
         <div class="trail-copy">
           <p class="trail-place"><svg viewBox="0 0 20 24" width="14" height="18" aria-hidden="true"><path d="M10 22s7-8.1 7-13.3a7 7 0 0 0-14 0C3 13.9 10 22 10 22Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="8.7" r="2.4" fill="currentColor"/></svg><span data-i18n="menu.location"></span></p>
           <h2 id="trailTitle" data-i18n="game.title"></h2>
-          <div class="trail-thai" lang="th" data-i18n="game.titleThai"></div>
           <div class="trail-buttons">
             <button class="trail-action" id="startBtn"><span class="play-arrow" aria-hidden="true"></span><span data-i18n="menu.ride"></span></button>
             <button class="trail-secondary" id="garageBtn" data-i18n="menu.garage"></button>
@@ -245,6 +244,10 @@ const artSource = (location.protocol === 'file:' ? loadEmbeddedArt() : loadArtSc
             </div>
             <ul id="dailyList"></ul>
           </section>
+        </div>
+        <div id="languageChoice" role="group" data-i18n-aria="language.label">
+          <button type="button" lang="th" data-lang="th" data-i18n="language.th" aria-pressed="true" disabled></button>
+          <button type="button" lang="en" data-lang="en" data-i18n="language.en" aria-pressed="false" disabled></button>
         </div>
         <div class="trail-record" id="trailRecord" hidden></div>
       </section>
@@ -348,24 +351,48 @@ function prepareQueuedMusic() {
   try { if (localStorage.getItem('jungle-moto-muted') === 'true') return; } catch { /* storage unavailable */ }
   unlockRideEffectsContext();
 }
-function selectTitleLanguage(language) {
-  document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;
-  const subtitle = document.querySelector('.trail-thai');
-  subtitle.dataset.i18n = language === 'th' ? 'game.titleEn' : 'game.titleThai';
-  subtitle.lang = language === 'th' ? 'en' : 'th';
+// This picker works before the simulation has downloaded.
+let gameStorage;
+try { gameStorage = window.localStorage; } catch { /* Private browsing can disable storage. */ }
+const previewLanguage = new URLSearchParams(location.search).get('lang');
+let chosenLanguage, changeGameLanguage;
+const languageChoice = document.getElementById('languageChoice');
+function markLanguage(language, groupName) {
+  document.documentElement.lang = language;
+  languageChoice.setAttribute('aria-label', groupName);
+  for (const button of languageChoice.querySelectorAll('button')) {
+    button.disabled = false;
+    button.setAttribute('aria-pressed', String(button.dataset.lang === language));
+  }
 }
 function paintTrailheadCopy() {
   const pack = window.JMTrailhead;
   if (!pack) return;
-  const requested = new URLSearchParams(location.search).get('lang');
-  const language = pack.resolveLanguage(navigator.language, requested);
+  const language = pack.readLanguage(gameStorage, chosenLanguage ?? previewLanguage);
   const copy = pack.copy[language];
-  selectTitleLanguage(language);
+  markLanguage(language, copy['language.label']);
   document.title = copy['proto.pageTitle'];
-  for (const el of document.querySelectorAll('#trailhead [data-i18n]')) el.textContent = copy[el.dataset.i18n];
+  for (const el of document.querySelectorAll('#trailhead [data-i18n]')) {
+    if (copy[el.dataset.i18n] !== undefined) el.textContent = copy[el.dataset.i18n];
+  }
   document.getElementById('trailControls').textContent = copy[keyboardHints ? 'menu.keys' : 'menu.controls'];
   if (earlyMenuChoice === 'startBtn') document.querySelector('#startBtn [data-i18n]').textContent = copy['menu.preparing'];
 }
+languageChoice.onclick = event => {
+  const button = event.target.closest('button[data-lang]');
+  const api = window.JMSim || window.JMTrailhead;
+  if (!button || !api) return;
+  chosenLanguage = button.dataset.lang;
+  api.saveLanguage(gameStorage, chosenLanguage);
+  if (previewLanguage !== null) {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    try { history.replaceState(history.state, '', url); }
+    catch { /* Some file viewers disallow history edits. */ }
+  }
+  if (changeGameLanguage) changeGameLanguage(chosenLanguage);
+  else paintTrailheadCopy();
+};
 function selectEarlyMenu(event) {
   earlyMenuChoice = event.currentTarget.id;
   if (earlyMenuChoice === 'startBtn') prepareQueuedMusic();
@@ -390,8 +417,7 @@ document.getElementById('garageBtn').onclick = selectEarlyMenu;
 const S = JMSim;
 const boarDust = new S.BoarDust();
 window.removeEventListener('trailhead-copy', paintTrailheadCopy);
-const requestedLang = new URLSearchParams(location.search).get('lang');
-S.setLang(S.resolveLanguage(navigator.language, requestedLang));
+S.setLang(S.readLanguage(gameStorage, chosenLanguage ?? previewLanguage));
 const { GAP_WIDTH_PX, PX_PER_METER, MAP_STEP, VINE_CLEARANCE } = S;
 const OBST = S.OBSTACLES;
 const eagleFlightSec = S.ANIMALS.find(animal => animal.id === 'eagle').durationSec;
@@ -424,8 +450,6 @@ const ANIMAL_WEAR = {
 };
 
 // --- 存档（与 Cocos SaveData 同一个 key） --------------------------------------
-let gameStorage;
-try { gameStorage = window.localStorage; } catch { /* private browsing */ }
 const walletStore = new S.WalletPersistence(gameStorage);
 function saveWallet(w) { walletStore.save(w); }
 function loadJSON(key, def) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : def; } catch (e) { return def; } }
@@ -515,14 +539,8 @@ function toast(msg, ms) {
   game.wallet.coins += n; saveWallet(game.wallet);
   q.delete('addcoins'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
 })();
-(function dailyLogin() {
-  const got = S.claimDailyLogin(game.wallet, S.todayString(), S.DAILY_LOGIN_BONUS);
-  if (got > 0) {
-    saveWallet(game.wallet);
-    const n = document.getElementById('dailyNote');
-    if (n) n.textContent = tx('dailyShort', { n: got });
-  }
-})();
+const dailyLoginCoins = S.claimDailyLogin(game.wallet, S.todayString(), S.DAILY_LOGIN_BONUS);
+if (dailyLoginCoins > 0) saveWallet(game.wallet);
 
 const dailies = new S.DailyChallenges(game.wallet, saveWallet, undefined, walletStore);
 const dailyNotices = [];
@@ -963,6 +981,11 @@ function backToMenu() {
   }
   game.trialBike = null;
 }
+function renderTrailheadDetails() {
+  const record = document.getElementById('trailRecord');
+  record.hidden = !game.best; record.textContent = tx('menu.record', { n: game.best });
+  document.getElementById('trailControls').textContent = tx(keyboardHints ? 'menu.keys' : 'menu.controls');
+}
 function showGarage(open) {
   clearPendingRide();
   const trailhead = document.getElementById('trailhead'), garage = document.getElementById('garage');
@@ -970,11 +993,7 @@ function showGarage(open) {
   document.getElementById('menu').classList.toggle('at-garage', open);
   refreshMenuAtMidnight(true); renderDailyBoard();
   if (open) { renderShop(); wakeLoop(); }
-  else {
-    const record = document.getElementById('trailRecord');
-    record.hidden = !game.best; record.textContent = tx('menu.record', { n: game.best });
-    document.getElementById('trailControls').textContent = tx(keyboardHints ? 'menu.keys' : 'menu.controls');
-  }
+  else renderTrailheadDetails();
 }
 function setPaused(p) {
   if (p && game.state === 'running') {
@@ -1946,14 +1965,14 @@ const PARTS = {};
 let initialArtReady = false, pendingRide = null;
 function clearPendingRide() {
   if (!pendingRide) return;
-  pendingRide.button.removeAttribute('aria-busy');
-  pendingRide.button.innerHTML = pendingRide.markup;
+  pendingRide.removeAttribute('aria-busy');
+  (pendingRide.querySelector('[data-i18n]') || pendingRide).textContent = tx('menu.ride');
   pendingRide = null;
 }
 function firstArtReady() {
   initialArtReady = true;
   if (!pendingRide) return;
-  const visible = pendingRide.button.offsetWidth > 0;
+  const visible = pendingRide.offsetWidth > 0;
   clearPendingRide();
   if (game.state === 'menu' && visible) startRun();
 }
@@ -2600,11 +2619,20 @@ document.getElementById('confirmCancel').onclick = () => { closeConfirm(); setTr
 document.getElementById('confirm').addEventListener('pointerdown', (e) => { if (e.target.id === 'confirm') { closeConfirm(); setTryOn(null); } }); // 点框外 = 取消
 
 // --- 页面上的固定文字: 带 data-i18n 的元素从文字表填进去 -------------------------------
-(function applyI18n() {
-  selectTitleLanguage(S.getLang());
+function applyI18n() {
+  markLanguage(S.getLang(), tx('language.label'));
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tx(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = tx(el.dataset.i18nTitle); el.setAttribute('aria-label', el.title); });
-})();
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tx(el.dataset.i18nAria)); });
+  document.getElementById('dailyNote').textContent = dailyLoginCoins ? tx('dailyShort', { n: dailyLoginCoins }) : '';
+  if (pendingRide) (pendingRide.querySelector('[data-i18n]') || pendingRide).textContent = tx('menu.preparing');
+}
+applyI18n();
+changeGameLanguage = language => {
+  S.setLang(language);
+  delete document.getElementById('chaserLabel').dataset.k;
+  applyI18n(); renderTrailheadDetails(); renderDailyBoard(); updateHud();
+};
 
 // --- 输入 ----------------------------------------------------------------------
 const stage = document.getElementById('stage');
@@ -2669,11 +2697,12 @@ window.addEventListener('blur', () => setPaused(true));
 function requestRide(event) {
   if (initialArtReady) { startRun(); return; }
   const button = event.currentTarget;
-  if (pendingRide?.button === button) return;
+  if (pendingRide === button) return;
   if (event.isTrusted) prepareQueuedMusic();
   clearPendingRide();
-  pendingRide = { button, markup: button.innerHTML };
-  button.setAttribute('aria-busy', 'true'); button.textContent = tx('menu.preparing');
+  pendingRide = button;
+  button.setAttribute('aria-busy', 'true');
+  (button.querySelector('[data-i18n]') || button).textContent = tx('menu.preparing');
 }
 document.getElementById('startBtn').onclick = requestRide;
 document.getElementById('garageStart').onclick = requestRide;

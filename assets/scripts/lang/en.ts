@@ -1,8 +1,9 @@
 // English interface copy. Tokens in braces and inline markup are shared across locales.
 export const en: Record<string, string> = {
+    'language.label': 'Language',
+    'language.th': 'ภาษาไทย',
+    'language.en': 'English',
     'game.title': 'Jungle Moto',
-    'game.titleThai': 'มอเตอร์ไซค์ป่า',
-    'game.titleEn': 'JUNGLE MOTO',
 
     'bike.starter': 'Old Motorbike',
     'bike.jungle': 'Jungle Green Street Bike',

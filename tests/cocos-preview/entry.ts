@@ -31,11 +31,22 @@ const query = new URLSearchParams(location.search);
 gm.languageOverride = query.get('lang') ?? undefined;
 gm.selectedSeed = parseRouteSeed(query.get('seed'));
 gm.onLoad();
-document.documentElement.lang = getLang();
-document.title = t('game.title');
-canvas.setAttribute('aria-label', t('game.title'));
-canvas.textContent = t('game.title');
-document.getElementById('instructions')!.textContent = t(matchMedia('(pointer: coarse)').matches ? 'menu.controls' : 'menu.keys');
+function updateDocumentLanguage(): void {
+    document.documentElement.lang = getLang();
+    document.title = t('game.title');
+    canvas.setAttribute('aria-label', t('game.title'));
+    canvas.textContent = t('game.title');
+    document.getElementById('instructions')!.textContent = t(matchMedia('(pointer: coarse)').matches ? 'menu.controls' : 'menu.keys');
+}
+updateDocumentLanguage();
+gm.onLanguageSelected = () => {
+    updateDocumentLanguage();
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) {
+        url.searchParams.delete('lang');
+        history.replaceState(history.state, '', url);
+    }
+};
 
 function frame(dt: number): void {
     gm.update(dt);

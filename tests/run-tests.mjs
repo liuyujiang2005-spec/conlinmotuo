@@ -480,7 +480,7 @@ check('a ride warning takes the only notice slot and clears the score and contro
         const screen = ([x,y,w,h]) => rotated
             ? {left:21+(540-y-h)*scale,right:21+(540-y)*scale,top:42+x*scale,bottom:42+(x+w)*scale,width:h*scale,height:w*scale}
             : {left:21+x*scale,right:21+(x+w)*scale,top:42+y*scale,bottom:42+(y+h)*scale,width:w*scale,height:h*scale};
-        const paints=[], labels=[], textWidths={'新纪录':60,'巨石逼近':92,'สถิติใหม่':120,'หินไล่จี้':180};
+        const paints=[], labels=[], textWidths={'New record!':86,'Boulder closing in':132,'สถิติใหม่':120,'หินไล่จี้':180};
         let reads=0;
         const nodes=hud.map((box,i)=>({id:i===2?'hudCoins':'',getBoundingClientRect() {reads++;return screen(box);}}));
         const ctx={measureText(text){return {width:textWidths[text]};},roundRect(x,y,w,h){paints.push([x,y,w,h]);},
@@ -488,7 +488,7 @@ check('a ride warning takes the only notice slot and clears the score and contro
         const api=vm.runInNewContext(source,{ctx,W:960,H:540,matchMedia:()=>({matches:rotated}),hudNoticeNodes:nodes,
             stage:{hasAttribute:()=>true,getBoundingClientRect:()=>screen([0,0,960,540])}});
         const overlap=([x,y,w,h],[a,b,c,d])=>x<a+c && x+w>a && y<b+d && y+h>b;
-        for (const [record,warning] of [['新纪录','巨石逼近'],['สถิติใหม่','หินไล่จี้']]) {
+        for (const [record,warning] of [['New record!','Boulder closing in'],['สถิติใหม่','หินไล่จี้']]) {
             api.showRideNotice(record,true);
             api.drawMessages(.10);
             assert.equal(labels.at(-1),record);
@@ -721,7 +721,9 @@ check('art parts: every part the rig needs exists, and svg / parts.js / png / ar
     const titleEnv = { window: { dispatchEvent() {} }, Event };
     vm.runInNewContext(readFileSync(path.join(root, 'prototype/art/trailhead.js'), 'utf8'), titleEnv);
     const title = titleEnv.window.JMTrailhead;
-    assert.equal(title.defaultLang, rideArt.DEFAULT_LANG);
+    assert.equal(title.readLanguage(), rideArt.DEFAULT_LANG);
+    const savedEnglish = {getItem: () => 'en'};
+    assert.equal(title.readLanguage(savedEnglish, 'zh'), rideArt.readLanguage(savedEnglish,'zh'));
     assert.deepEqual(Object.keys(title.copy).sort(), Object.keys(rideArt.LANGS).sort());
     for (const [lang, entries] of Object.entries(title.copy)) {
         for (const [key, text] of Object.entries(entries)) assert.equal(text, rideArt.LANGS[lang][key], key);
@@ -767,17 +769,38 @@ check('art parts: every part the rig needs exists, and svg / parts.js / png / ar
     }
 });
 
-check('device locale selects Chinese, Thai or English and the preview parameter takes precedence', () => {
-    for (const [device, expected] of [['zh-Hant-TW','zh'], ['ZH_cn','zh'], ['th-TH','th'], ['en-GB','en'], ['es','en'], ['', 'en'], [undefined,'en']]) {
-        assert.equal(rideArt.resolveLanguage(device), rideArt.DEFAULT_LANG || expected);
+check('language choice is Thai by default and persists independently of the wallet and preview override', () => {
+    const data = new Map([['jungle-moto-save-v1','wallet']]);
+    const store = { getItem: key => data.get(key) ?? null, setItem: (key,value) => data.set(key,value) };
+    const {readLanguage, saveLanguage, LANGUAGE_KEY} = rideArt;
+    assert.equal(rideArt.DEFAULT_LANG,'th');
+    assert.deepEqual(Object.keys(rideArt.LANGS).sort(), ['en','th']);
+    for (const value of [undefined, '', 'zh', 'zh-TW', '__proto__']) {
+        assert.equal(readLanguage(store,value),'th');
     }
-    for (const lang of ['zh','th','en']) assert.equal(rideArt.resolveLanguage('es-MX', lang), lang);
-    assert.equal(rideArt.resolveLanguage('th-TH', '__proto__'), rideArt.DEFAULT_LANG || 'th');
+    assert.equal(readLanguage(store,'en'),'en');
+    assert.equal(store.getItem(LANGUAGE_KEY),null);
+    saveLanguage(store,'en');
+    assert.equal(readLanguage(store),'en');
+    assert.equal(readLanguage(store,'zh'),'en');
+    assert.equal(readLanguage(store,'th'),'th');
+    assert.equal(readLanguage(store),'en', 'using a preview must not persist it');
+    saveLanguage(store,'th');
+    assert.equal(readLanguage(store),'th');
+    assert.equal(store.getItem('jungle-moto-save-v1'),'wallet');
+    for (const stale of ['zh','fr','__proto__']) {
+        store.setItem(LANGUAGE_KEY,stale);
+        assert.equal(readLanguage(store),'th');
+    }
+    const blocked = {getItem() { throw Error('unavailable'); }, setItem() { throw Error('unavailable'); }};
+    assert.equal(readLanguage(blocked),'th');
+    assert.doesNotThrow(() => saveLanguage(blocked,'en'));
+    assert.equal(readLanguage(blocked,'en'),'en');
 });
 
-check('i18n: all three tables are complete, preserve markup and placeholders, and cover game text', () => {
+check('localization: Thai and English menus, markup, literal keys and player-visible text', () => {
     const ts = require('typescript');
-    const CJK = /[一-鿿]/;
+    const CJK = /\p{Script=Han}/u;
     const bad = [];
     // 用 TypeScript 解析成语法树, 只看字符串 / 模板字符串(注释不算)
     const scan = (file, text, isTs) => {
@@ -791,23 +814,29 @@ check('i18n: all three tables are complete, preserve markup and placeholders, an
     };
     const dir = path.join(root, 'assets/scripts');
     for (const f of readdirSync(dir).filter((f) => f.endsWith('.ts'))) scan('assets/scripts/' + f, readFileSync(path.join(dir, f), 'utf8'), true);
-    // 浏览器原型: 脚本按 JS 查; 页面本身去掉 <script> / <style> / 注释后, 剩下的文字和属性里也不许有中文
-    const html = readFileSync(path.join(root, 'prototype/index.html'), 'utf8');
-    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) scan('prototype/index.html <script>', m[1], false);
-    const markup = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-    for (const line of markup.split('\n')) if (CJK.test(line)) bad.push('prototype/index.html: ' + line.trim().slice(0, 60));
-    assert.deepEqual(bad, [], '这些地方写死了中文, 要挪进 assets/scripts/lang/zh.ts:\n' + bad.join('\n'));
+    for (const page of ['prototype/index.html','prototype/art/sheet.html','tests/cocos-preview/index.html']) {
+        const html = readFileSync(path.join(root, page), 'utf8');
+        for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) scan(page + ' <script>', m[1], false);
+        const markup = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+        for (const line of markup.split('\n')) if (CJK.test(line)) bad.push(page + ': ' + line.trim().slice(0,60));
+    }
+    assert.deepEqual(bad, [], 'Unexpected Chinese in a player-facing string:\n' + bad.join('\n'));
     const keysOf = (f) => [...readFileSync(path.join(root, 'assets/scripts/lang', f), 'utf8').matchAll(/^\s*'([^']+)':/gm)].map(m => m[1]).sort();
-    const zhK = keysOf('zh.ts');
+    const canonical = keysOf('th.ts');
     const tokens = value => (value.match(/\{\w+\}|<[^>]+>/g) || []).sort();
-    for (const lang of ['zh', 'th', 'en']) {
+    for (const lang of ['th', 'en']) {
         const keys = keysOf(lang + '.ts');
         assert.equal(new Set(keys).size, keys.length, lang + ' contains duplicate keys');
-        assert.deepEqual(keys, zhK, lang + ' translation keys');
+        assert.deepEqual(keys, canonical, lang + ' translation keys');
         for (const key of keys) {
             const value = rideArt.LANGS[lang][key];
+            assert.ok(!CJK.test(value), lang + '.' + key + ' contains Chinese');
+            if (key !== 'language.th' && key !== 'language.en') {
+                const plain = value.replace(/\{\w+\}|<[^>]+>/g, '');
+                assert.ok(!(lang === 'th' ? /[A-Za-z]/ : /\p{Script=Thai}/u).test(plain), lang + '.' + key + ' mixes languages');
+            }
             assert.ok(value.trim(), lang + '.' + key + ' is empty');
-            assert.deepEqual(tokens(value), tokens(rideArt.LANGS.zh[key]), lang + '.' + key);
+            assert.deepEqual(tokens(value), tokens(rideArt.LANGS.th[key]), lang + '.' + key);
         }
     }
     // 代码里用到的 key 都在表里
@@ -817,8 +846,36 @@ check('i18n: all three tables are complete, preserve markup and placeholders, an
         for (const m of src.matchAll(/\b(?:t|tx|tPlain|S\.t)\('([\w.-]+)'/g)) used.add(m[1]);
         for (const m of src.matchAll(/data-i18n(?:-title)?="([\w.-]+)"/g)) used.add(m[1]);
     }
-    const missing = [...used].filter((k) => !k.endsWith('.') && k !== 'key' && !zhK.includes(k)); // 'crash.' + 原因 这种拼出来的不查
+    const missing = [...used].filter((k) => !k.endsWith('.') && k !== 'key' && !canonical.includes(k)); // 'crash.' + 原因 这种拼出来的不查
     assert.deepEqual(missing, [], '代码里用到但文字表里没有的 key: ' + missing.join(', '));
+});
+
+check('the illustrated guide ships both complete dictionaries and uses the same saved choice as the game', () => {
+    const guide = vm.runInNewContext(readFileSync(path.join(root,'prototype/art/gallery-lang.js'),'utf8') + '\nJMGallery;');
+    const html = readFileSync(path.join(root,'prototype/art/sheet.html'),'utf8');
+    assert.deepEqual(Object.keys(guide.copy).sort(), ['en','th']);
+    assert.deepEqual(Object.keys(guide.copy.th).sort(), Object.keys(guide.copy.en).sort());
+    assert.match(html, /<html lang="th">/);
+    assert.match(html, /id="staticPreview"/);
+    const bakedText = [...html.matchAll(/data-gallery-text="([\w.-]+)"[^>]*>([^<]*)<\//g)];
+    assert.ok(bakedText.some(([,key]) => key === 'gallery.animalsPreview'));
+    assert.ok(bakedText.length > 8);
+    for (const [,key,value] of bakedText) assert.equal(value.replace(/&amp;/g, '&'), guide.copy.th[key], key);
+    assert.ok(!Object.keys(rideArt.LANGS.th).some(key => key.startsWith('gallery.')));
+    const used = [...html.matchAll(/["'](gallery\.[\w.-]+)["']/g)].map(m => m[1]);
+    for (const lang of ['th','en']) {
+        const table = lang + 'Gallery';
+        const source = require('esbuild').buildSync({entryPoints:[path.join(root,'assets/scripts/lang', table + '.ts')],
+            bundle:true, write:false, format:'iife', globalName:'Source'}).outputFiles[0].text;
+        const current = vm.runInNewContext(source + '\nSource.' + table);
+        for (const key of used) assert.ok(guide.copy[lang][key], lang + '.' + key);
+        for (const [key, value] of Object.entries(guide.copy[lang])) {
+            assert.ok(value.trim() && !/\p{Script=Han}/u.test(value),key);
+            assert.equal(value, key.startsWith('gallery.') ? current[key] : rideArt.LANGS[lang][key], key);
+        }
+        assert.equal(guide.readLanguage({getItem: () => lang}), lang);
+    }
+    assert.equal(guide.readLanguage(), 'th');
 });
 
 // Ask for one more pixel to advance the normal generator by exactly one beat.

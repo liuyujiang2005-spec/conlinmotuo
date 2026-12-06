@@ -8919,188 +8919,11 @@
     p.restore();
   }
 
-  // assets/scripts/lang/zh.ts
-  var zh = {
-    // ---- 游戏名 ----
-    "game.title": "\u4E1B\u6797\u6469\u6258",
-    "game.titleThai": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32",
-    "game.titleEn": "JUNGLE MOTO",
-    // ---- 摩托 ----
-    "bike.starter": "\u7834\u65E7\u6469\u6258",
-    "bike.jungle": "\u4E1B\u6797\u7EFF\u8857\u8F66",
-    "bike.thai": "\u6CF0\u5F0F\u5DE1\u822A\u673A\u8F66",
-    "bike.gold": "\u91D1\u8272\u62C9\u529B\u673A\u8F66",
-    "bike.blackgold": "\u9ED1\u91D1\u4EFF\u8D5B\u673A\u8F66",
-    "bikeDesc.starter": "\u65B0\u624B\u8F66\uFF0C\u65E0\u5C5E\u6027",
-    "bikeDesc.jungle": "\u8DF3\u5F97\u9AD8\u4E00\u70B9",
-    "bikeDesc.thai": "\u5F00\u5C40\u4E00\u6B21\u62A4\u76FE",
-    "bikeDesc.gold": "\u91D1\u5E01\u78C1\u94C1\u8303\u56F4\u5927",
-    "bikeDesc.blackgold": "\u8DF3\u9AD8 + \u62A4\u76FE + \u78C1\u94C1\uFF08\u5404\u5F31\u4E00\u70B9\uFF09",
-    // ---- 衣服 / 动物装扮(短名) ----
-    "cos.default": "\u6A59\u8272 T \u6064",
-    "cos.rider-floral": "\u6CF0\u5F0F\u82B1\u886C\u886B",
-    "cos.rider-explorer": "\u4E1B\u6797\u63A2\u9669\u670D",
-    "cos.rider-apron": "\u591C\u5E02\u644A\u4E3B\u56F4\u88D9",
-    "cos.rider-songkran": "\u5B8B\u5E72\u8282\u82B1\u886C\u886B",
-    "cos.cat-bandana": "\u5C0F\u5934\u5DFE",
-    "cos.cat-vest": "\u5C0F\u80CC\u5FC3",
-    "cos.cat-glasses": "\u58A8\u955C",
-    "cos.dog-bandana": "\u6CF0\u5F0F\u5934\u5DFE",
-    "cos.dog-cape": "\u5C0F\u62AB\u98CE",
-    "cos.dog-collar": "\u9879\u5708",
-    "cos.eagle-gold": "\u91D1\u8272\u7FBD\u6BDB",
-    "cos.eagle-band": "\u7EA2\u8272\u5934\u5E26",
-    "cos.elephant-blanket": "\u5F69\u8272\u62AB\u6BEF",
-    "cos.elephant-headdress": "\u5934\u9970",
-    "cos.petFull": "{animal}\xB7{item}",
-    // ---- 动物 ----
-    "animal.cat": "\u732B",
-    "animal.dog": "\u72D7",
-    "animal.eagle": "\u8001\u9E70",
-    "animal.elephant": "\u5927\u8C61",
-    // ---- 区域 / 速度段 ----
-    "zone.jungle": "\u6E05\u8FC8\u4E1B\u6797",
-    "zone.bamboo": "\u7AF9\u6797",
-    "zone.terraces": "\u68AF\u7530",
-    "zone.temple": "\u5BFA\u5E99\u9057\u8FF9",
-    "zone.river": "\u6CB3\u8C37",
-    "tier.0": "\u65B0\u624B\u671F",
-    "tier.1": "\u52A0\u901F\u671F",
-    "tier.2": "\u96BE\u671F",
-    "tier.3": "\u5730\u72F1\u671F",
-    // ---- 新手提示(障碍头上的小气泡) ----
-    "hint.vine": "\u8D34\u5730\u7A7F\u8FC7",
-    "hint.gap": "\u8DF3\u8FC7\u65AD\u5D16",
-    // ---- 游戏中的提示 ----
-    "crash.warning": "\u518D\u6454\u5C31\u4F1A\u88AB\u8FFD\u4E0A",
-    "blocked.dog": "\u72D7\u6321\u4E86\u4E00\u6B21",
-    "blocked.shield": "\u62A4\u76FE\u5DF2\u7528",
-    "dismount.gap": "\u4E0B\u8C61\uFF0C\u51C6\u5907\u8D77\u8DF3",
-    "flip.perfect": "\u5B8C\u7F8E\u843D\u5730\uFF01",
-    "flip.one": "\u7FFB\u8F6C +{coins}",
-    "flip.many": "\u7FFB\u8F6C \xD7{n} +{coins}",
-    "banner.newBest": "\u65B0\u7EAA\u5F55\uFF01",
-    // ---- 顶部状态栏 ----
-    "hud.dist": "{m} m \xB7 {tier}",
-    "hud.best": "\u6700\u4F73 {m} m",
-    "hud.chaser": "\u5DE8\u77F3",
-    "hud.bestFlag": "\u6700\u4F73",
-    "hud.signM": "{m}m",
-    "daily": "\u4ECA\u5929\u767B\u5F55 +{n} \u91D1\u5E01",
-    "dailyShort": "\uFF08\u4ECA\u5929\u767B\u5F55 +{n} \u91D1\u5E01\uFF09",
-    // ---- 菜单 / 车库 ----
-    "menu.start": "\u25B6 \u5F00\u59CB\u8DD1",
-    "tut.keyCat": "\u518D\u6309\u7A7A\u683C\uFF0C\u4E8C\u6BB5\u8DF3",
-    "tut.touchCat": "\u518D\u70B9\u4E00\u4E0B\uFF0C\u4E8C\u6BB5\u8DF3",
-    "hud.rideElephant": "\u9A91\u8C61",
-    "hud.catJump": "\u732B\u4E8C\u6BB5\u8DF3",
-    "hud.dogGuard": "\u72D7\u6321\u649E",
-    "hud.eagleAloft": "\u8001\u9E70\u5E26\u98DE",
-    "hud.unit": "\u7C73",
-    "hud.pursuit": "\u5DE8\u77F3\u903C\u8FD1",
-    "hud.safety": "\u5DE8\u77F3\u8DDD\u79BB",
-    "hud.areaTier": "{zone} \xB7 {tier}",
-    "over.sameTrail": "\u91CD\u8DD1\u8FD9\u6761\u8DEF\u7EBF \xB7 #{seed}",
-    "menu.preparing": "\u51C6\u5907\u51FA\u53D1\u2026",
-    "menu.ride": "\u51FA\u53D1",
-    "menu.garage": "\u8F66\u5E93",
-    "menu.trailhead": "\u56DE\u5230\u8D77\u70B9",
-    "menu.location": "\u6CF0\u56FD \xB7 \u6E05\u8FC8",
-    "menu.controls": "\u8F7B\u70B9\u8D77\u8DF3\uFF0C\u7A7A\u4E2D\u6309\u4F4F\u7FFB\u8EAB",
-    "menu.keys": "\u7A7A\u683C\u8D77\u8DF3\uFF0C\u7A7A\u4E2D\u6309\u4F4F\u7FFB\u8EAB",
-    "menu.record": "\u6700\u8FDC {n} \u7C73",
-    "menu.myCoins": "\u6211\u7684\u91D1\u5E01\uFF1A{n}",
-    "tab.bike": "\u6469\u6258",
-    "tab.rider": "\u9A91\u624B\u8863\u670D",
-    "tab.pet": "\u52A8\u7269\u88C5\u626E",
-    "tabNote.bike": "\u6469\u6258\u53EA\u52A0\u4FDD\u547D / \u6361\u94B1\uFF0C\u4E0D\u52A0\u901F\u5EA6",
-    "tabNote.rider": "\u8863\u670D\u7EAF\u5916\u89C2\uFF0C\u4E0D\u52A0\u5C5E\u6027",
-    "tabNote.pet": "\u52A8\u7269\u88C5\u626E\u7EAF\u5916\u89C2\uFF1B\u8F7D\u7740 / \u9A91\u7740\u52A8\u7269\u65F6\u80FD\u770B\u5230\uFF08\u518D\u70B9\u4E00\u4E0B\u8131\u6389\uFF09",
-    "shop.owned": "\u5DF2\u62E5\u6709",
-    "shop.inUse": "\u2714 \u4F7F\u7528\u4E2D",
-    "shop.equipped": "\u2705 \u5DF2\u88C5\u5907",
-    "shop.wearing": "\u2705 \u7A7F\u7740",
-    "shop.wearingPet": "\u2705 \u6234\u7740",
-    "shop.price": "{n} \u91D1\u5E01",
-    "shop.notEnough": "\u91D1\u5E01\u4E0D\u591F\uFF0C\u8FD8\u5DEE {n}",
-    "shop.notEnoughTry": "\u91D1\u5E01\u4E0D\u591F\uFF0C\u8FD8\u5DEE {n}\uFF08\u5148\u8BD5\u7A7F\u7ED9\u4F60\u770B\uFF09",
-    "shop.bought": "\u4E70\u5230\u4E86 {name}\uFF01",
-    "shop.tryOn": "\u{1F512} \u8BD5\u7A7F\u4E2D \xB7 ",
-    "shop.wearingNow": "\u7A7F\u7740\uFF1A{name}",
-    "shop.tryHint": "\u70B9\u4E0B\u9762\u7684\u88C5\u626E\u8BD5\u7A7F",
-    "shop.goalNext": "\u4E0B\u4E00\u8F86\uFF1A<b>{name}</b> \u8FD8\u5DEE {n}",
-    "shop.goalReady": "\u91D1\u5E01\u591F\u4E70 <b>{name}</b> \u4E86\uFF01",
-    // 购买确认框
-    "buy.title": "\u786E\u8BA4\u8D2D\u4E70",
-    "buy.question": "\u82B1 {price} \u91D1\u5E01\u4E70 {name}\uFF1F",
-    "buy.after": "\u4E70\u5B8C\u5269 {left} \u91D1\u5E01",
-    "buy.ok": "\u8D2D\u4E70",
-    "buy.cancel": "\u53D6\u6D88",
-    // ---- 暂停 ----
-    "pause.title": "\u6682\u505C",
-    "pause.resume": "\u25B6 \u7EE7\u7EED",
-    "pause.quit": "\u7ED3\u675F\u8FD9\u4E00\u5C40",
-    "pause.stats": "{m} \u7C73 \xB7 {coins} \u91D1\u5E01 \xB7 {zone}",
-    // ---- 结算 ----
-    "over.title": "\u{1F3C1} \u8DD1\u5B8C\u4E86",
-    "over.newBest": "\u{1F3C6} \u65B0\u7EAA\u5F55\uFF01",
-    "over.why.gap": "\u6389\u4E0B\u65AD\u5D16",
-    "over.why.obstacle": "\u649E\u4E0A\u5927\u77F3\u5934\uFF0C\u88AB\u5DE8\u77F3\u78BE\u8FC7",
-    "over.why.chaser": "\u88AB\u5DE8\u77F3\u8FFD\u4E0A",
-    "over.why.quit": "\u4E3B\u52A8\u7ED3\u675F",
-    "over.meters": "\u7C73",
-    "over.runCoins": "\u672C\u5C40\u91D1\u5E01",
-    "over.wallet": "\u94B1\u5305",
-    "over.bestM": "\u6700\u4F73\uFF08\u7C73\uFF09",
-    "over.summary": "\u672C\u5C40\u91D1\u5E01 {coins} \xB7 \u94B1\u5305 {wallet} \xB7 \u6700\u4F73 {best} m",
-    "over.allBikes": "\u5168\u90E8\u6469\u6258\u90FD\u4E70\u9F50\u4E86\uFF01",
-    "over.goalReady": "\u{1F4A1} \u91D1\u5E01\u591F\u4E70 <b>{name}</b> \u4E86\uFF01\u56DE\u8F66\u5E93\u770B\u770B",
-    "over.goalNeed": "\u79BB <b>{name}</b> \u8FD8\u5DEE {n}",
-    "over.revive": "\u{1F4FA} \u770B\u5E7F\u544A\u590D\u6D3B",
-    "over.revived": "\u5DF2\u590D\u6D3B\u8FC7\u4E00\u6B21",
-    "over.quitNoRevive": "\u4E3B\u52A8\u7ED3\u675F\u4E0D\u80FD\u590D\u6D3B",
-    "over.double": "\u{1F4FA} \u91D1\u5E01\u7FFB\u500D +{n}",
-    "over.doubled": "\u2714 \u91D1\u5E01\u5DF2\u7FFB\u500D",
-    "over.again": "\u21BB \u518D\u8DD1\u4E00\u6B21",
-    "over.garage": "\u56DE\u8F66\u5E93",
-    "dailyTasks.title": "\u6BCF\u65E5\u4EFB\u52A1",
-    "dailyTasks.claim": "\u9886\u53D6",
-    "dailyTasks.claimed": "\u5DF2\u9886\u53D6",
-    "dailyTasks.complete": "\u4EFB\u52A1\u5B8C\u6210\uFF1A{name}",
-    "dailyTasks.runTitle": "\u672C\u5C40\u4EFB\u52A1\u8FDB\u5EA6",
-    "dailyTasks.flips": "\u4E00\u5C40\u7FFB {n} \u4E2A\u8DDF\u5934",
-    "dailyTasks.distance": "\u4E00\u5C40\u8DD1 {n} \u7C73",
-    "dailyTasks.coins": "\u6361 {n} \u679A\u91D1\u5E01",
-    "dailyTasks.cat": "\u8F7D\u4E0A\u732B",
-    "dailyTasks.dog": "\u8F7D\u4E0A\u72D7",
-    "dailyTasks.eagle": "\u8F7D\u4E0A\u8001\u9E70",
-    "dailyTasks.elephant": "\u9A91\u4E0A\u5927\u8C61",
-    "dailyTasks.perfect": "\u5B8C\u7F8E\u843D\u5730 {n} \u6B21",
-    "dailyTasks.gaps": "\u8DF3\u8FC7 {n} \u9053\u65AD\u5D16",
-    "trial.watch": "\u770B\u5E7F\u544A\u8BD5\u9A91\u4E00\u5C40",
-    "trial.used": "\u4ECA\u65E5\u5DF2\u8BD5\u9A91",
-    "trial.adPlaying": "\u8BD5\u9A91\u5E7F\u544A\u64AD\u653E\u4E2D\uFF08\u6A21\u62DF\uFF09\u2026",
-    "trial.adCancel": "\u63D0\u524D\u5173\u95ED",
-    "trial.notFinished": "\u770B\u5B8C\u5E7F\u544A\u624D\u80FD\u8BD5\u9A91",
-    "trial.start": "\u51FA\u53D1\uFF01",
-    "trial.bike": "\u8BD5\u9A91\uFF1A{name}",
-    "trial.goal": "\u559C\u6B22\u8FD9\u8F86{name}\u5417\uFF1F\u8FD8\u5DEE {n} \u91D1\u5E01",
-    "trial.ready": "\u73B0\u5728\u53EF\u4EE5\u4E70{name}\u4E86\uFF01",
-    "trial.garage": "\u53BB\u8F66\u5E93",
-    "ad.playing": "\u{1F4FA} \u5E7F\u544A\u64AD\u653E\u4E2D\uFF08\u539F\u578B\u6A21\u62DF\u5E7F\u544A\uFF09\u2026",
-    "ad.notFinishedRevive": "\u5E7F\u544A\u6CA1\u770B\u5B8C\uFF0C\u4E0D\u80FD\u590D\u6D3B",
-    "ad.notFinishedDouble": "\u5E7F\u544A\u6CA1\u770B\u5B8C\uFF0C\u4E0D\u80FD\u7FFB\u500D",
-    // ---- 浏览器原型才有的说明文字 ----
-    "proto.pageTitle": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32 \xB7 \u4E1B\u6797\u6469\u6258 \xB7 Jungle Moto \u2014 \u539F\u578B",
-    "proto.h1": "\u4E1B\u6797\u6469\u6258 \xB7 Jungle Moto \u2014 \u53EF\u73A9\u539F\u578B\uFF08\u8BD5\u624B\u611F\u7528\uFF0C\u4E0D\u662F TikTok \u4E0A\u7EBF\u5305\uFF09",
-    "proto.note": "\u539F\u578B\uFF08\u8BD5\u624B\u611F\u7528\uFF09\u3002\u6B63\u5F0F\u7248\u7528 Cocos Creator \u5BFC\u51FA TikTok \u539F\u751F\u5305\u3002\u6E38\u620F\u89C4\u5219\u5728 sim.js\uFF08\u548C Cocos \u5DE5\u7A0B\u540C\u4E00\u4EFD\u903B\u8F91\uFF09\u3002",
-    "proto.rotate": "\u{1F4F1}\u21BB \u6A2A\u8FC7\u6765\u73A9\uFF0C\u753B\u9762\u66F4\u5927",
-    "proto.pauseBtn": "\u6682\u505C (P)",
-    "proto.muteBtn": "\u6E38\u620F\u58F0\u97F3"
-  };
-
   // assets/scripts/lang/th.ts
   var th = {
+    "language.label": "\u0E20\u0E32\u0E29\u0E32",
+    "language.th": "\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22",
+    "language.en": "English",
     "tut.keyCat": "\u0E01\u0E14\u0E2A\u0E40\u0E1B\u0E0B\u0E1A\u0E32\u0E23\u0E4C\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E42\u0E14\u0E14\u0E0B\u0E49\u0E33",
     "tut.touchCat": "\u0E41\u0E15\u0E30\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E42\u0E14\u0E14\u0E0B\u0E49\u0E33",
     "hud.rideElephant": "\u0E02\u0E35\u0E48\u0E0A\u0E49\u0E32\u0E07",
@@ -9120,74 +8943,37 @@
     "menu.controls": "\u0E41\u0E15\u0E30\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14 \u0E01\u0E14\u0E04\u0E49\u0E32\u0E07\u0E01\u0E25\u0E32\u0E07\u0E2D\u0E32\u0E01\u0E32\u0E28\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E15\u0E35\u0E25\u0E31\u0E07\u0E01\u0E32",
     "menu.keys": "\u0E01\u0E14\u0E2A\u0E40\u0E1B\u0E0B\u0E1A\u0E32\u0E23\u0E4C\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14 \u0E01\u0E14\u0E04\u0E49\u0E32\u0E07\u0E01\u0E25\u0E32\u0E07\u0E2D\u0E32\u0E01\u0E32\u0E28\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E15\u0E35\u0E25\u0E31\u0E07\u0E01\u0E32",
     "menu.record": "\u0E44\u0E01\u0E25\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14 {n} \u0E40\u0E21\u0E15\u0E23",
-    // ---- 游戏名 ----
     "game.title": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32",
-    "game.titleThai": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32",
-    "game.titleEn": "JUNGLE MOTO",
-    // ---- 摩托 ----
     "bike.starter": "\u0E23\u0E16\u0E40\u0E01\u0E48\u0E32\u0E04\u0E39\u0E48\u0E43\u0E08",
-    // 破旧摩托
     "bike.jungle": "\u0E2A\u0E15\u0E23\u0E35\u0E17\u0E44\u0E1A\u0E04\u0E4C\u0E2A\u0E35\u0E40\u0E02\u0E35\u0E22\u0E27\u0E1B\u0E48\u0E32",
-    // 丛林绿街车
     "bike.thai": "\u0E04\u0E23\u0E38\u0E22\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E2A\u0E44\u0E15\u0E25\u0E4C\u0E44\u0E17\u0E22",
-    // 泰式巡航机车
     "bike.gold": "\u0E41\u0E23\u0E25\u0E25\u0E35\u0E44\u0E1A\u0E04\u0E4C\u0E2A\u0E35\u0E17\u0E2D\u0E07",
-    // 金色拉力机车
     "bike.blackgold": "\u0E2A\u0E1B\u0E2D\u0E23\u0E4C\u0E15\u0E44\u0E1A\u0E04\u0E4C\u0E14\u0E33\u0E17\u0E2D\u0E07",
-    // 黑金仿赛机车
     "bikeDesc.starter": "\u0E23\u0E16\u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19 \u0E44\u0E21\u0E48\u0E21\u0E35\u0E42\u0E1A\u0E19\u0E31\u0E2A",
-    // 新手车，无属性
     "bikeDesc.jungle": "\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14\u0E44\u0E14\u0E49\u0E2A\u0E39\u0E07\u0E02\u0E36\u0E49\u0E19",
-    // 跳得高一点
     "bikeDesc.thai": "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E42\u0E25\u0E48 1 \u0E0A\u0E31\u0E49\u0E19",
-    // 开局一次护盾
     "bikeDesc.gold": "\u0E14\u0E39\u0E14\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E44\u0E14\u0E49\u0E44\u0E01\u0E25\u0E02\u0E36\u0E49\u0E19",
-    // 金币磁铁范围大
     "bikeDesc.blackgold": "\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14\u0E2A\u0E39\u0E07 \u0E42\u0E25\u0E48 \u0E41\u0E25\u0E30\u0E41\u0E21\u0E48\u0E40\u0E2B\u0E25\u0E47\u0E01 \u0E42\u0E1A\u0E19\u0E31\u0E2A\u0E41\u0E15\u0E48\u0E25\u0E30\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E19\u0E49\u0E2D\u0E22\u0E25\u0E07",
-    // 跳高 + 护盾 + 磁铁（各弱一点）
-    // ---- 衣服 / 动物装扮(短名) ----
     "cos.default": "\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E22\u0E37\u0E14\u0E2A\u0E35\u0E2A\u0E49\u0E21",
-    // 橙色 T 恤
     "cos.rider-floral": "\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E25\u0E32\u0E22\u0E14\u0E2D\u0E01",
-    // 泰式花衬衫
     "cos.rider-explorer": "\u0E0A\u0E38\u0E14\u0E19\u0E31\u0E01\u0E2A\u0E33\u0E23\u0E27\u0E08",
-    // 丛林探险服
     "cos.rider-apron": "\u0E1C\u0E49\u0E32\u0E01\u0E31\u0E19\u0E40\u0E1B\u0E37\u0E49\u0E2D\u0E19\u0E15\u0E25\u0E32\u0E14\u0E19\u0E31\u0E14",
-    // 夜市摊主围裙
     "cos.rider-songkran": "\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E25\u0E32\u0E22\u0E2A\u0E07\u0E01\u0E23\u0E32\u0E19\u0E15\u0E4C",
-    // 宋干节花衬衫
     "cos.cat-bandana": "\u0E1C\u0E49\u0E32\u0E1C\u0E39\u0E01\u0E04\u0E2D",
-    // 小头巾
     "cos.cat-vest": "\u0E40\u0E2A\u0E37\u0E49\u0E2D\u0E01\u0E31\u0E4A\u0E01",
-    // 小背心
     "cos.cat-glasses": "\u0E41\u0E27\u0E48\u0E19\u0E01\u0E31\u0E19\u0E41\u0E14\u0E14",
-    // 墨镜
     "cos.dog-bandana": "\u0E1C\u0E49\u0E32\u0E1C\u0E39\u0E01\u0E04\u0E2D\u0E25\u0E32\u0E22\u0E44\u0E17\u0E22",
-    // 泰式头巾
     "cos.dog-cape": "\u0E1C\u0E49\u0E32\u0E04\u0E25\u0E38\u0E21",
-    // 小披风
     "cos.dog-collar": "\u0E1B\u0E25\u0E2D\u0E01\u0E04\u0E2D",
-    // 项圈
     "cos.eagle-gold": "\u0E02\u0E19\u0E2A\u0E35\u0E17\u0E2D\u0E07",
-    // 金色羽毛
     "cos.eagle-band": "\u0E1C\u0E49\u0E32\u0E04\u0E32\u0E14\u0E2B\u0E31\u0E27\u0E2A\u0E35\u0E41\u0E14\u0E07",
-    // 红色头带
     "cos.elephant-blanket": "\u0E1C\u0E49\u0E32\u0E04\u0E25\u0E38\u0E21\u0E2B\u0E25\u0E31\u0E07",
-    // 彩色披毯
     "cos.elephant-headdress": "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E2B\u0E31\u0E27",
-    // 头饰
     "cos.petFull": "{item}\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A{animal}",
-    // {animal}·{item}
-    // ---- 动物 ----
     "animal.cat": "\u0E41\u0E21\u0E27",
-    // 猫
     "animal.dog": "\u0E2A\u0E38\u0E19\u0E31\u0E02",
-    // 狗
     "animal.eagle": "\u0E2D\u0E34\u0E19\u0E17\u0E23\u0E35",
-    // 老鹰
     "animal.elephant": "\u0E0A\u0E49\u0E32\u0E07",
-    // 大象
-    // ---- 区域 / 速度段 ----
     "zone.jungle": "\u0E1B\u0E48\u0E32\u0E40\u0E0A\u0E35\u0E22\u0E07\u0E43\u0E2B\u0E21\u0E48",
     "zone.bamboo": "\u0E1B\u0E48\u0E32\u0E44\u0E1C\u0E48",
     "zone.terraces": "\u0E19\u0E32\u0E02\u0E31\u0E49\u0E19\u0E1A\u0E31\u0E19\u0E44\u0E14",
@@ -9197,10 +8983,8 @@
     "tier.1": "\u0E40\u0E23\u0E48\u0E07\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27",
     "tier.2": "\u0E17\u0E32\u0E07\u0E22\u0E32\u0E01",
     "tier.3": "\u0E17\u0E32\u0E07\u0E42\u0E2B\u0E14",
-    // ---- 新手提示(障碍头上的小气泡) ----
     "hint.vine": "\u0E02\u0E35\u0E48\u0E25\u0E2D\u0E14\u0E44\u0E1B",
     "hint.gap": "\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14\u0E02\u0E49\u0E32\u0E21\u0E40\u0E2B\u0E27",
-    // ---- 游戏中的提示 ----
     "crash.warning": "\u0E25\u0E49\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07 \u0E2B\u0E34\u0E19\u0E08\u0E30\u0E15\u0E32\u0E21\u0E17\u0E31\u0E19",
     "blocked.dog": "\u0E2A\u0E38\u0E19\u0E31\u0E02\u0E0A\u0E48\u0E27\u0E22\u0E23\u0E31\u0E1A\u0E41\u0E23\u0E07\u0E0A\u0E19",
     "blocked.shield": "\u0E43\u0E0A\u0E49\u0E42\u0E25\u0E48\u0E41\u0E25\u0E49\u0E27",
@@ -9209,78 +8993,44 @@
     "flip.one": "\u0E15\u0E35\u0E25\u0E31\u0E07\u0E01\u0E32 +{coins}",
     "flip.many": "\u0E15\u0E35\u0E25\u0E31\u0E07\u0E01\u0E32 \xD7{n} +{coins}",
     "banner.newBest": "\u0E2A\u0E16\u0E34\u0E15\u0E34\u0E43\u0E2B\u0E21\u0E48!",
-    // ---- 顶部状态栏 ----
     "hud.dist": "{m} \u0E21. \xB7 {tier}",
     "hud.best": "\u0E44\u0E01\u0E25\u0E2A\u0E38\u0E14 {m} \u0E21.",
     "hud.chaser": "\u0E2B\u0E34\u0E19\u0E22\u0E31\u0E01\u0E29\u0E4C",
     "hud.bestFlag": "\u0E2A\u0E16\u0E34\u0E15\u0E34",
     "hud.signM": "{m} \u0E21.",
     "daily": "\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25\u0E40\u0E02\u0E49\u0E32\u0E40\u0E01\u0E21\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49 +{n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D",
-    // 今天登录 +{n} 金币
     "dailyShort": "(\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49 +{n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D)",
-    // （今天登录 +{n} 金币）
-    // ---- 菜单 / 车库 ----
     "menu.start": "\u0E2D\u0E2D\u0E01\u0E40\u0E14\u0E34\u0E19\u0E17\u0E32\u0E07",
-    // ▶ 开始跑
     "menu.myCoins": "\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19 {n}",
-    // 我的金币：{n}
     "tab.bike": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C",
-    // 摩托
     "tab.rider": "\u0E0A\u0E38\u0E14\u0E19\u0E31\u0E01\u0E02\u0E35\u0E48",
-    // 骑手衣服
     "tab.pet": "\u0E0A\u0E38\u0E14\u0E2A\u0E31\u0E15\u0E27\u0E4C",
-    // 动物装扮
     "tabNote.bike": "\u0E23\u0E16\u0E41\u0E15\u0E48\u0E25\u0E30\u0E04\u0E31\u0E19\u0E0A\u0E48\u0E27\u0E22\u0E40\u0E2D\u0E32\u0E15\u0E31\u0E27\u0E23\u0E2D\u0E14\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D \u0E17\u0E38\u0E01\u0E04\u0E31\u0E19\u0E27\u0E34\u0E48\u0E07\u0E40\u0E23\u0E47\u0E27\u0E40\u0E17\u0E48\u0E32\u0E01\u0E31\u0E19",
-    // 摩托只加保命 / 捡钱，不加速度
     "tabNote.rider": "\u0E0A\u0E38\u0E14\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E23\u0E39\u0E1B\u0E25\u0E31\u0E01\u0E29\u0E13\u0E4C\u0E02\u0E2D\u0E07\u0E19\u0E31\u0E01\u0E02\u0E35\u0E48",
-    // 衣服纯外观，不加属性
     "tabNote.pet": "\u0E0A\u0E38\u0E14\u0E08\u0E30\u0E1B\u0E23\u0E32\u0E01\u0E0F\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E2A\u0E31\u0E15\u0E27\u0E4C\u0E23\u0E48\u0E27\u0E21\u0E17\u0E32\u0E07 \u0E41\u0E15\u0E30\u0E0A\u0E38\u0E14\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E16\u0E2D\u0E14",
-    // 动物装扮纯外观；载着 / 骑着动物时能看到（再点一下脱掉）
     "shop.owned": "\u0E21\u0E35\u0E41\u0E25\u0E49\u0E27",
-    // 已拥有
     "shop.inUse": "\u2713 \u0E43\u0E0A\u0E49\u0E2D\u0E22\u0E39\u0E48",
-    // ✔ 使用中
     "shop.equipped": "\u2713 \u0E43\u0E0A\u0E49\u0E2D\u0E22\u0E39\u0E48",
-    // ✅ 已装备
     "shop.wearing": "\u2713 \u0E2A\u0E27\u0E21\u0E2D\u0E22\u0E39\u0E48",
-    // ✅ 穿着
     "shop.wearingPet": "\u2713 \u0E2A\u0E27\u0E21\u0E2D\u0E22\u0E39\u0E48",
-    // ✅ 戴着
     "shop.price": "{n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D",
-    // {n} 金币
     "shop.notEnough": "\u0E02\u0E32\u0E14\u0E2D\u0E35\u0E01 {n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D",
-    // 金币不够，还差 {n}
     "shop.notEnoughTry": "\u0E02\u0E32\u0E14\u0E2D\u0E35\u0E01 {n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D \u0E25\u0E2D\u0E07\u0E14\u0E39\u0E01\u0E48\u0E2D\u0E19\u0E44\u0E14\u0E49",
-    // 金币不够，还差 {n}（先试穿给你看）
     "shop.bought": "\u0E0B\u0E37\u0E49\u0E2D{name}\u0E41\u0E25\u0E49\u0E27!",
-    // 买到了 {name}！
     "shop.tryOn": "\u{1F512} \u0E01\u0E33\u0E25\u0E31\u0E07\u0E25\u0E2D\u0E07 \xB7 ",
-    // 🔒 试穿中 · 
     "shop.wearingNow": "\u0E2A\u0E27\u0E21{name}",
-    // 穿着：{name}
     "shop.tryHint": "\u0E41\u0E15\u0E30\u0E0A\u0E38\u0E14\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E25\u0E2D\u0E07\u0E2A\u0E27\u0E21",
-    // 点下面的装扮试穿
     "shop.goalNext": "\u0E04\u0E31\u0E19\u0E16\u0E31\u0E14\u0E44\u0E1B <b>{name}</b> \xB7 \u0E02\u0E32\u0E14\u0E2D\u0E35\u0E01 {n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D",
-    // 下一辆：<b>{name}</b> 还差 {n}
     "shop.goalReady": "\u0E21\u0E35\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E1E\u0E2D\u0E0B\u0E37\u0E49\u0E2D<b>{name}</b>\u0E41\u0E25\u0E49\u0E27",
-    // 金币够买 <b>{name}</b> 了！
-    // 购买确认框
     "buy.title": "\u0E22\u0E37\u0E19\u0E22\u0E31\u0E19\u0E01\u0E32\u0E23\u0E0B\u0E37\u0E49\u0E2D",
-    // 确认购买
     "buy.question": "\u0E0B\u0E37\u0E49\u0E2D{name} \u0E23\u0E32\u0E04\u0E32 {price} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E44\u0E2B\u0E21?",
-    // 花 {price} 金币买 {name}？
     "buy.after": "\u0E2B\u0E25\u0E31\u0E07\u0E0B\u0E37\u0E49\u0E2D\u0E08\u0E30\u0E40\u0E2B\u0E25\u0E37\u0E2D {left} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D",
-    // 买完剩 {left} 金币
     "buy.ok": "\u0E0B\u0E37\u0E49\u0E2D",
-    // 购买
     "buy.cancel": "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01",
-    // 取消
-    // ---- 暂停 ----
     "pause.title": "\u0E1E\u0E31\u0E01\u0E40\u0E01\u0E21",
     "pause.resume": "\u25B6 \u0E40\u0E25\u0E48\u0E19\u0E15\u0E48\u0E2D",
     "pause.quit": "\u0E08\u0E1A\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49",
     "pause.stats": "{m} \u0E40\u0E21\u0E15\u0E23 \xB7 {coins} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D \xB7 {zone}",
-    // ---- 结算 ----
     "over.title": "\u{1F3C1} \u0E08\u0E1A\u0E23\u0E2D\u0E1A",
     "over.newBest": "\u{1F3C6} \u0E2A\u0E16\u0E34\u0E15\u0E34\u0E43\u0E2B\u0E21\u0E48!",
     "over.why.gap": "\u0E15\u0E01\u0E2B\u0E19\u0E49\u0E32\u0E1C\u0E32",
@@ -9329,20 +9079,20 @@
     "ad.playing": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E25\u0E48\u0E19\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E33\u0E25\u0E2D\u0E07\u2026",
     "ad.notFinishedRevive": "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E19\u0E08\u0E1A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E02\u0E35\u0E48\u0E15\u0E48\u0E2D",
     "ad.notFinishedDouble": "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32\u0E08\u0E19\u0E08\u0E1A\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E23\u0E31\u0E1A\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E2A\u0E2D\u0E07\u0E40\u0E17\u0E48\u0E32",
-    // ---- 浏览器原型才有的说明文字 ----
-    "proto.pageTitle": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32 \xB7 Jungle Moto",
-    "proto.h1": "Jungle Moto \xB7 \u0E40\u0E01\u0E21\u0E15\u0E49\u0E19\u0E41\u0E1A\u0E1A",
-    "proto.note": "\u0E40\u0E01\u0E21\u0E15\u0E49\u0E19\u0E41\u0E1A\u0E1A\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E25\u0E2D\u0E07\u0E40\u0E25\u0E48\u0E19 \u0E43\u0E0A\u0E49\u0E01\u0E15\u0E34\u0E01\u0E32\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E1A\u0E40\u0E01\u0E21\u0E43\u0E19 Cocos Creator",
+    "proto.pageTitle": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32",
+    "proto.h1": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32",
+    "proto.note": "\u0E17\u0E14\u0E25\u0E2D\u0E07\u0E02\u0E35\u0E48\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E43\u0E19\u0E1B\u0E48\u0E32\u0E40\u0E0A\u0E35\u0E22\u0E07\u0E43\u0E2B\u0E21\u0E48",
     "proto.rotate": "\u0E2B\u0E21\u0E38\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E19\u0E27\u0E19\u0E2D\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E25\u0E48\u0E19\u0E40\u0E15\u0E47\u0E21\u0E08\u0E2D",
-    "proto.pauseBtn": "\u0E1E\u0E31\u0E01\u0E40\u0E01\u0E21 (P)",
+    "proto.pauseBtn": "\u0E1E\u0E31\u0E01\u0E40\u0E01\u0E21",
     "proto.muteBtn": "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E43\u0E19\u0E40\u0E01\u0E21"
   };
 
   // assets/scripts/lang/en.ts
   var en = {
+    "language.label": "Language",
+    "language.th": "\u0E20\u0E32\u0E29\u0E32\u0E44\u0E17\u0E22",
+    "language.en": "English",
     "game.title": "Jungle Moto",
-    "game.titleThai": "\u0E21\u0E2D\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E44\u0E0B\u0E04\u0E4C\u0E1B\u0E48\u0E32",
-    "game.titleEn": "JUNGLE MOTO",
     "bike.starter": "Old Motorbike",
     "bike.jungle": "Jungle Green Street Bike",
     "bike.thai": "Thai Cruiser",
@@ -9506,24 +9256,36 @@
   };
 
   // assets/scripts/i18n.ts
-  var LANGS = { zh, th, en };
-  var DEFAULT_LANG = null;
-  function resolveLanguage(device, override) {
-    if (override === "en" || override === "th" || override === "zh") return override;
-    if (DEFAULT_LANG) return DEFAULT_LANG;
-    const primary = device == null ? void 0 : device.trim().toLowerCase().split(/[-_]/)[0];
-    return primary === "th" || primary === "zh" ? primary : "en";
+  var LANGS = { th, en };
+  var DEFAULT_LANG = "th";
+  var LANGUAGE_KEY = "jungle-moto-language-v1";
+  var supported = (value) => value === "th" || value === "en";
+  function readLanguage(storage, override) {
+    if (supported(override)) return override;
+    try {
+      const saved = storage == null ? void 0 : storage.getItem(LANGUAGE_KEY);
+      if (supported(saved)) return saved;
+    } catch {
+    }
+    return DEFAULT_LANG;
   }
-  var current = resolveLanguage();
-  function setLang(l) {
-    if (Object.prototype.hasOwnProperty.call(LANGS, l)) current = l;
+  function saveLanguage(storage, lang) {
+    if (!supported(lang)) return;
+    try {
+      storage == null ? void 0 : storage.setItem(LANGUAGE_KEY, lang);
+    } catch {
+    }
+  }
+  var current = DEFAULT_LANG;
+  function setLang(lang) {
+    if (supported(lang)) current = lang;
   }
   function getLang() {
     return current;
   }
   function t(key2, params) {
     let s = LANGS[current][key2];
-    if (!s) s = zh[key2];
+    if (!s) s = th[key2];
     if (s === void 0) s = key2;
     if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => k in params ? String(params[k]) : m);
     return s;
@@ -11808,7 +11570,7 @@
     // ------------------------------------------------------------ 生命周期
     onLoad() {
       var _a3;
-      setLang(resolveLanguage(sys.languageCode, this.languageOverride));
+      setLang(readLanguage(sys.localStorage, this.languageOverride));
       this.wallet = SaveData.load();
       this.trials = new BikeTrials(sys.localStorage);
       this.daily = new DailyChallenges(this.wallet, (wallet) => SaveData.save(wallet), void 0, SaveData.persistence);
@@ -11950,16 +11712,7 @@
         move(this.pauseButton.node.parent, shift);
         move(this.controlGuard, shift);
         this.hudPen.W = this.toastPen.W = this.overPen.W = this.W;
-        this.menuPanel.destroyAllChildren();
-        this.trailhead.destroyAllChildren();
-        this.previewNode = null;
-        this.menuCoinIcon = null;
-        this.dailyVersion = "";
-        this.buildMenu(this.menuPanel);
-        this.buildTrailhead(this.trailhead);
-        this.trailRecord.string = this.best ? t("menu.record", { n: this.best }) : "";
-        if (this.menuPanel.active) this.refreshShop();
-        if (this.state === "menu") this.refreshDailyBoard();
+        this.rebuildMenus();
         if (this.toastLabel.string) this.drawToast();
       } else this.updateCover();
       if (Math.abs(worldW - oldWorldW) > 0.05 && (this.state === "paused" || this.state === "over")) this.view.draw(this.sim, []);
@@ -12691,6 +12444,39 @@
         this.fitLabel(label, width - 8);
       });
     }
+    rebuildMenus() {
+      this.menuPanel.destroyAllChildren();
+      this.trailhead.destroyAllChildren();
+      this.previewNode = null;
+      this.menuCoinIcon = null;
+      this.dailyVersion = "";
+      this.buildMenu(this.menuPanel);
+      this.buildTrailhead(this.trailhead);
+      this.trailRecord.string = this.best ? t("menu.record", { n: this.best }) : "";
+      if (this.menuPanel.active) this.refreshShop();
+      if (this.state === "menu") this.refreshDailyBoard();
+    }
+    chooseLanguage(lang) {
+      var _a3;
+      const changed = getLang() !== lang;
+      saveLanguage(sys.localStorage, lang);
+      this.languageOverride = void 0;
+      if (changed) {
+        setLang(lang);
+        this.rebuildMenus();
+        this.overPanel.destroyAllChildren();
+        this.overArt = null;
+        this.buildOver(this.overPanel);
+        this.confirmPanel.destroyAllChildren();
+        this.buildConfirm(this.confirmPanel);
+        this.pausePanel.destroyAllChildren();
+        this.buildPause(this.pausePanel);
+        this.toastLabel.string = "";
+        this.toastT = 0;
+        this.drawToast();
+      }
+      (_a3 = this.onLanguageSelected) == null ? void 0 : _a3.call(this);
+    }
     buildTrailhead(panel = this.panel("Trailhead")) {
       this.trailhead = panel;
       const pic = makeNode("TrailheadArt", panel);
@@ -12701,7 +12487,28 @@
       this.label(panel, t("menu.location"), 16, x, 134, "#f7daa2", "left");
       const title = this.label(panel, t("game.title"), Math.min(72, this.W * 0.077), x - 3, 198, "#fff2ce", "left");
       this.fitLabel(title, Math.min(this.W - x * 2, 550));
-      this.label(panel, t(getLang() === "th" ? "game.titleEn" : "game.titleThai"), 28, x, 257, "#e1c385", "left");
+      const right = this.W - 20;
+      const picker = new Pen(makeNode("LanguageBackground", panel).addComponent(Graphics));
+      picker.W = this.W;
+      picker.H = this.H;
+      picker.fill = "rgba(21,47,38,.94)";
+      picker.roundRect(right - 285, 13, 289, 52, 20);
+      picker.doFill();
+      this.fitLabel(this.label(panel, t("language.label"), 15, right - 205, 39, "#fff2ce", "right"), 70);
+      for (const [i, lang] of ["th", "en"].entries()) {
+        const active = getLang() === lang;
+        this.button(
+          panel,
+          t("language." + lang),
+          right - 147 + i * 100,
+          39,
+          94,
+          44,
+          active ? "#f6bf60" : "#254238",
+          active ? "#302919" : "#fff2d4",
+          () => this.chooseLanguage(lang)
+        );
+      }
       this.button(panel, "\u25B6  " + t("menu.ride"), x + 75, 343, 150, 54, "#f6bf60", "#302919", () => this.startRun());
       this.button(panel, t("menu.garage"), x + 215, 343, 104, 54, "#345246", "#fff2d4", () => this.showMenu(true));
       this.label(panel, t(this.keyboardHints ? "menu.keys" : "menu.controls"), 15, x, 396, "#f0e8d1", "left");
@@ -13044,8 +12851,8 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       this.view.drawPostcardRider(actors, this.sim);
       actors.end();
     }
-    buildOver() {
-      const o = this.overPanel = this.panel("Over");
+    buildOver(o = this.panel("Over")) {
+      this.overPanel = o;
       const cx = this.W / 2;
       const cardNode = makeNode("card", o);
       this.overPen = new Pen(cardNode.addComponent(Graphics));
@@ -13093,8 +12900,8 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       }
     }
     /** 购买确认框: 点没买的东西先弹这个, 点“购买”才真的扣金币。 */
-    buildConfirm() {
-      const p = this.confirmPanel = this.panel("Confirm");
+    buildConfirm(p = this.panel("Confirm")) {
+      this.confirmPanel = p;
       const cx = this.W / 2, top = 150, w = 380, h = 230;
       const card = new Pen(makeNode("card", p).addComponent(Graphics));
       card.W = this.W;
@@ -13136,8 +12943,8 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
       this.confirmYes = onYes;
       this.confirmPanel.active = true;
     }
-    buildPause() {
-      const p = this.pausePanel = this.panel("Pause");
+    buildPause(p = this.panel("Pause")) {
+      this.pausePanel = p;
       const cx = this.W / 2;
       const card = new Pen(makeNode("card", p).addComponent(Graphics));
       card.W = this.W;
@@ -13214,11 +13021,22 @@ ${status(on, owned, c.price, t("shop.wearingPet"))}`, x, y, cardW, ch, bg(on, ow
   gm.languageOverride = (_a2 = query.get("lang")) != null ? _a2 : void 0;
   gm.selectedSeed = parseRouteSeed(query.get("seed"));
   gm.onLoad();
-  document.documentElement.lang = getLang();
-  document.title = t("game.title");
-  canvas.setAttribute("aria-label", t("game.title"));
-  canvas.textContent = t("game.title");
-  document.getElementById("instructions").textContent = t(matchMedia("(pointer: coarse)").matches ? "menu.controls" : "menu.keys");
+  function updateDocumentLanguage() {
+    document.documentElement.lang = getLang();
+    document.title = t("game.title");
+    canvas.setAttribute("aria-label", t("game.title"));
+    canvas.textContent = t("game.title");
+    document.getElementById("instructions").textContent = t(matchMedia("(pointer: coarse)").matches ? "menu.controls" : "menu.keys");
+  }
+  updateDocumentLanguage();
+  gm.onLanguageSelected = () => {
+    updateDocumentLanguage();
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.delete("lang");
+      history.replaceState(history.state, "", url);
+    }
+  };
   function frame(dt) {
     gm.update(dt);
     renderTree(root, ctx);

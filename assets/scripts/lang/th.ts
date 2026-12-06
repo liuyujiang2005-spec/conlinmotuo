@@ -1,7 +1,7 @@
-// 泰文文字表，对照 zh.ts 保留相同键和占位符。
-// 没填的(空字符串)游戏里会先显示中文, npm test 会列出还有多少条没填。
-// {name} 这样的花括号是占位符, 翻译时保留原样; <b>…</b> 是加粗, 也保留。
 export const th: Record<string, string> = {
+    'language.label': 'ภาษา',
+    'language.th': 'ภาษาไทย',
+    'language.en': 'English',
     'tut.keyCat': 'กดสเปซบาร์อีกครั้งเพื่อโดดซ้ำ',
     'tut.touchCat': 'แตะอีกครั้งเพื่อโดดซ้ำ',
     'hud.rideElephant': 'ขี่ช้าง',
@@ -21,44 +21,37 @@ export const th: Record<string, string> = {
     'menu.controls': 'แตะเพื่อกระโดด กดค้างกลางอากาศเพื่อตีลังกา',
     'menu.keys': 'กดสเปซบาร์เพื่อกระโดด กดค้างกลางอากาศเพื่อตีลังกา',
     'menu.record': 'ไกลที่สุด {n} เมตร',
-    // ---- 游戏名 ----
     'game.title': 'มอเตอร์ไซค์ป่า',
-    'game.titleThai': 'มอเตอร์ไซค์ป่า',
-    'game.titleEn': 'JUNGLE MOTO',
-    // ---- 摩托 ----
-    'bike.starter': 'รถเก่าคู่ใจ', // 破旧摩托
-    'bike.jungle': 'สตรีทไบค์สีเขียวป่า', // 丛林绿街车
-    'bike.thai': 'ครุยเซอร์สไตล์ไทย', // 泰式巡航机车
-    'bike.gold': 'แรลลีไบค์สีทอง', // 金色拉力机车
-    'bike.blackgold': 'สปอร์ตไบค์ดำทอง', // 黑金仿赛机车
-    'bikeDesc.starter': 'รถเริ่มต้น ไม่มีโบนัส', // 新手车，无属性
-    'bikeDesc.jungle': 'กระโดดได้สูงขึ้น', // 跳得高一点
-    'bikeDesc.thai': 'เริ่มพร้อมโล่ 1 ชั้น', // 开局一次护盾
-    'bikeDesc.gold': 'ดูดเหรียญได้ไกลขึ้น', // 金币磁铁范围大
-    'bikeDesc.blackgold': 'กระโดดสูง โล่ และแม่เหล็ก โบนัสแต่ละอย่างน้อยลง', // 跳高 + 护盾 + 磁铁（各弱一点）
-    // ---- 衣服 / 动物装扮(短名) ----
-    'cos.default': 'เสื้อยืดสีส้ม', // 橙色 T 恤
-    'cos.rider-floral': 'เสื้อลายดอก', // 泰式花衬衫
-    'cos.rider-explorer': 'ชุดนักสำรวจ', // 丛林探险服
-    'cos.rider-apron': 'ผ้ากันเปื้อนตลาดนัด', // 夜市摊主围裙
-    'cos.rider-songkran': 'เสื้อลายสงกรานต์', // 宋干节花衬衫
-    'cos.cat-bandana': 'ผ้าผูกคอ', // 小头巾
-    'cos.cat-vest': 'เสื้อกั๊ก', // 小背心
-    'cos.cat-glasses': 'แว่นกันแดด', // 墨镜
-    'cos.dog-bandana': 'ผ้าผูกคอลายไทย', // 泰式头巾
-    'cos.dog-cape': 'ผ้าคลุม', // 小披风
-    'cos.dog-collar': 'ปลอกคอ', // 项圈
-    'cos.eagle-gold': 'ขนสีทอง', // 金色羽毛
-    'cos.eagle-band': 'ผ้าคาดหัวสีแดง', // 红色头带
-    'cos.elephant-blanket': 'ผ้าคลุมหลัง', // 彩色披毯
-    'cos.elephant-headdress': 'เครื่องประดับหัว', // 头饰
-    'cos.petFull': '{item}สำหรับ{animal}', // {animal}·{item}
-    // ---- 动物 ----
-    'animal.cat': 'แมว', // 猫
-    'animal.dog': 'สุนัข', // 狗
-    'animal.eagle': 'อินทรี', // 老鹰
-    'animal.elephant': 'ช้าง', // 大象
-    // ---- 区域 / 速度段 ----
+    'bike.starter': 'รถเก่าคู่ใจ',
+    'bike.jungle': 'สตรีทไบค์สีเขียวป่า',
+    'bike.thai': 'ครุยเซอร์สไตล์ไทย',
+    'bike.gold': 'แรลลีไบค์สีทอง',
+    'bike.blackgold': 'สปอร์ตไบค์ดำทอง',
+    'bikeDesc.starter': 'รถเริ่มต้น ไม่มีโบนัส',
+    'bikeDesc.jungle': 'กระโดดได้สูงขึ้น',
+    'bikeDesc.thai': 'เริ่มพร้อมโล่ 1 ชั้น',
+    'bikeDesc.gold': 'ดูดเหรียญได้ไกลขึ้น',
+    'bikeDesc.blackgold': 'กระโดดสูง โล่ และแม่เหล็ก โบนัสแต่ละอย่างน้อยลง',
+    'cos.default': 'เสื้อยืดสีส้ม',
+    'cos.rider-floral': 'เสื้อลายดอก',
+    'cos.rider-explorer': 'ชุดนักสำรวจ',
+    'cos.rider-apron': 'ผ้ากันเปื้อนตลาดนัด',
+    'cos.rider-songkran': 'เสื้อลายสงกรานต์',
+    'cos.cat-bandana': 'ผ้าผูกคอ',
+    'cos.cat-vest': 'เสื้อกั๊ก',
+    'cos.cat-glasses': 'แว่นกันแดด',
+    'cos.dog-bandana': 'ผ้าผูกคอลายไทย',
+    'cos.dog-cape': 'ผ้าคลุม',
+    'cos.dog-collar': 'ปลอกคอ',
+    'cos.eagle-gold': 'ขนสีทอง',
+    'cos.eagle-band': 'ผ้าคาดหัวสีแดง',
+    'cos.elephant-blanket': 'ผ้าคลุมหลัง',
+    'cos.elephant-headdress': 'เครื่องประดับหัว',
+    'cos.petFull': '{item}สำหรับ{animal}',
+    'animal.cat': 'แมว',
+    'animal.dog': 'สุนัข',
+    'animal.eagle': 'อินทรี',
+    'animal.elephant': 'ช้าง',
     'zone.jungle': 'ป่าเชียงใหม่',
     'zone.bamboo': 'ป่าไผ่',
     'zone.terraces': 'นาขั้นบันได',
@@ -68,10 +61,8 @@ export const th: Record<string, string> = {
     'tier.1': 'เร่งความเร็ว',
     'tier.2': 'ทางยาก',
     'tier.3': 'ทางโหด',
-    // ---- 新手提示(障碍头上的小气泡) ----
     'hint.vine': 'ขี่ลอดไป',
     'hint.gap': 'กระโดดข้ามเหว',
-    // ---- 游戏中的提示 ----
     'crash.warning': 'ล้มอีกครั้ง หินจะตามทัน',
     'blocked.dog': 'สุนัขช่วยรับแรงชน',
     'blocked.shield': 'ใช้โล่แล้ว',
@@ -80,49 +71,44 @@ export const th: Record<string, string> = {
     'flip.one': 'ตีลังกา +{coins}',
     'flip.many': 'ตีลังกา ×{n} +{coins}',
     'banner.newBest': 'สถิติใหม่!',
-    // ---- 顶部状态栏 ----
     'hud.dist': '{m} ม. · {tier}',
     'hud.best': 'ไกลสุด {m} ม.',
     'hud.chaser': 'หินยักษ์',
     'hud.bestFlag': 'สถิติ',
     'hud.signM': '{m} ม.',
-    'daily': 'รางวัลเข้าเกมวันนี้ +{n} เหรียญ', // 今天登录 +{n} 金币
-    'dailyShort': '(รางวัลวันนี้ +{n} เหรียญ)', // （今天登录 +{n} 金币）
-    // ---- 菜单 / 车库 ----
-    'menu.start': 'ออกเดินทาง', // ▶ 开始跑
-    'menu.myCoins': 'เหรียญของฉัน {n}', // 我的金币：{n}
-    'tab.bike': 'มอเตอร์ไซค์', // 摩托
-    'tab.rider': 'ชุดนักขี่', // 骑手衣服
-    'tab.pet': 'ชุดสัตว์', // 动物装扮
-    'tabNote.bike': 'รถแต่ละคันช่วยเอาตัวรอดหรือเก็บเหรียญ ทุกคันวิ่งเร็วเท่ากัน', // 摩托只加保命 / 捡钱，不加速度
-    'tabNote.rider': 'ชุดเปลี่ยนเฉพาะรูปลักษณ์ของนักขี่', // 衣服纯外观，不加属性
-    'tabNote.pet': 'ชุดจะปรากฏเมื่อสัตว์ร่วมทาง แตะชุดเดิมอีกครั้งเพื่อถอด', // 动物装扮纯外观；载着 / 骑着动物时能看到（再点一下脱掉）
-    'shop.owned': 'มีแล้ว', // 已拥有
-    'shop.inUse': '✓ ใช้อยู่', // ✔ 使用中
-    'shop.equipped': '✓ ใช้อยู่', // ✅ 已装备
-    'shop.wearing': '✓ สวมอยู่', // ✅ 穿着
-    'shop.wearingPet': '✓ สวมอยู่', // ✅ 戴着
-    'shop.price': '{n} เหรียญ', // {n} 金币
-    'shop.notEnough': 'ขาดอีก {n} เหรียญ', // 金币不够，还差 {n}
-    'shop.notEnoughTry': 'ขาดอีก {n} เหรียญ ลองดูก่อนได้', // 金币不够，还差 {n}（先试穿给你看）
-    'shop.bought': 'ซื้อ{name}แล้ว!', // 买到了 {name}！
-    'shop.tryOn': '🔒 กำลังลอง · ', // 🔒 试穿中 · 
-    'shop.wearingNow': 'สวม{name}', // 穿着：{name}
-    'shop.tryHint': 'แตะชุดเพื่อลองสวม', // 点下面的装扮试穿
-    'shop.goalNext': 'คันถัดไป <b>{name}</b> · ขาดอีก {n} เหรียญ', // 下一辆：<b>{name}</b> 还差 {n}
-    'shop.goalReady': 'มีเหรียญพอซื้อ<b>{name}</b>แล้ว', // 金币够买 <b>{name}</b> 了！
-    // 购买确认框
-    'buy.title': 'ยืนยันการซื้อ', // 确认购买
-    'buy.question': 'ซื้อ{name} ราคา {price} เหรียญไหม?', // 花 {price} 金币买 {name}？
-    'buy.after': 'หลังซื้อจะเหลือ {left} เหรียญ', // 买完剩 {left} 金币
-    'buy.ok': 'ซื้อ', // 购买
-    'buy.cancel': 'ยกเลิก', // 取消
-    // ---- 暂停 ----
+    'daily': 'รางวัลเข้าเกมวันนี้ +{n} เหรียญ',
+    'dailyShort': '(รางวัลวันนี้ +{n} เหรียญ)',
+    'menu.start': 'ออกเดินทาง',
+    'menu.myCoins': 'เหรียญของฉัน {n}',
+    'tab.bike': 'มอเตอร์ไซค์',
+    'tab.rider': 'ชุดนักขี่',
+    'tab.pet': 'ชุดสัตว์',
+    'tabNote.bike': 'รถแต่ละคันช่วยเอาตัวรอดหรือเก็บเหรียญ ทุกคันวิ่งเร็วเท่ากัน',
+    'tabNote.rider': 'ชุดเปลี่ยนเฉพาะรูปลักษณ์ของนักขี่',
+    'tabNote.pet': 'ชุดจะปรากฏเมื่อสัตว์ร่วมทาง แตะชุดเดิมอีกครั้งเพื่อถอด',
+    'shop.owned': 'มีแล้ว',
+    'shop.inUse': '✓ ใช้อยู่',
+    'shop.equipped': '✓ ใช้อยู่',
+    'shop.wearing': '✓ สวมอยู่',
+    'shop.wearingPet': '✓ สวมอยู่',
+    'shop.price': '{n} เหรียญ',
+    'shop.notEnough': 'ขาดอีก {n} เหรียญ',
+    'shop.notEnoughTry': 'ขาดอีก {n} เหรียญ ลองดูก่อนได้',
+    'shop.bought': 'ซื้อ{name}แล้ว!',
+    'shop.tryOn': '🔒 กำลังลอง · ',
+    'shop.wearingNow': 'สวม{name}',
+    'shop.tryHint': 'แตะชุดเพื่อลองสวม',
+    'shop.goalNext': 'คันถัดไป <b>{name}</b> · ขาดอีก {n} เหรียญ',
+    'shop.goalReady': 'มีเหรียญพอซื้อ<b>{name}</b>แล้ว',
+    'buy.title': 'ยืนยันการซื้อ',
+    'buy.question': 'ซื้อ{name} ราคา {price} เหรียญไหม?',
+    'buy.after': 'หลังซื้อจะเหลือ {left} เหรียญ',
+    'buy.ok': 'ซื้อ',
+    'buy.cancel': 'ยกเลิก',
     'pause.title': 'พักเกม',
     'pause.resume': '▶ เล่นต่อ',
     'pause.quit': 'จบรอบนี้',
     'pause.stats': '{m} เมตร · {coins} เหรียญ · {zone}',
-    // ---- 结算 ----
     'over.title': '🏁 จบรอบ',
     'over.newBest': '🏆 สถิติใหม่!',
     'over.why.gap': 'ตกหน้าผา',
@@ -171,11 +157,10 @@ export const th: Record<string, string> = {
     'ad.playing': 'กำลังเล่นโฆษณาจำลอง…',
     'ad.notFinishedRevive': 'ดูโฆษณาจนจบเพื่อกลับมาขี่ต่อ',
     'ad.notFinishedDouble': 'ดูโฆษณาจนจบเพื่อรับเหรียญสองเท่า',
-    // ---- 浏览器原型才有的说明文字 ----
-    'proto.pageTitle': 'มอเตอร์ไซค์ป่า · Jungle Moto',
-    'proto.h1': 'Jungle Moto · เกมต้นแบบ',
-    'proto.note': 'เกมต้นแบบสำหรับลองเล่น ใช้กติกาเดียวกับเกมใน Cocos Creator',
+    'proto.pageTitle': 'มอเตอร์ไซค์ป่า',
+    'proto.h1': 'มอเตอร์ไซค์ป่า',
+    'proto.note': 'ทดลองขี่มอเตอร์ไซค์ในป่าเชียงใหม่',
     'proto.rotate': 'หมุนเครื่องเป็นแนวนอนเพื่อเล่นเต็มจอ',
-    'proto.pauseBtn': 'พักเกม (P)',
+    'proto.pauseBtn': 'พักเกม',
     'proto.muteBtn': 'เสียงในเกม',
 };

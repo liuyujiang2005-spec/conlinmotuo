@@ -1,34 +1,36 @@
-// 多语言: 游戏里所有给玩家看的文字都通过 t('key') 取, 文字本身在 lang/ 下的表里。
-// 浏览器原型和 Cocos 用的是同一套(原型通过 sim.js 拿到)。
-import { zh } from './lang/zh';
 import { th } from './lang/th';
 import { en } from './lang/en';
 
-export type Lang = 'zh' | 'th' | 'en';
-export const LANGS: Record<Lang, Record<string, string>> = { zh, th, en };
+export type Lang = 'th' | 'en';
+export const LANGS: Record<Lang, Record<string, string>> = { th, en };
+export const DEFAULT_LANG: Lang = 'th';
+export const LANGUAGE_KEY = 'jungle-moto-language-v1';
 
-/** Leave null to follow the device, or set a language for a fixed-language build. */
-export const DEFAULT_LANG: Lang | null = null;
+type LanguageStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
+const supported = (value: unknown): value is Lang => value === 'th' || value === 'en';
 
-export function resolveLanguage(device?: string | null, override?: string | null): Lang {
-    if (override === 'en' || override === 'th' || override === 'zh') return override;
-    if (DEFAULT_LANG) return DEFAULT_LANG;
-    const primary = device?.trim().toLowerCase().split(/[-_]/)[0];
-    return primary === 'th' || primary === 'zh' ? primary : 'en';
+/** A valid preview override is temporary. Only an explicit player choice is written. */
+export function readLanguage(storage?: Pick<LanguageStorage, 'getItem'> | null, override?: string | null): Lang {
+    if (supported(override)) return override;
+    try {
+        const saved = storage?.getItem(LANGUAGE_KEY);
+        if (supported(saved)) return saved;
+    } catch { /* Storage can be unavailable when playing offline. */ }
+    return DEFAULT_LANG;
 }
 
-let current: Lang = resolveLanguage();
+export function saveLanguage(storage: Pick<LanguageStorage, 'setItem'> | null | undefined, lang: Lang): void {
+    if (!supported(lang)) return;
+    try { storage?.setItem(LANGUAGE_KEY, lang); } catch { /* The selection still works for this session. */ }
+}
 
-export function setLang(l: Lang): void { if (Object.prototype.hasOwnProperty.call(LANGS, l)) current = l; }
+let current: Lang = DEFAULT_LANG;
+export function setLang(lang: Lang): void { if (supported(lang)) current = lang; }
 export function getLang(): Lang { return current; }
 
-/**
- * 取文字。{name} 占位符换成 params 里的值。
- * 当前语言的表里没填(空字符串或没有这个 key)时, 先退回中文表, 再退回 key 本身(方便发现漏了哪个)。
- */
 export function t(key: string, params?: Record<string, string | number>): string {
     let s = LANGS[current][key];
-    if (!s) s = zh[key];
+    if (!s) s = th[key];
     if (s === undefined) s = key;
     if (params) s = s.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m));
     return s;
