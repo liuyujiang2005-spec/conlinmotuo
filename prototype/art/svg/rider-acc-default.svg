@@ -1,16 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -25 24 32">
-  <defs>
-    <linearGradient id="rider-acc-default-leather" x1="16%" y1="0%" x2="72%" y2="100%"><stop offset="0.00" stop-color="#b09262"/><stop offset="0.50" stop-color="#8c6f49"/><stop offset="1.00" stop-color="#705740"/></linearGradient>
-    <linearGradient id="rider-acc-default-canvas" x1="16%" y1="0%" x2="72%" y2="100%"><stop offset="0.00" stop-color="#c2bd84"/><stop offset="0.50" stop-color="#96976a"/><stop offset="1.00" stop-color="#686e50"/></linearGradient>
-  </defs>
   <g stroke-linejoin="round" stroke-linecap="round">
-    <path fill="url(#rider-acc-default-leather)" stroke="#65503b" stroke-width="0.75" d="M1.7-22.7Q3.3-23.2 4.9-21.65C1.96-16.15-.88-12.28-4.18-8.4L-8.23-4.18-9.59-5.96Q-2.35-13.77 1.7-22.7Z"/>
-    <path fill="none" stroke="#c8b388" stroke-width="0.7" d="M1.7-19.62Q-.7-14.72-3.56-11.38"/>
-    <path fill="url(#rider-acc-default-canvas)" stroke="#63664a" stroke-width="0.84" d="M-12.82-7.76Q-12.25-9.53-10.64-9.56L-5.11-8.61Q-3.77-8.3-3.95-6.78L-4.62-2.47Q-4.91-.62-6.87-.75Q-9.41-1.12-11.99-1.96Q-13.42-2.55-13.21-4.37Z"/>
-    <path fill="#7b8057" d="M-5.14-7.89-4.46-7.7-5.05-2.7Q-5.35-1.46-6.6-1.39L-10.92-2.35Q-7.34-2.06-6.56-3.04Z"/>
-    <path fill="#bdba89" stroke="#737751" stroke-width="0.7" d="M-12.18-8.62Q-12.01-9.82-10.56-10.02L-5.08-9.13Q-4.29-8.98-4.26-8.11L-4.78-6.86Q-6.42-5.35-8.92-5.63L-12.59-6.79Z"/>
-    <path fill="none" stroke="#d6c999" stroke-width="0.7" d="M-11.68-8.65Q-9.23-8.55-7.32-7.89"/>
-    <path fill="#987047" stroke="#79603f" stroke-width="0.7" d="M-9.35-7.04-7.79-6.86-8.26-3.8Q-8.81-3.11-9.5-4.02Z"/>
-    <path fill="#c8ad76" d="M-9.76-5.78-7.68-5.52-7.83-4.8-9.83-5.09Z"/>
+    <path fill="#96683e" stroke="#704e36" stroke-width="0.75" d="M1.4 -22.5Q2.7 -22.8 3.9 -21.4C1.1 -16 -.4 -11.9 -5.3 -5.4L-7.5 -4.8 -8.6 -6.1C-3.7 -10.7 -.2 -17.1 1.4 -22.5Z"/>
+    <path fill="none" stroke="#c5965c" stroke-width="0.7" d="M1.4 -20.2Q-.7 -14.2 -5.4 -8.5"/>
+    <path fill="#cca767" d="M-.5 -16.5L1.26 -15.7 .82 -14.65 -1.03 -15.54Z"/>
+    <path fill="#ac7c46" stroke="#755639" stroke-width="0.8" d="M-12 -7.5Q-11.5 -9.3 -9.4 -9.5L-5 -8.9Q-3.7 -8.6 -3.8 -7.4L-4.4 -3Q-5 -.9 -6.9 -.9Q-9.9 -1 -12 -2.4Q-13 -3.5 -12.6 -5.6Z"/>
+    <path fill="#95663e" d="M-4.4 -7.2Q-4.3 -4.9 -5 -3.1Q-5.7 -1.2 -7.6 -1.48Q-10.2 -1.62 -11.8 -2.66Q-9.9 -2.2 -8.1 -2.5Q-7.3 -3.4 -7 -4.7Q-6.5 -3.6 -6.8 -2.6Q-5.3 -3.7 -4.4 -7.2Z"/>
+    <path fill="#c69a5c" stroke="#89623c" stroke-width="0.7" d="M-11.9 -7.8Q-11.4 -9.8 -9.3 -9.9Q-6.5 -9.7 -4.2 -8.8Q-4.2 -7.6 -5 -6.3Q-6.6 -5.3 -9.1 -5.6Q-10.8 -5.8 -12.25 -6.5Z"/>
+    <path fill="#ab7b47" d="M-5.3 -8.9Q-5.5 -7.7 -6.4 -6.8Q-8.1 -6.35 -9.7 -6.8Q-7.7 -5.5 -5.3 -6.5Q-4.5 -7.5 -4.5 -8.6Z"/>
+    <path fill="#87633f" d="M-9.4 -7L-8 -6.7 -8.55 -3.9Q-9.35 -3.4 -9.76 -4.25Z"/>
+    <path fill="none" stroke="#dbb779" stroke-width="0.7" d="M-9.6 -5.5L-8.35 -5.19"/>
   </g>
 </svg>
